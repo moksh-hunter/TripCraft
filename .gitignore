@@ -22,3 +22,39 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+# Maven builds and locally downloaded tools
+target/
+/.m2/
+/.maven/
+!/.mvn/wrapper/maven-wrapper.jar
+
+# Developer workspace and operating system
+.vscode/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
+
+# Local runtime configuration, secrets and database backups
+.env
+.env.*
+!.env.example
+application-local.properties
+application-local.yml
+application-local.yaml
+/config/application*.properties
+/config/application*.yml
+/config/application*.yaml
+/settings.xml
+.aws/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+/backups/
+*.sql.gz
