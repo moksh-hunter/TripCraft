@@ -1,0 +1,41 @@
+# Project progress
+
+## Current milestone · Phase 0.1 foundation hardening and premium UI planning
+
+**Review date:** 2026-12-04. Continued on `chore/project-foundation` from published Phase 0 commit `67c57d8`. The delivery covers local environment setup and repository documentation. Phase 1 requires approval.
+
+- **Environment verified.** Created the workstation-only setup script outside the checkout. Dot-sourced it in the same PowerShell process as Java, javac and Maven. Both Java tools reported 21.0.13.1, Maven 3.9.11 reported Java 21, and the selected MySQL client reported 8.4.13. Verified the requested MYSQL_HOME and tool and cache paths.
+- **Cache evidence.** Maven's JVM printed the selected D: repository property during offline version mode. Running the setup twice kept PATH and MAVEN_OPTS stable, replaced an old cache setting and preserved a quoted unrelated JVM property. No dependencies were resolved. No application build, database connection or installation was involved.
+- **Design delivered.** The [guidelines](UI_UX_GUIDELINES.md), [tokens and components](DESIGN_SYSTEM.md) and [19-screen inventory](SCREEN_INVENTORY.md) specify a destination-led landing page, travel-day timeline, explicit budget figures and accessible themes. Read-only UI, frontend/accessibility and environment reviewers contributed independent recommendations. The lead reconciled their findings and made the edits.
+- **Limitations.** Fresh shells still need activation. The workstation required RemoteSigned at process scope for its locally authored script. Token contrast and textual layouts can be reviewed now. Rendered accessibility, browser screenshots, asset sizes and real performance await implemented screens.
+- **Documentation checks.** Validated 44 relative links across 15 Markdown files, table structure and code fences, 19 distinct screen IDs and 14 roadmap rows including Phase 0.1. Independently recalculated all 13 stated contrast ratios. The MIT license blob matches the Phase 0 baseline.
+- **Next gate.** Review Phase 0.1, then authorize Phase 1. Implement a responsive public landing page with a working sample link and real browser evidence. Keep upcoming account, trip and provider workflows in their existing phases.
+
+## Phase 0 · Foundation and planning
+
+**Review date:** 2026-12-04. **Branch:** `chore/project-foundation`. **Baseline:** `a57597d` on `main`. The authorized deliverable is a repository foundation for review. Application implementation starts after Phase 1 approval.
+
+### Completed
+
+- Defined the MVP through Phase 7 and the acceptance gates for Phases 0–12.
+- Designed the feature boundaries, MVC request flow, normalized relational model, owner checks and money calculations. See [decisions](DECISIONS.md) for the selected alternatives.
+- Established coding, security, testing and Git conventions, the isolated MySQL strategy, deployment planning and phase-specific teaching notes.
+- Integrated independent, read-only architecture, database and security/QA reviews. The lead coordinated all repository edits on the feature branch.
+
+### Verification record
+
+| Check | Phase 0 observation |
+| --- | --- |
+| Initial Git inspection | Clean main branch, tracking origin/main. The initial commit tracks README, MIT license and .gitignore. The configured fetch and push remote targets moksh-hunter/TripCraft on GitHub. |
+| Remote reachability | Git HTTPS ref lookup confirmed the main baseline. Restricted network access required an approved Git invocation. |
+| Java and Maven | Default shell Java and Maven runtime reported 17.0.20.1. Process-scoped JAVA_HOME selected Temurin Java and javac 21.0.13.1 and Maven 3.9.11 on that JDK. Git reported 2.52.0.windows.1. |
+| Storage | Confirmed designated JDK, Maven installation, D: Maven repository, MySQL installation, my.ini and data directory exist. Local VS Code settings reference the D: repository. Shell Maven options and active settings files did not select it. Pass the cache explicitly for builds. |
+| MySQL | Client and server binaries reported 8.4.13 via version flags. No database connection, query, migration or service change was needed. |
+| Repository checks | Verified 12 Markdown documents, 25 relative links, three Mermaid block types and all 13 roadmap rows. Ten sensitive/local/generated path samples were ignored and six intended source/wrapper samples were trackable. The MIT license blob matched the baseline. |
+| Application build and tests | No POM, wrapper or application sources in Phase 0. No application build or tests ran. Dependency downloads and database connectivity remain untested. |
+
+### Phase 0 handoff (historical)
+
+The shell defaults to JDK 17 and the explicit dependency-cache selection matters outside VS Code. Follow the [build preflight](TESTING.md) in Phase 1. The supplied cache had no top-level package directories during inspection. Plan for the first dependency download on D:.
+
+Next task, pending approval, is **Phase 1 · Spring Boot skeleton and foundational MVC**. Verify the selected stable Boot dependency set, pin the wrapper, render the landing page and run the first context and MVC tests. Database initialization belongs to Phase 2.

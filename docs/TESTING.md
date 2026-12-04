@@ -1,0 +1,69 @@
+# Verification strategy
+
+## Phase 0 checks
+
+Inspect the branch diff and staged names, check relative documentation links, validate the intended file inventory and verify the original license blob. Use `git diff --cached --check` and representative `git check-ignore` cases for build output, local configuration, private keys and a future Flyway migration and wrapper. Review the actual staged contents for credentials and workstation paths. Application test results begin with Phase 1.
+
+## PowerShell toolchain activation
+
+Keep a developer-owned `TripCraft-Environment.ps1` outside the checkout. Set `TRIPCRAFT_ENV_SCRIPT` in the invoking shell to that file's location. On the project workstation, fresh shells can locate it from the project root using the snippet below. For a different workstation, configure the local script with the following values.
+
+| Value | How to set it in the local script |
+| --- | --- |
+| JDK and MySQL homes | Point `$env:JAVA_HOME` and `$env:MYSQL_HOME` at the installed roots that contain their respective bin directories. Verify java, javac and mysql executables exist before changing the process environment. |
+| Executable search path | Prepend those two bin directories to `$env:Path`. Preserve other entries and omit any duplicate copies of the two selected bins. Run the existing Maven launcher from PATH. |
+| Dependency storage | Choose an existing developer-owned cache directory. Set the JVM argument `-Dmaven.repo.local=<dependency-cache>` in `$env:MAVEN_OPTS`. Quote the whole argument for paths with spaces. Preserve unrelated JVM options and replace any earlier definition of this property. |
+| Wrapper distribution | Before the first wrapper download, set `MAVEN_USER_HOME` locally to the preferred development-volume directory for the wrapper distribution. It serves a separate purpose from the dependency cache. |
+
+The workstation's default Windows PowerShell policy was Restricted with all policy scopes undefined. When that default applies to the locally authored script, select RemoteSigned for the current process as shown. Follow organization-managed policies where applicable. Each new Codex shell invocation must load the script and execute the requested tool in that same invocation.
+
+```powershell
+if (-not $env:TRIPCRAFT_ENV_SCRIPT) {
+    $devRoot = (Get-Item -LiteralPath .).Parent.Parent.FullName
+    $env:TRIPCRAFT_ENV_SCRIPT = Join-Path $devRoot 'Scripts/TripCraft-Environment.ps1'
+}
+# For the workstation's unconfigured, Restricted default only:
+if ((Get-ExecutionPolicy) -eq 'Restricted' -and
+    -not (Get-ExecutionPolicy -List | Where-Object { $_.ExecutionPolicy -ne 'Undefined' })) {
+    Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned -Force
+}
+$ErrorActionPreference = 'Stop'
+. $env:TRIPCRAFT_ENV_SCRIPT
+java -version
+javac -version
+mvn -version
+$env:MYSQL_HOME
+```
+
+For a version-only cache check, temporarily append `-XshowSettings:properties` to MAVEN_OPTS in the activated process, run `mvn --offline --version`, and filter the combined output to the `maven.repo.local =` line. Restore MAVEN_OPTS afterwards or exit the disposable process. Confirm Maven selected Java 21. This checks the running Maven JVM's property without resolving plugins or application dependencies.
+
+From Phase 1, append `.\mvnw.cmd --version` and `.\mvnw.cmd clean verify` to the activation block in the same command session. Record the selected repository and first resolved artifacts separately from version-mode evidence. Report the command, profile, outcome, test counts and unavailable suites.
+
+## Browser and visual acceptance from Phase 1
+
+Render each new or changed screen. Review screenshots at 390, 768, 1024 and 1440 CSS px with the same synthetic data. Capture browser, viewport, theme, state and any deviations in the review. Inspect default and relevant empty, error, success and loading states. Include dark mode once implemented. When browser or screenshot tooling is unavailable, record the gap and leave that visual gate pending.
+
+| Gate | Pass condition |
+| --- | --- |
+| Layout | Document scroll width fits the viewport. No clipped text, overlapping controls or hidden actions at the four widths. Repeat with long destination names, 200% text enlargement and 320 CSS px reflow. Inspect content order, token spacing and type sizes against the design system. |
+| Semantics and controls | Inspect landmarks, heading order, label associations, accessible names, current navigation and chart/map equivalents. Follow every visible link and execute every action. Test core links and forms with JS off. |
+| Keyboard and feedback | Tab through in reading order with visible, unobscured focus. Test Enter, Space and Escape where appropriate, focus return, linked form errors and status announcements. Verify labels and feedback using the accessibility tree and a screen reader where available. |
+| Appearance and motion | Verify 4.5:1 for normal text, 3:1 for large text (at least 18 pt regular or 14 pt bold) and 3:1 for essential non-text controls and graphics against adjacent colors. Check hover, focus, validation, both themes when present, forced colors and reduced motion. Target at least 24 × 24 CSS px or qualifying spacing for pointer targets, with 44 px primary controls. |
+| Media and stability | Inspect responsive photo selection, intrinsic dimensions, fallback and attribution. Record cold-load image transfer, LCP and CLS under stated conditions. Check layout while images, fonts and fragments arrive. Compare with the targets in the [UI guidelines](UI_UX_GUIDELINES.md). |
+
+## Coverage by failure mode
+
+| Level | Planned cases and evidence |
+| --- | --- |
+| Java domain and service (JUnit, Mockito for collaborators) | Calendar-night rate, boundary times, adjacency, partial payments, zero budget, currency scale, rounding, negative inputs, rollback on domain failure. Use a fixed Clock for expiry. |
+| MVC and validation | MockMvc exercises binding errors, allowed fields, success redirect, session login/logout, missing or invalid CSRF, anonymous/owner/other-owner access to list, read, edit, delete, nested forms and export. Verify generic missing-resource responses. |
+| MySQL repository and migration | Apply all Flyway migrations to empty test schema and from the previous milestone, run validate, exercise uniqueness/FKs/checks and verify paginated projections. Use multiple rows per source when testing totals. |
+| Transaction and concurrency | Synchronize two independent transactions writing overlapping intervals, editing trip dates or submitting the same expense. Check response, persisted rows and totals after both complete. Test stale versions and rollback after partial work. |
+| Integration and UI | Exercise registration through expense summary with synthetic data. Inspect keyboard navigation, labels, mobile layout, chart table, empty/error states and form resubmission. Stub external services for success, malformed data, timeout and quota responses. |
+| Release | Review resolved dependencies against vendor advisories, test cookie attributes through HTTPS, confirm redaction and health endpoint visibility. Record query counts, data size and latency under a reproducible workload. |
+
+## Database isolation
+
+Provision a disposable schema on MySQL 8.4 and distinct test-only credentials in the database phase. Grant privileges solely on that schema. Require an explicit test profile and complete test connection settings, with no fallback to development or production credentials. Before enabling Flyway or any initialization, check the configured target against a test-only allow-list and verify the selected catalog and identity via a read-only preflight. Fail closed on a mismatch.
+
+Start with an empty isolated schema for migration tests. Seed synthetic users and trips. Use rolled-back transactions where appropriate and independent committed transactions for concurrency tests. Allocate a separate disposable schema per concurrent suite or serialize suites sharing one. Limit cleanup to the verified test schema. Later CI can supply a fresh MySQL 8.4 service per job. Record DB checks as pending whenever the isolated target is unavailable.

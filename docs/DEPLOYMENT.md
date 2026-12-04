@@ -1,0 +1,22 @@
+# Deployment plan
+
+Phase 11 owns packaging and public deployment. Phase 0 has no running service, cloud resources or release artifact.
+
+## Configuration by environment
+
+| Environment | Planned configuration |
+| --- | --- |
+| Development | Run Java 21 locally with the Maven Wrapper. From Phase 2 use the developer's MySQL 8.4 instance, schema `tripcraft_db` and dedicated `tripcraft_user`. Supply the password through the process environment. Keep editor settings and local overrides outside Git. |
+| Test | Require a disposable MySQL schema, test-only credentials and explicit target validation before migrations. See [database isolation](TESTING.md). |
+| Production | Build a versioned container image. Use an external MySQL service, a runtime account with required data privileges only and a separately scoped identity for migrations. Inject secrets from the host. Enforce HTTPS and secure cookies. |
+
+Use Spring profiles and environment-backed datasource configuration. From Phase 2 the planned Spring properties map to `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD`. Set them in the process or a host secret store. Keep values out of command history, logs, screenshots and source control.
+
+## Release procedure to implement
+
+1. At deployment time compare actual free quotas for Java memory, MySQL storage, backups, egress, sleeping instances, domains, TLS and payment requirements. Record the chosen option and its limits. Obtain approval before creating paid resources or publishing the service.
+2. Have GitHub Actions verify the Maven build and migrations on isolated MySQL. Build the image once from the reviewed commit and identify it by digest. Exercise the same image locally with Docker Compose when Docker is authorized.
+3. Back up the database, restore it to an isolated target and verify row counts and representative itinerary and budget reads. Protect backups with encryption, restricted access and a documented retention window.
+4. Apply reviewed migrations, start the application with production credentials and verify readiness before routing traffic. Expose minimal Actuator health status, restrict detailed management endpoints and trust forwarded headers only from the configured proxy.
+5. Smoke-test login, ownership isolation, CSRF, secure cookies, itinerary reads and budget totals with synthetic data. Record image digest, migration version, health result and deployment URL after verification.
+6. On failure stop rollout. Reuse the previous image if it supports the migrated schema. Otherwise apply a reviewed forward fix or restore the verified backup under a recovery plan that accounts for writes since backup. Re-run health and data checks before resuming traffic.
