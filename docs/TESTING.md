@@ -4,22 +4,52 @@
 
 Inspect the branch diff and staged names, check relative documentation links, validate the intended file inventory and verify the original license blob. Use `git diff --cached --check` and representative `git check-ignore` cases for build output, local configuration, private keys and a future Flyway migration and wrapper. Review the actual staged contents for credentials and workstation paths. Application test results begin with Phase 1.
 
-## Windows build preflight from Phase 1
+## PowerShell toolchain activation
 
-In the current PowerShell session set `TRIPCRAFT_JDK_HOME` to the installed JDK 21 directory and `TRIPCRAFT_MAVEN_REPO` to the existing D: dependency repository. These two names are local command inputs. The following commands ensure that this shell and Maven select those locations. Set `MAVEN_USER_HOME` locally to a D: directory for wrapper distribution storage before its first download.
+Keep a developer-owned `TripCraft-Environment.ps1` outside the checkout. Set `TRIPCRAFT_ENV_SCRIPT` in the invoking shell to that file's location. On the project workstation, fresh shells can locate it from the project root using the snippet below. For a different workstation, configure the local script with the following values.
+
+| Value | How to set it in the local script |
+| --- | --- |
+| JDK and MySQL homes | Point `$env:JAVA_HOME` and `$env:MYSQL_HOME` at the installed roots that contain their respective bin directories. Verify java, javac and mysql executables exist before changing the process environment. |
+| Executable search path | Prepend those two bin directories to `$env:Path`. Preserve other entries and omit any duplicate copies of the two selected bins. Run the existing Maven launcher from PATH. |
+| Dependency storage | Choose an existing developer-owned cache directory. Set the JVM argument `-Dmaven.repo.local=<dependency-cache>` in `$env:MAVEN_OPTS`. Quote the whole argument for paths with spaces. Preserve unrelated JVM options and replace any earlier definition of this property. |
+| Wrapper distribution | Before the first wrapper download, set `MAVEN_USER_HOME` locally to the preferred development-volume directory for the wrapper distribution. It serves a separate purpose from the dependency cache. |
+
+The workstation's default Windows PowerShell policy was Restricted with all policy scopes undefined. When that default applies to the locally authored script, select RemoteSigned for the current process as shown. Follow organization-managed policies where applicable. Each new Codex shell invocation must load the script and execute the requested tool in that same invocation.
 
 ```powershell
-$env:JAVA_HOME = (Resolve-Path -LiteralPath $env:TRIPCRAFT_JDK_HOME).Path
-$env:Path = (Join-Path $env:JAVA_HOME 'bin') + [IO.Path]::PathSeparator + $env:Path
-$dependencyRepo = (Resolve-Path -LiteralPath $env:TRIPCRAFT_MAVEN_REPO).Path
+if (-not $env:TRIPCRAFT_ENV_SCRIPT) {
+    $devRoot = (Get-Item -LiteralPath .).Parent.Parent.FullName
+    $env:TRIPCRAFT_ENV_SCRIPT = Join-Path $devRoot 'Scripts/TripCraft-Environment.ps1'
+}
+# For the workstation's unconfigured, Restricted default only:
+if ((Get-ExecutionPolicy) -eq 'Restricted' -and
+    -not (Get-ExecutionPolicy -List | Where-Object { $_.ExecutionPolicy -ne 'Undefined' })) {
+    Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned -Force
+}
+$ErrorActionPreference = 'Stop'
+. $env:TRIPCRAFT_ENV_SCRIPT
 java -version
-.\mvnw.cmd --version
-.\mvnw.cmd "-Dmaven.repo.local=$dependencyRepo" -X validate | Select-String -SimpleMatch 'Using local repository at'
-if ($LASTEXITCODE -ne 0) { throw 'Maven repository preflight failed' }
-.\mvnw.cmd "-Dmaven.repo.local=$dependencyRepo" clean verify
+javac -version
+mvn -version
+$env:MYSQL_HOME
 ```
 
-Confirm that Maven reports Java 21 and that its repository line shows the selected D: cache before starting the build. Report the command, profile, outcome, test counts and any unavailable suite. A passing slice suite provides evidence for that slice only.
+For a version-only cache check, temporarily append `-XshowSettings:properties` to MAVEN_OPTS in the activated process, run `mvn --offline --version`, and filter the combined output to the `maven.repo.local =` line. Restore MAVEN_OPTS afterwards or exit the disposable process. Confirm Maven selected Java 21. This checks the running Maven JVM's property without resolving plugins or application dependencies.
+
+From Phase 1, append `.\mvnw.cmd --version` and `.\mvnw.cmd clean verify` to the activation block in the same command session. Record the selected repository and first resolved artifacts separately from version-mode evidence. Report the command, profile, outcome, test counts and unavailable suites.
+
+## Browser and visual acceptance from Phase 1
+
+Render each new or changed screen. Review screenshots at 390, 768, 1024 and 1440 CSS px with the same synthetic data. Capture browser, viewport, theme, state and any deviations in the review. Inspect default and relevant empty, error, success and loading states. Include dark mode once implemented. When browser or screenshot tooling is unavailable, record the gap and leave that visual gate pending.
+
+| Gate | Pass condition |
+| --- | --- |
+| Layout | Document scroll width fits the viewport. No clipped text, overlapping controls or hidden actions at the four widths. Repeat with long destination names, 200% text enlargement and 320 CSS px reflow. Inspect content order, token spacing and type sizes against the design system. |
+| Semantics and controls | Inspect landmarks, heading order, label associations, accessible names, current navigation and chart/map equivalents. Follow every visible link and execute every action. Test core links and forms with JS off. |
+| Keyboard and feedback | Tab through in reading order with visible, unobscured focus. Test Enter, Space and Escape where appropriate, focus return, linked form errors and status announcements. Verify labels and feedback using the accessibility tree and a screen reader where available. |
+| Appearance and motion | Verify 4.5:1 for normal text, 3:1 for large text (at least 18 pt regular or 14 pt bold) and 3:1 for essential non-text controls and graphics against adjacent colors. Check hover, focus, validation, both themes when present, forced colors and reduced motion. Target at least 24 × 24 CSS px or qualifying spacing for pointer targets, with 44 px primary controls. |
+| Media and stability | Inspect responsive photo selection, intrinsic dimensions, fallback and attribution. Record cold-load image transfer, LCP and CLS under stated conditions. Check layout while images, fonts and fragments arrive. Compare with the targets in the [UI guidelines](UI_UX_GUIDELINES.md). |
 
 ## Coverage by failure mode
 

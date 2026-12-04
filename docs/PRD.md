@@ -28,4 +28,6 @@ Phase 8 adds destination search, geocoding, forecasts and an interactive map. Ev
 
 ## Quality and release evidence
 
+Phase 1 must deliver a polished public landing page with licensed destination imagery, responsive journal-style typography and a working link to an illustrative day plan and budget. Account and trip actions appear as their routes become available. The design contract covers 19 screens with responsive layouts, recoverable errors, keyboard access and WCAG 2.2 AA targets. Each implemented screen requires browser review against its acceptance example. [Screen inventory](SCREEN_INVENTORY.md) · [Design system](DESIGN_SYSTEM.md) · [UI and UX guidelines](UI_UX_GUIDELINES.md)
+
 Private operations require ownership checks on the server. Errors should explain how to correct input and avoid disclosing internal details. Lists must page at the database, and totals must stay accurate across retries and edits. Phase 10 records accessibility, query-count, performance and security evidence on a documented dataset. Phase 11 verifies deployment and recovery within an approved hosting budget. Phase 12 publishes a reproducible demo and release notes.

@@ -4,7 +4,7 @@
 
 TripCraft is designed for a traveler who wants to answer two questions in one place. What is planned for each day, and how much of the trip budget is left? Its core workflow connects a private itinerary, accommodation and transportation estimates, and a record of actual payments.
 
-**Project status — Phase 0, foundation and planning.** This repository contains the requirements and engineering design. The first runnable milestone will be a Spring MVC landing page in Phase 1. The end-to-end travel planner is scheduled for Phase 7.
+**Project status — Phase 0.1, foundation hardening and UI design.** This repository contains the engineering plan and the specifications for 19 screens. Phase 1 will introduce a destination-led Spring MVC landing page with a working sample itinerary and budget. The end-to-end travel planner is scheduled for Phase 7.
 
 ## A trip through the planned application
 
@@ -18,6 +18,7 @@ TripCraft is designed for a traveler who wants to answer two questions in one pl
 | Start here | What you will find |
 | --- | --- |
 | [Product requirements](docs/PRD.md) | MVP, user journeys, acceptance examples and scope |
+| [UI and UX guidelines](docs/UI_UX_GUIDELINES.md) · [Design system](docs/DESIGN_SYSTEM.md) · [Screen inventory](docs/SCREEN_INVENTORY.md) | Navigation, accessible color and type, responsive components and acceptance examples |
 | [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) | Module responsibilities, request flow and trade-offs |
 | [Database design](docs/DATABASE_DESIGN.md) | ER diagram, money calculations and scheduling invariants |
 | [Roadmap](docs/ROADMAP.md) · [Progress](docs/PROGRESS.md) | Phase gates, verification evidence and next task |

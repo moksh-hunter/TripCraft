@@ -14,3 +14,9 @@ Accepted for Phase 0 design, 2026-12-04. Revisit a decision when a use case chan
 | Implement core features before provider calls and sharing | Make weather, maps or an external API a prerequisite for trip creation | Manual destination entry keeps the core planner usable through provider outages. Share only the intended DTO fields when public access is introduced. |
 
 Spring publishes the toolchain requirements and the managed coordinates for each Boot release. Use the official Maven Wrapper distribution and verify its checksum when adopting it. Review unmanaged client and OpenAPI compatibility when their phases begin. [Spring Boot system requirements](https://docs.spring.io/spring-boot/system-requirements.html) · [Managed coordinates](https://docs.spring.io/spring-boot/appendix/dependency-versions/coordinates.html) · [Apache Maven Wrapper](https://maven.apache.org/tools/wrapper/)
+
+## Phase 0.1 decisions
+
+- Keep toolchain activation in a local PowerShell script. It makes process selection explicit for both VS Code and fresh automation shells while preserving the developer's other Java installation and global settings. Check the JVM cache property offline now, then verify artifact resolution with the first build.
+- Use a destination photograph, day timeline and budget summary as the recurring TripCraft identity. Customize semantic CSS tokens over Bootstrap layout utilities. Native HTML keeps core tasks available on a slow connection or with JavaScript disabled. Load HTMX, Lucide, Chart.js and Leaflet selectively as the relevant features arrive.
+- Use the deeper #0F766E for white-labeled primary actions in light mode. The suggested #0D9488 remains a brand accent. The design system records the measured contrast pairs and describes future rendered-state checks. [Design system](DESIGN_SYSTEM.md)

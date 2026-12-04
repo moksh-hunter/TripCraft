@@ -52,6 +52,12 @@ The controller binds an allow-listed form and returns the form with field errors
 
 ## Security and external boundaries
 
+### HTML delivery and enhancement
+
+Thymeleaf renders complete pages and reusable fragments. Bootstrap 5 provides layout utilities, with a token-based TripCraft stylesheet for components. Use native links and forms for full-page flows, small vanilla JavaScript for local behavior and Lucide icons with text alternatives. Introduce HTMX only where replacing a fragment improves a task, such as filtering My trips or changing itinerary day. A regular GET returns the full page, while the enhanced request may return the matching fragment. Vary cacheable representations by request type and keep private pages out of shared caches. Every path uses the same ownership, validation and CSRF rules. Preserve the URL, focus and screen-reader feedback when replacing content. Pin and serve only the assets each page needs through the normal Spring static resource pipeline. [HTMX documentation](https://htmx.org/docs/) · [Component contract](DESIGN_SYSTEM.md)
+
+### Application and provider controls
+
 Use Spring Security's session authentication, BCrypt via a password encoder, CSRF tokens on mutations, session ID rotation at login and invalidation at logout. Permit public routes explicitly. Roles can grant capabilities when a role-specific workflow exists. Ownership still applies to private objects. Parameterize queries and allow-list sortable columns. Escape user text with Thymeleaf, including map popup content. Handle validation, access errors and provider timeouts without exposing traces or secrets.
 
 Render HTML with shared navigation, form and feedback fragments. Load Chart.js for budget charts and provide equivalent tabular values. Introduce JSON endpoints only for a concrete client, with explicit DTOs, ownership rules and a Boot-compatible OpenAPI library when appropriate. Phase 8 uses Spring RestClient with configured HTTPS origins, encoded parameters and bounded timeouts. Label stale or unavailable weather. Honor attribution, caching and usage terms for the selected map service.
