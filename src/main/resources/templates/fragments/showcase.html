@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<section th:fragment="budget(trip)" aria-labelledby="budget">
+    <h2 id="budget">Budget summary</h2>
+    <dl>
+        <dt>Trip budget</dt>
+        <dd th:text="|${trip.budget()} ${trip.currency()}|"></dd>
+        <dt>Estimated cost</dt>
+        <dd th:text="|${trip.estimatedExpenses()} ${trip.currency()}|"></dd>
+        <dt>Actual spending</dt>
+        <dd th:text="|${trip.actualExpenses()} ${trip.currency()}|"></dd>
+        <dt>Planned headroom</dt>
+        <dd th:text="|${trip.plannedHeadroom()} ${trip.currency()}|"></dd>
+        <dt>Remaining actual budget</dt>
+        <dd th:text="|${trip.remainingBudget()} ${trip.currency()}|"></dd>
+        <dt>Estimated utilization</dt>
+        <dd th:text="${trip.estimatedUtilizationPercent() == null ? '—' : trip.estimatedUtilizationPercent() + '%'}"></dd>
+        <dt>Actual utilization</dt>
+        <dd th:text="${trip.utilizationPercent() == null ? '—' : trip.utilizationPercent() + '%'}"></dd>
+    </dl>
+</section>
+</body>
+</html>

@@ -1,5 +1,22 @@
 # Learning notes
 
+## Phase 1B · Render a trip from a Spring MVC model
+
+`TripCraftApplication` scans the `com.tripcraft` package tree. `@Component` is Spring's general marker for a class found by scanning. `@Service` and `@Controller` specialize it by expressing each class's role. The IoC container creates both the `SampleItineraryService` and `ShowcaseController` beans and passes the service to the controller's single constructor. That dependency is explicit when reading the class or testing it.
+
+1. Tomcat receives `GET /sample-itinerary` and passes it to Spring MVC's `DispatcherServlet`.
+2. Handler mapping matches `@GetMapping("/sample-itinerary")` to `ShowcaseController.sample(Model)`. Spring MVC supplies the `Model`.
+3. The controller asks `SampleItineraryService.getItinerary()` for its immutable demonstration and adds it under `trip`. It returns the logical view name `showcase/sample`.
+4. The view resolver finds `templates/showcase/sample.html`. Thymeleaf iterates over the trip's days and activities, includes a budget fragment, and escapes dynamic text before sending HTML. `GET /` follows the same sequence through `home(Model)`.
+
+The service owns the sample data. The nested records describe trip days, activities, a stay, journeys, and payments. Records fix their field references. `List.copyOf` also prevents callers from editing the collection contents. These values are ordinary Java objects, while Spring manages the service and controller.
+
+`BigDecimal` represents decimal money exactly when constructed from decimal strings. The estimated total adds activity costs, fare and nightly rate multiplied by nights. Actual expenditure sums recorded sample payments. The balances subtract their respective totals from the budget. Percentage calculations round to two decimal places with `HALF_UP`. A zero budget displays a dash, and overruns keep negative balances and percentages greater than 100.
+
+**Why use `@Controller` here?** Its returned string is resolved as a view. A `@RestController` normally treats the return value as the HTTP response body.
+
+**Why test both the service and MVC?** JUnit can check the immutable sample and budget arithmetic without starting Spring. MockMvc dispatches requests through Spring MVC with the application configuration, then checks the selected view, model, rendered HTML and HTTP status. The separate live smoke check drives the packaged server.
+
 ## Phase 1A · Start the application
 
 - **Spring Framework and Spring Boot.** The framework supplies dependency injection and MVC. Boot assembles those pieces using starters, conventions and auto-configuration so TripCraft can launch from one Java entry point.

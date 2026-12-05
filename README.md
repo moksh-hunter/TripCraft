@@ -4,7 +4,7 @@
 
 TripCraft is designed for a traveler who wants to answer two questions in one place. What is planned for each day, and how much of the trip budget is left? Its core workflow connects a private itinerary, accommodation and transportation estimates, and a record of actual payments.
 
-**Project status — Phase 1A, Spring Boot foundation.** The application starts with an embedded web server and exposes application health. The destination-led landing page and sample itinerary are upcoming Phase 1 deliverables. The end-to-end travel planner is scheduled for Phase 7.
+**Project status — Phase 1B, MVC showcase.** The application renders a public trip preview and a read-only Jaipur itinerary. The premium visual design is scheduled for later Phase 1 milestones. The end-to-end travel planner is scheduled for Phase 7.
 
 ## Run locally
 
@@ -15,7 +15,7 @@ Use Java 21. Windows developers should activate the local environment in the sam
 java -jar target/tripcraft-0.1.0-SNAPSHOT.jar
 ```
 
-On macOS and Linux, use `./mvnw clean verify` and the same JAR command. Check `http://localhost:8080/actuator/health` for `{"status":"UP"}`. Stop the local server with Ctrl+C.
+On macOS and Linux, use `./mvnw clean verify` and the same JAR command. Open `http://localhost:8080/` and follow **View sample itinerary**. The health endpoint at `http://localhost:8080/actuator/health` returns `{"status":"UP"}`. Stop the local server with Ctrl+C.
 
 ## A trip through the planned application
 

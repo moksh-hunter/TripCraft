@@ -41,6 +41,8 @@ From Phase 1, append `.\mvnw.cmd --version` and `.\mvnw.cmd clean verify` to the
 
 ## Browser and visual acceptance from Phase 1
 
+For Phase 1B, use the wrapper's `clean verify` to run the context, service and MockMvc tests. The original showcase tests cover both view names, the `trip` attribute, rendered content and links, health JSON and unavailable management routes. The budget cases cover exact cost inputs, separately summed payments, percentage rounding and boundary budgets. Use the executable JAR for a separate HTTP smoke check of both showcase pages and health. Compare the HTML with the worked example in the [product requirements](PRD.md). The four-width visual review applies to the premium frontend milestones.
+
 Render each new or changed screen. Review screenshots at 390, 768, 1024 and 1440 CSS px with the same synthetic data. Capture browser, viewport, theme, state and any deviations in the review. Inspect default and relevant empty, error, success and loading states. Include dark mode once implemented. When browser or screenshot tooling is unavailable, record the gap and leave that visual gate pending.
 
 | Gate | Pass condition |

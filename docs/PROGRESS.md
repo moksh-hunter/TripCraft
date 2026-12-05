@@ -1,6 +1,18 @@
 # Project progress
 
-## Current milestone · Phase 1A Spring Boot foundation
+## Current milestone · Phase 1B MVC showcase
+
+**Review date:** 2026-12-05. Continued on `feat/spring-boot-foundation` from Phase 1A commit `60aeaf8`.
+
+- Introduced `com.tripcraft.showcase` with a constructor-injected controller, sample service and immutable itinerary records. Both routes expose `trip`. `/` renders `showcase/home`, and `/sample-itinerary` renders `showcase/sample`.
+- The demo covers Jaipur on 12–14 February 2027. Two nights at 50 USD and a fare of 20 USD produce 120 USD in estimates. A separate 90 USD payment leaves 210 USD of the 300 USD budget. Planned headroom is 180 USD. Estimated and actual utilization are 40% and 30%.
+- Restored all ten original QA cases with their assertions intact. Added three budget cases for cost aggregation, rounding, zero budgets and overruns. The context case also remains active.
+- The first offline build identified the missing Boot MVC test starter. The online retry populated the D: cache and passed all 14 tests. Mockito issued a Java 21 dynamic-agent warning from the Boot test infrastructure. The build retained the managed test configuration and the warning remains visible.
+- The final offline `clean verify` also passed all 14 tests with zero failures, errors or skips. Maven Wrapper ran Maven 3.9.11 from the D: distribution cache on Temurin 21.0.13.1 and compiled with release 21.
+- Ran the executable JAR locally on port 8080 without datasource configuration. Both showcase routes returned HTTP 200 with verified branding, sample data, budget values and navigation. The health route returned HTTP 200 with `{"status":"UP"}`. The smoke-test process was stopped.
+- Premium styling and screenshot-based browser review await the next Phase 1 subphases.
+
+## Phase 1A · Spring Boot foundation
 
 **Review date:** 2026-12-05. Work resumed on `feat/spring-boot-foundation` from merged foundation commit `dc326c0`.
 

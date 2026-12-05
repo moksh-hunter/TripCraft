@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Travel planner | TripCraft</title>
+</head>
+<body>
+<div hidden><svg th:replace="~{fragments/site :: symbols}"></svg></div>
+<header><a th:replace="~{fragments/site :: brand}"></a></header>
+<main>
+    <h1>TripCraft travel planner</h1>
+    <section aria-labelledby="preview">
+        <h2 id="preview" th:text="${trip.destination()}">Destination</h2>
+        <p>Sample trip preview</p>
+        <p th:text="${trip.description()}">Trip description</p>
+        <p th:text="|${trip.durationDays()} days|">Trip length</p>
+        <p><time th:datetime="${trip.startDate()}" th:text="${trip.startDate()}"></time> to
+           <time th:datetime="${trip.endDate()}" th:text="${trip.endDate()}"></time></p>
+        <section th:replace="~{fragments/showcase :: budget(${trip})}"></section>
+        <p><a th:href="@{/sample-itinerary}">View sample itinerary</a></p>
+    </section>
+</main>
+</body>
+</html>

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 1B · 2026-12-05
+
+- Added two server-rendered showcase routes with an immutable three-day Jaipur itinerary and separate planned and actual budget calculations.
+- Restored the original showcase QA cases and added coverage for estimated source costs, zero budgets and overruns.
+
 ### Phase 1A · 2026-12-05
 
 - Initialized the Java 21 Spring Boot application with Maven Wrapper, an embedded server, Thymeleaf support and a minimal health endpoint.

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sample itinerary | TripCraft</title>
+</head>
+<body>
+<div hidden><svg th:replace="~{fragments/site :: symbols}"></svg></div>
+<header><a th:replace="~{fragments/site :: brand}"></a></header>
+<main>
+    <p><a th:href="@{/}">Back to TripCraft</a></p>
+    <h1 th:text="${trip.title()}">Trip title</h1>
+    <p th:text="|Sample itinerary · ${trip.destination()} · ${trip.durationDays()} days|">Sample itinerary</p>
+    <p th:text="${trip.description()}">Trip description</p>
+    <section aria-labelledby="daily-plan">
+        <h2 id="daily-plan">Daily itinerary</h2>
+        <section th:each="day : ${trip.days()}">
+            <h3><time th:datetime="${day.date()}" th:text="${day.date()}"></time></h3>
+            <ul>
+                <li th:each="activity : ${day.activities()}">
+                    <time th:datetime="${activity.time()}" th:text="${activity.time()}"></time>
+                    <span th:text="${activity.title()}"></span> ·
+                    <span th:text="${activity.location()}"></span> ·
+                    <span th:text="|${activity.estimatedCost()} ${trip.currency()} estimated|"></span>
+                </li>
+            </ul>
+        </section>
+    </section>
+    <section aria-labelledby="stay">
+        <h2 id="stay">Accommodation</h2>
+        <p th:text="${trip.stay().name()}"></p>
+        <p th:text="|${trip.stay().checkIn()} to ${trip.stay().checkOut()} · ${trip.stay().nights()} nights|"></p>
+        <p th:text="|${trip.stay().nightlyRate()} ${trip.currency()} per night · ${trip.stay().estimatedCost()} ${trip.currency()} estimated|"></p>
+    </section>
+    <section aria-labelledby="transport">
+        <h2 id="transport">Transportation</h2>
+        <ul>
+            <li th:each="journey : ${trip.journeys()}">
+                <span th:text="|${journey.mode()} from ${journey.origin()} to ${journey.destination()}|"></span> ·
+                <time th:datetime="${journey.departure()}" th:text="${#temporals.format(journey.departure(), 'dd MMM HH:mm')}"></time> to
+                <time th:datetime="${journey.arrival()}" th:text="${#temporals.format(journey.arrival(), 'dd MMM HH:mm')}"></time> ·
+                <span th:text="|${journey.fare()} ${trip.currency()} estimated|"></span>
+            </li>
+        </ul>
+    </section>
+    <section th:replace="~{fragments/showcase :: budget(${trip})}"></section>
+    <section aria-labelledby="payments">
+        <h2 id="payments">Sample payments</h2>
+        <ul><li th:each="payment : ${trip.payments()}" th:text="|${payment.description()} · ${payment.amount()} ${trip.currency()}|"></li></ul>
+    </section>
+</main>
+</body>
+</html>
