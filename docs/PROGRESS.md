@@ -1,6 +1,15 @@
 # Project progress
 
-## Current milestone · Phase 1F currency, themes and visual QA
+## Current milestone · Phase 1G CI and pull request review
+
+**Review date:** 2026-12-05. Phase 1G started at `6a150b4` on `feat/spring-boot-foundation`, based on `main` at `dc326c0`.
+
+- Added GitHub-hosted Ubuntu 24.04 CI with Temurin 21, Maven caching and the repository wrapper. Official actions are pinned by commit SHA. Surefire XML and the executable JAR are retained for seven days. Read the pull request's Checks tab for hosted results. [Workflow](../.github/workflows/ci.yml)
+- Verified the Unix wrapper is already executable in Git with LF line endings. The Windows wrapper retains CRLF on checkout. Maven Wrapper 3.3.4 pins Maven 3.9.11 and the distribution SHA-256.
+- Ran `mvnw.cmd -B -ntp -o clean verify` with Temurin 21.0.13.1 and the configured local caches. All 68 tests passed with zero failures, errors or skips, and the executable JAR was produced. The source copy was hash-checked and built under the ignored build directory after the initial clean encountered a locked JAR.
+- Phase 1 approval requires passing Linux CI and manual pull request review. The showcase remains read-only. Database persistence, authentication, public deployment and real-user performance measurement are later work.
+
+## Phase 1F · Currency, themes and visual QA
 
 **Review date:** 2026-12-05. Continued on `feat/spring-boot-foundation` from `c8a34f8`.
 

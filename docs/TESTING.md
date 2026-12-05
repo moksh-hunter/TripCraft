@@ -1,5 +1,11 @@
 # Verification strategy
 
+## GitHub Actions verification
+
+`ci.yml` runs `./mvnw -B -ntp clean verify` on GitHub-hosted Ubuntu 24.04 with Temurin 21. The same test suite runs on Windows with `.\mvnw.cmd -B -ntp -o clean verify` after the local cache is populated. Run `./mvnw -B -ntp clean verify` from a Linux checkout with Java 21. The wrapper selects Maven 3.9.11, and the build produces `target/tripcraft-0.1.0-SNAPSHOT.jar`.
+
+Expect 68 tests in the Phase 1 suite. In the workflow run, open **Artifacts** for `surefire-reports` and `tripcraft-jar`. Reports are uploaded when available even if verification fails. The JAR uploads after a successful build. Artifacts expire after seven days. [CI workflow](../.github/workflows/ci.yml)
+
 ## Phase 0 checks
 
 Inspect the branch diff and staged names, check relative documentation links, validate the intended file inventory and verify the original license blob. Use `git diff --cached --check` and representative `git check-ignore` cases for build output, local configuration, private keys and a future Flyway migration and wrapper. Review the actual staged contents for credentials and workstation paths. Application test results begin with Phase 1.

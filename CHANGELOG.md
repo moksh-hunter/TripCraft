@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 1G · 2026-12-05
+
+- Added pull request and development-branch CI on Ubuntu with Java 21, Maven caching and seven-day Surefire and executable JAR artifacts.
+- Documented wrapper commands, GitHub checks and the Phase 1 review gate.
+
 ### Phase 1F · 2026-12-05
 
 - Added country-based trip currency, consistent INR and USD formatting and an INR-denominated Jaipur demonstration.

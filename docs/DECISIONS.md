@@ -1,5 +1,9 @@
 # Architecture decision record
 
+## Phase 1G CI
+
+Use one Ubuntu 24.04 verification job with Temurin Java 21 and the repository Maven Wrapper. Pin official actions by commit SHA and grant the token contents read access. Reuse Maven's dependency cache and cancel superseded jobs for the same ref. Keep reports and the executable JAR for seven days. The workflow verifies the existing showcase without a database or deployment credentials. [GitHub workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)
+
 ## Phase 1F currency and theme
 
 - Derive a single budgeting currency from the destination country. Require an uppercase ISO 3166-1 alpha-2 code. Use INR for India and USD for all other valid countries. The model rejects invalid and missing country codes at construction. Replacing the historical Jaipur USD amounts with plausible INR figures is a demo fixture change. Archived QA remains historical, and an international test fixture preserves the USD arithmetic.

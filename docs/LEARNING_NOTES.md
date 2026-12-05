@@ -1,5 +1,9 @@
 # Learning notes
 
+## Phase 1G · Verify a fresh checkout
+
+The Linux workflow installs Temurin 21 and runs the same Maven lifecycle as local verification. The wrapper selects the pinned Maven release. The cache reuses resolved dependencies, while `clean verify` rebuilds and tests the current checkout. Surefire XML preserves test results for review. The executable JAR is a separate artifact from a successful build.
+
 ## Phase 1F · Country rules, display, and themes
 
 - `SampleItinerary` takes an ISO destination country code and delegates to `TripCurrency`. `java.util.Currency` supplies the currency unit and number of decimal places. The product rule chooses INR for India and USD for all other valid countries. A browser's locale can affect date labels but cannot change this choice.
