@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head('Sample itinerary', 'Explore the TripCraft sample itinerary and budget for Jaipur.', '/css/itinerary.css')}"></head>
+<body>
+<header th:replace="~{fragments/site :: header('sample')}"></header>
+<main id="main" class="wrap trip-workspace" tabindex="-1">
+    <nav class="trip-breadcrumb" aria-label="Breadcrumb">
+        <a th:href="@{/}">TripCraft home</a><span aria-hidden="true">/</span>
+        <span aria-current="page">Sample itinerary</span>
+    </nav>
+
+    <section id="overview" tabindex="-1" class="trip-cover" aria-labelledby="trip-title">
+        <div class="trip-intro">
+            <p class="eyebrow"><span></span> Read-only sample trip</p>
+            <h1 id="trip-title" th:text="${trip.title()}">Trip title</h1>
+            <p class="trip-description" th:text="${trip.description()}">Trip description</p>
+            <ul class="trip-meta" role="list">
+                <li><svg th:replace="~{fragments/site :: icon('pin')}"></svg><span th:text="${trip.destination()}">Destination</span></li>
+                <li><svg th:replace="~{fragments/site :: icon('calendar')}"></svg><span>
+                    <time th:datetime="${trip.startDate()}" th:text="${#temporals.format(trip.startDate(), trip.startDate().year == trip.endDate().year ? 'dd MMM' : 'dd MMM yyyy')}"></time> –
+                    <time th:datetime="${trip.endDate()}" th:text="${#temporals.format(trip.endDate(), 'dd MMM yyyy')}"></time>
+                </span></li>
+                <li><svg th:replace="~{fragments/site :: icon('clock')}"></svg><span th:text="|${trip.durationDays()} ${trip.durationDays() == 1 ? 'day' : 'days'}|">Duration</span></li>
+            </ul>
+        </div>
+        <div class="trip-cover-media">
+            <img class="trip-cover-image" th:src="@{${trip.coverImage()}}"
+                 th:srcset="${trip.coverImage() == '/images/jaipur.jpg'} ? |@{/images/jaipur-small.jpg} 700w, @{/images/jaipur.jpg} 1280w| : ${null}"
+                 sizes="(min-width: 840px) 585px, (min-width: 445px) 91vw, calc(100vw - 40px)"
+                 width="1280" height="754" fetchpriority="high"
+                 th:alt="${trip.coverImage() == '/images/jaipur.jpg' ? 'Sandstone façade of Hawa Mahal in Jaipur' : trip.destination()}">
+        </div>
+    </section>
+
+    <nav class="trip-sections" aria-label="Trip sections">
+        <a href="#overview">Overview</a><a href="#budget">Budget</a><a href="#itinerary">Itinerary</a>
+        <a href="#accommodation">Stay</a><a href="#transportation">Transport</a><a href="#payments">Payments</a>
+    </nav>
+
+    <div class="trip-layout">
+        <aside class="trip-summary" aria-label="Trip finances">
+            <section th:replace="~{fragments/showcase :: budget(${trip})}"></section>
+        </aside>
+
+        <div class="trip-details">
+            <section id="itinerary" class="trip-panel" tabindex="-1" aria-labelledby="daily-plan">
+                <div class="trip-panel-heading">
+                    <svg th:replace="~{fragments/site :: icon('calendar')}"></svg>
+                    <div><h2 id="daily-plan">Daily itinerary</h2><p>Activity times are local to the destination.</p></div>
+                </div>
+                <section class="trip-day" th:each="day, dayStatus : ${trip.days()}">
+                    <h3><span th:text="|Day ${dayStatus.count}|">Day</span>
+                        <time th:datetime="${day.date()}" th:text="${#temporals.format(day.date(), 'EEEE, dd MMM')}"></time></h3>
+                    <ol class="trip-timeline" role="list">
+                        <li th:each="activity : ${day.activities()}">
+                            <time th:datetime="${activity.time()}" th:text="${#temporals.format(activity.time(), 'HH:mm')}"></time>
+                            <span class="trip-timeline-dot" aria-hidden="true"></span>
+                            <div><h4 th:text="${activity.title()}">Activity</h4><p th:text="${activity.location()}">Location</p></div>
+                            <span class="trip-cost" th:text="${activity.estimatedCost().signum() == 0 ? 'Free' : trip.currency().format(activity.estimatedCost()) + ' est.'}">Estimated cost</span>
+                        </li>
+                    </ol>
+                </section>
+            </section>
+
+            <section id="accommodation" class="trip-panel" tabindex="-1" aria-labelledby="stay-title">
+                <div class="trip-panel-heading">
+                    <svg th:replace="~{fragments/site :: icon('bed')}"></svg>
+                    <div><h2 id="stay-title">Accommodation</h2><p th:text="${trip.stay().name()}">Stay name</p></div>
+                </div>
+                <dl class="stay-details">
+                    <div><dt>Check-in</dt><dd><time th:datetime="${trip.stay().checkIn()}" th:text="${#temporals.format(trip.stay().checkIn(), 'EEE, dd MMM')}"></time></dd></div>
+                    <div><dt>Check-out</dt><dd><time th:datetime="${trip.stay().checkOut()}" th:text="${#temporals.format(trip.stay().checkOut(), 'EEE, dd MMM')}"></time></dd></div>
+                    <div><dt>Nights</dt><dd th:text="${trip.stay().nights()}">Nights</dd></div>
+                    <div><dt>Nightly rate</dt><dd th:insert="~{fragments/showcase :: money(${trip.stay().nightlyRate()}, ${trip.currency()})}"></dd></div>
+                    <div><dt>Estimated stay total</dt><dd th:insert="~{fragments/showcase :: money(${trip.stay().estimatedCost()}, ${trip.currency()})}"></dd></div>
+                </dl>
+            </section>
+
+            <section id="transportation" class="trip-panel" tabindex="-1" aria-labelledby="transport-title">
+                <div class="trip-panel-heading">
+                    <svg th:replace="~{fragments/site :: icon('route')}"></svg>
+                    <div><h2 id="transport-title">Transportation</h2><p>Scheduled journeys in the sample trip.</p></div>
+                </div>
+                <ul class="journey-list" role="list">
+                    <li th:each="journey : ${trip.journeys()}">
+                        <h3 th:text="${journey.mode()}">Transport mode</h3>
+                        <div class="journey-route">
+                            <div><span>Departure</span><strong th:text="${journey.origin()}">Origin</strong>
+                                <time th:datetime="${journey.departure()}" th:text="${#temporals.format(journey.departure(), 'dd MMM · HH:mm')}"></time></div>
+                            <svg th:replace="~{fragments/site :: icon('arrow')}"></svg>
+                            <div><span>Arrival</span><strong th:text="${journey.destination()}">Destination</strong>
+                                <time th:datetime="${journey.arrival()}" th:text="${#temporals.format(journey.arrival(), 'dd MMM · HH:mm')}"></time></div>
+                        </div>
+                        <p class="journey-fare">Estimated fare <strong th:insert="~{fragments/showcase :: money(${journey.fare()}, ${trip.currency()})}"></strong></p>
+                    </li>
+                </ul>
+            </section>
+
+            <section id="payments" class="trip-panel" tabindex="-1" aria-labelledby="payment-title">
+                <div class="trip-panel-heading">
+                    <svg th:replace="~{fragments/site :: icon('wallet')}"></svg>
+                    <div><h2 id="payment-title">Sample payments</h2><p>Recorded spending in this read-only demonstration.</p></div>
+                </div>
+                <table class="payment-ledger" aria-labelledby="payment-title">
+                    <thead><tr><th scope="col">Payment</th><th scope="col" th:text="|Amount (${trip.currency()})|">Amount</th></tr></thead>
+                    <tbody>
+                        <tr th:each="payment : ${trip.payments()}">
+                            <td th:text="${payment.description()}">Description</td>
+                            <td th:insert="~{fragments/showcase :: money(${payment.amount()}, ${trip.currency()})}"></td>
+                        </tr>
+                    </tbody>
+                    <tfoot><tr><th scope="row">Total actual spending</th>
+                        <td th:insert="~{fragments/showcase :: money(${trip.actualExpenses()}, ${trip.currency()})}"></td></tr></tfoot>
+                </table>
+            </section>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/site :: footer}"></footer>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Deployment plan
 
-Phase 11 owns packaging and public deployment. Phase 0 has no running service, cloud resources or release artifact.
+Phase 11 owns public deployment. Phase 1 CI builds the executable JAR and retains it for seven days as a verification artifact. The current runtime serves a local, read-only sample itinerary. To run the extracted CI JAR locally with Java 21, use `java -jar tripcraft-0.1.0-SNAPSHOT.jar`. [Local startup](../README.md#run-locally)
 
 ## Configuration by environment
 

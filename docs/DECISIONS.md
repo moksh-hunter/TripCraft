@@ -1,5 +1,21 @@
 # Architecture decision record
 
+## Phase 1G CI
+
+Use one Ubuntu 24.04 verification job with Temurin Java 21 and the repository Maven Wrapper. Pin official actions by commit SHA and grant the token contents read access. Reuse Maven's dependency cache and cancel superseded jobs for the same ref. Keep reports and the executable JAR for seven days. The workflow verifies the existing showcase without a database or deployment credentials. [GitHub workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)
+
+## Phase 1F currency and theme
+
+- Derive a single budgeting currency from the destination country. Require an uppercase ISO 3166-1 alpha-2 code. Use INR for India and USD for all other valid countries. The model rejects invalid and missing country codes at construction. Replacing the historical Jaipur USD amounts with plausible INR figures is a demo fixture change. Archived QA remains historical, and an international test fixture preserves the USD arithmetic.
+- Keep amounts as `BigDecimal` and the selected unit as `Currency` inside `TripCurrency`. Group decimal strings by the product's INR and USD conventions. Display non-whole values to two decimal places and preserve negative balances. Persist country and validated currency together in future trips. Exchange rates and a multi-country policy require separate design.
+- Both pages use one native theme selector and one semantic palette. The System option leaves browser color-scheme negotiation active. Explicit choices override it and store only a theme string. A failed storage operation still allows a choice for the current page.
+
+## Phase 1E dependency and validation decisions
+
+- Keep Spring Boot 4.2.0 and override its managed embedded Tomcat family from 11.0.27 to 11.0.29. Apache rates CVE-2026-116830 Important and lists the HTTP/2 denial-of-service fix in 11.0.29. The local starter has no HTTP/2 configuration. Apache also lists a Critical TLS-PSK cluster issue in 11.0.28–11.0.29 (CVE-2026-133325). TripCraft uses a standalone embedded server with no cluster, so that issue's prerequisite is absent. Revisit the override when the Boot BOM includes a newer patched Tomcat. [Apache Tomcat 11 advisories](https://tomcat.apache.org/security-11.html)
+- Keep the MVC test starter, which supplies the general test starter transitively, and exclude unused Mockito artifacts. The original tests use a real deterministic service. This removes the source of the inline-mock-maker self-attachment warning without JVM flags. If future tests need inline mocking, use the documented explicit test JVM agent setup. [Mockito documentation](https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html#0.3)
+- Reject end dates before the start date and check-out before check-in in the immutable sample model. Same-day travel remains valid, and a same-day stay represents zero nights in this demonstration. Currency precision and write-side input validation for real trips belong to the future persistence and CRUD work.
+
 Accepted for Phase 0 design, 2026-12-04. Revisit a decision when a use case changes its assumptions. Record the new evidence and migration impact here.
 
 | Decision | Alternative considered | Reason and consequence |

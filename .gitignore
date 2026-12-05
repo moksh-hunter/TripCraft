@@ -25,6 +25,7 @@ replay_pid*
 
 # Maven builds and locally downloaded tools
 target/
+/.phase1-worktrees/
 /.m2/
 /.maven/
 !/.mvn/wrapper/maven-wrapper.jar

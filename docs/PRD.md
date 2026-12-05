@@ -9,7 +9,7 @@ A traveler should be able to open a trip, see the order of the day's activities 
 | Area | Traveler action | Observable outcome |
 | --- | --- | --- |
 | Account | Register, sign in, update a profile and sign out | A normalized email identifies one account. The session ends on logout. Another traveler cannot retrieve or change its private records. |
-| Trips | Create, view, edit and delete a named trip with destination, dates, time zone, budget, currency and status | Same-day trips are valid. Reversed dates are rejected. The dashboard supports search, status filtering, stable sorting and pagination within the owner's trips. |
+| Trips | Create, view, edit and delete a named trip with destination country, dates, time zone, budget and status | A valid country determines the trip's budgeting currency. Same-day trips are valid. Reversed dates are rejected. The dashboard supports search, status filtering, stable sorting and pagination within the owner's trips. |
 | Itinerary | Add, edit and remove a timed activity with a location and estimated cost | The timeline groups by trip-local date and shows daily totals. Adjacent activities are accepted. An overlap, an invalid duration or an out-of-range activity produces field feedback. |
 | Stays | Record property, check-in, checkout, nightly rate and optional booking reference | Two nights at 50 add 100 to accommodation estimates. Changing the rate recalculates the plan. |
 | Transportation | Record a flight, train, bus, cab or other journey with endpoints, times, fare and optional reference | The display preserves departure and arrival zones and rejects arrival before or at departure. |
@@ -18,7 +18,9 @@ A traveler should be able to open a trip, see the order of the day's activities 
 
 ### Demonstration scenario
 
-For a trip budget of 300, enter two nights at 50 and a train fare of 20. The plan is 120. Enter an actual hotel payment of 90 and refresh the confirmation page. Spending remains 90, available budget is 210 and utilization is 30%. Editing the hotel estimate changes the plan while preserving the payment. A second account requesting the first account's trip receives the same private-resource response as for a missing trip.
+The read-only Jaipur demonstration budgets ₹15,000. Two nights at ₹2,500 and a train fare of ₹1,000 produce a plan of ₹6,000. A sample hotel payment of ₹4,500 leaves ₹10,500 available (30% spent), while planned headroom is ₹9,000 (40% planned). In the future authenticated workflow, editing a hotel estimate changes the plan while preserving the payment. A second account requesting the first account's trip receives the same private-resource response as for a missing trip.
+
+India (`IN`) uses INR. Every other valid ISO 3166-1 alpha-2 destination country uses USD as the budgeting currency. Missing or invalid codes are rejected. The policy is independent of locale and does not describe the destination's official currency. Multi-country itineraries will need an explicit trip-level rule. Converting expenses or storing exchange rates requires separate functionality.
 
 ## Milestones and boundaries
 

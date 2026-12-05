@@ -18,6 +18,8 @@ TripCraft's visual identity pairs a destination photograph with a compact itiner
 
 Public navigation contains the wordmark, sample link and available account actions. The authenticated shell has Dashboard, My trips and Profile. In an owned trip, show a link back to My trips, destination and dates, then Overview, Itinerary, Stays, Transport and Budget as those sections ship. Use ordinary links with an identifiable current page. Use buttons for actions. Keep destination tools inside the trip when Phase 8 arrives. Shared pages use a separate public shell.
 
+The public header also offers a keyboard-accessible theme selector. System mode follows the device setting and works without scripts. Both budget views use the trip currency and keep numeric amounts and utilization labels visible in each theme. The Jaipur preview shows ₹15,000 budgeted, ₹4,500 spent and ₹10,500 remaining.
+
 ## Responsive composition
 
 At 390 CSS px put the page title and primary action before the content. Stack itinerary and budget summaries in reading order. Use a labeled menu disclosure when links run out of room. At 768 px allow paired compact fields and two trip cards where content fits. At 1024 px use a main column and summary rail on overview pages. At 1440 px cap content width and keep the extra space at the edges. Let controls wrap and long place names grow vertically. Keep critical amounts, dates and controls visible at every size.
@@ -30,9 +32,9 @@ TripCraft                 Sample itinerary    TripCraft / Sample itinerary
 Plan the day. See what it costs. | Trip photo  Headline + View sample itinerary
 [View sample itinerary]          |             Destination photograph
 Sample itinerary · Jaipur · 12 Feb             Sample itinerary · Jaipur · 12 Feb
-09:00  Old city walk    | Budget    300 USD    09:00  Old city walk
-11:00  Museum visit     | Spent      90 USD    11:00  Museum visit
-                       | Remaining 210 USD    Budget / Spent / Remaining
+09:00  Old city walk    | Budget    ₹15,000    09:00  Old city walk
+11:00  Museum visit     | Spent      ₹4,500    11:00  Museum visit
+                       | Remaining ₹10,500    Budget / Spent / Remaining
 ```
 
 The sample uses clearly illustrative dates and amounts. Put text on a solid surface beside the image. Use an in-page destination for the primary link and a real heading at its target. Route to account creation and owned trips as those workflows become available.

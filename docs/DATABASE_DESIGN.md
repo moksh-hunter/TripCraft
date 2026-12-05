@@ -20,7 +20,7 @@ Each table has a generated BIGINT primary key `id` and UTC `created_at` and `upd
 | Relation | Fields in addition to the common fields | Uniqueness, checks and access paths |
 | --- | --- | --- |
 | app_user | normalized_email, password_hash, display_name | Unique normalized email with a consistent comparison policy at registration and login. Store only the encoded password. |
-| trip | owner_id FK to app_user, name, destination_label, zone_id, start_date, end_date, budget, currency_code, status | End ≥ start, budget ≥ 0. Status is PLANNED, IN_PROGRESS, COMPLETED or CANCELLED. Index (owner_id, start_date, id) for a stable list. |
+| trip | owner_id FK to app_user, name, destination_label, destination_country_code, zone_id, start_date, end_date, budget, currency_code, status | Require a valid uppercase ISO country code and its budgeting currency. End ≥ start, budget ≥ 0. Status is PLANNED, IN_PROGRESS, COMPLETED or CANCELLED. Index (owner_id, start_date, id) for a stable list. |
 | activity | title, start_at, end_at, location_label, estimated_cost | Positive interval, cost ≥ 0. Index (trip_id, start_at, id) for day and conflict queries. |
 | accommodation | property_name, check_in, check_out, nightly_rate, booking_reference (optional) | Checkout after check-in, rate ≥ 0. Index (trip_id, check_in). |
 | transport | mode, origin_label, destination_label, departure_at, arrival_at, departure_zone, arrival_zone, estimated_fare, ticket_reference (optional) | Arrival after departure, fare ≥ 0. Index (trip_id, departure_at). |
@@ -38,7 +38,7 @@ Each table has a generated BIGINT primary key `id` and UTC `created_at` and `upd
 
 ## Money and reconciliation
 
-Use one supported ISO currency per trip and DECIMAL(19,4) mapped to BigDecimal for money. Validate scale against the currency's minor units. Restrict currency changes to trips with zero budget and no monetary entries or priced items. Changes after that require a separate conversion design. Use categories such as ACTIVITY, LODGING, TRANSPORT, FOOD and OTHER. [MySQL fixed-point types](https://dev.mysql.com/doc/refman/8.4/en/fixed-point-types.html)
+Use one supported ISO currency per trip and DECIMAL(19,4) mapped to BigDecimal for money. Persist the destination country and its budgeting currency together. The service must validate INR for `IN` and USD for any other valid ISO country; absent or invalid countries are rejected. Child amounts inherit the trip currency. Validate scale against the currency's minor units. Restrict country edits that would change the currency to trips with zero budget and no monetary entries or priced items. Conversion and multi-country trips require separate policies. Use categories such as ACTIVITY, LODGING, TRANSPORT, FOOD and OTHER. [MySQL fixed-point types](https://dev.mysql.com/doc/refman/8.4/en/fixed-point-types.html)
 
 | Metric | Authoritative calculation |
 | --- | --- |
@@ -50,4 +50,4 @@ Use one supported ISO currency per trip and DECIMAL(19,4) mapped to BigDecimal f
 
 The booking forms own their estimates. The extra-estimate form is for costs outside those bookings. Payment entry creates one actual row with an idempotency identifier retained across retries. On duplicate submission return the existing result for the same payload, and reject conflicting reuse. Compute each source aggregate separately before combining them. Joining raw child tables can multiply rows and inflate totals. No stored daily total, trip balance or itinerary-day table is required.
 
-For example, two nights at 50 and a fare of 20 produce an estimate of 120. With a budget of 300, a recorded lodging payment of 90 yields actual spending of 90 and a remaining budget of 210. This remains true after a repeated submission of that payment.
+In the Jaipur sample, two nights at ₹2,500 and a fare of ₹1,000 produce an estimate of ₹6,000. With ₹15,000 budgeted, a ₹4,500 lodging payment leaves ₹10,500 remaining. In future persistence, an idempotent retry must leave that amount unchanged.

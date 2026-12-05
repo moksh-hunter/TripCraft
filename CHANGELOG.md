@@ -2,6 +2,41 @@
 
 ## Unreleased
 
+### Phase 1G · 2026-12-05
+
+- Added pull request and development-branch CI on Ubuntu with Java 21, Maven caching and seven-day Surefire and executable JAR artifacts.
+- Documented wrapper commands, GitHub checks and the Phase 1 review gate.
+
+### Phase 1F · 2026-12-05
+
+- Added country-based trip currency, consistent INR and USD formatting and an INR-denominated Jaipur demonstration.
+- Added shared System, Light and Dark settings with keyboard support and optional local persistence.
+
+### Phase 1E · 2026-12-05
+
+- Added date and money boundary coverage, MVC and local-asset regressions, and assertions for escaped text and minimal error responses.
+- Rejected reversed trip and stay dates, pinned embedded Tomcat 11.0.29, and removed unused Mockito dependencies from the test classpath.
+
+### Phase 1D · 2026-12-05
+
+- Built the read-only sample itinerary workspace with a compact cover, day timeline, budget rail, accommodation, transportation, and payment ledger.
+- Added a rendering regression test for distinct budget balances, accessible utilization meters, and the core trip details.
+
+### Phase 1C · 2026-12-05
+
+- Built the responsive public landing page, including an editorial Jaipur hero, model-backed planner preview, destination gallery, workflow and sample calls to action.
+- Added shared landing-page tokens and components, native mobile navigation with keyboard enhancements, and visible photography credits.
+
+### Phase 1B · 2026-12-05
+
+- Added two server-rendered showcase routes with an immutable three-day Jaipur itinerary and separate planned and actual budget calculations.
+- Restored the original showcase QA cases and added coverage for estimated source costs, zero budgets and overruns.
+
+### Phase 1A · 2026-12-05
+
+- Initialized the Java 21 Spring Boot application with Maven Wrapper, an embedded server, Thymeleaf support and a minimal health endpoint.
+- Recovered the shared Thymeleaf fragment and frontend assets. Archived the original showcase tests outside the build until the showcase is implemented.
+
 ### Phase 0.1 · 2026-12-04
 
 - Specified an original travel-journal identity, accessible theme tokens and responsive acceptance examples for 19 screens. Phase 1 now includes a destination-led landing page with a working sample itinerary.

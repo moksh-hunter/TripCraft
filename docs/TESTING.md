@@ -1,8 +1,20 @@
 # Verification strategy
 
+## GitHub Actions verification
+
+`ci.yml` runs `./mvnw -B -ntp clean verify` on GitHub-hosted Ubuntu 24.04 with Temurin 21. The same test suite runs on Windows with `.\mvnw.cmd -B -ntp -o clean verify` after the local cache is populated. Run `./mvnw -B -ntp clean verify` from a Linux checkout with Java 21. The wrapper selects Maven 3.9.11, and the build produces `target/tripcraft-0.1.0-SNAPSHOT.jar`.
+
+Expect 68 tests in the Phase 1 suite. In the workflow run, open **Artifacts** for `surefire-reports` and `tripcraft-jar`. Reports are uploaded when available even if verification fails. The JAR uploads after a successful build. Artifacts expire after seven days. [CI workflow](../.github/workflows/ci.yml)
+
 ## Phase 0 checks
 
 Inspect the branch diff and staged names, check relative documentation links, validate the intended file inventory and verify the original license blob. Use `git diff --cached --check` and representative `git check-ignore` cases for build output, local configuration, private keys and a future Flyway migration and wrapper. Review the actual staged contents for credentials and workstation paths. Application test results begin with Phase 1.
+
+## Phase 1E regression and security checks
+
+Activate the local toolchain and run `mvnw.cmd -B -ntp -o clean verify` after dependencies are cached. Review the Surefire totals and run the executable JAR locally. Check HTTP 200 on both pages and minimal health, 405 on unsupported write requests, and 404 on absent pages and sensitive Actuator paths. Inspect error JSON for omitted diagnostic fields and verify the stylesheet, JavaScript, favicon, fonts and photo responses. Run a lightweight browser smoke check across both pages. [PowerShell toolchain activation](#powershell-toolchain-activation)
+
+Use Maven's managed `dependency:tree` goal to review resolved coordinates and scopes. Compare the embedded server and framework versions with their vendor advisories. A batch query against Google OSV can check known advisories for the resolved Maven artifacts. Treat that as a point-in-time inventory check. Keep generated reports and browser files outside the tracked sources.
 
 ## PowerShell toolchain activation
 
@@ -40,6 +52,14 @@ For a version-only cache check, temporarily append `-XshowSettings:properties` t
 From Phase 1, append `.\mvnw.cmd --version` and `.\mvnw.cmd clean verify` to the activation block in the same command session. Record the selected repository and first resolved artifacts separately from version-mode evidence. Report the command, profile, outcome, test counts and unavailable suites.
 
 ## Browser and visual acceptance from Phase 1
+
+For Phase 1F, exercise both pages at 320, 390, 768, 1024 and 1440 CSS px in both themes. Verify all three theme choices, explicit preference across routes and a reload, live System updates, storage failure and the CSS fallback with JavaScript disabled. Check focus, readable monetary labels and meter contrast. Capture resource timing and paint/layout events on localhost with the browser cache disabled and record the conditions. [Currency policy](PRD.md)
+
+For Phase 1D, compare the sample itinerary's two budget balances, both utilization meters, activity rows, accommodation total, train fare and payment ledger with the model. Check the workspace anchors, keyboard focus and return path with JavaScript disabled. Review the landing page after shared template changes. The workspace's screenshot gate covers the four review widths, with an additional 320 px reflow check when supported.
+
+Phase 1C uses the packaged application on port 8080. For a landing-page review, check the hero and CTA above the fold, open the sample from the hero and mobile menu, follow every section anchor, and compare both meter labels with the numeric values. Check the native menu with JavaScript disabled, and with JavaScript enabled check Escape and focus return. Verify reduced-motion mode disables smooth scrolling. Store captures in a development artifact directory outside Git.
+
+For Phase 1B, use the wrapper's `clean verify` to run the context, service and MockMvc tests. The original showcase tests cover both view names, the `trip` attribute, rendered content and links, health JSON and unavailable management routes. The budget cases cover exact cost inputs, separately summed payments, percentage rounding and boundary budgets. Use the executable JAR for a separate HTTP smoke check of both showcase pages and health. Compare the HTML with the worked example in the [product requirements](PRD.md). The four-width visual review applies to the premium frontend milestones.
 
 Render each new or changed screen. Review screenshots at 390, 768, 1024 and 1440 CSS px with the same synthetic data. Capture browser, viewport, theme, state and any deviations in the review. Inspect default and relevant empty, error, success and loading states. Include dark mode once implemented. When browser or screenshot tooling is unavailable, record the gap and leave that visual gate pending.
 
