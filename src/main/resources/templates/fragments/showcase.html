@@ -1,24 +1,36 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <body>
-<section th:fragment="budget(trip)" aria-labelledby="budget">
-    <h2 id="budget">Budget summary</h2>
-    <dl>
-        <dt>Trip budget</dt>
-        <dd th:text="|${trip.budget()} ${trip.currency()}|"></dd>
-        <dt>Estimated cost</dt>
-        <dd th:text="|${trip.estimatedExpenses()} ${trip.currency()}|"></dd>
-        <dt>Actual spending</dt>
-        <dd th:text="|${trip.actualExpenses()} ${trip.currency()}|"></dd>
-        <dt>Planned headroom</dt>
-        <dd th:text="|${trip.plannedHeadroom()} ${trip.currency()}|"></dd>
-        <dt>Remaining actual budget</dt>
-        <dd th:text="|${trip.remainingBudget()} ${trip.currency()}|"></dd>
-        <dt>Estimated utilization</dt>
-        <dd th:text="${trip.estimatedUtilizationPercent() == null ? '—' : trip.estimatedUtilizationPercent() + '%'}"></dd>
-        <dt>Actual utilization</dt>
-        <dd th:text="${trip.utilizationPercent() == null ? '—' : trip.utilizationPercent() + '%'}"></dd>
+<span th:fragment="money(amount, currency)" th:text="|${#numbers.formatDecimal(amount, 1, 'COMMA', 2, 'POINT')} ${currency}|">Amount</span>
+
+<div th:fragment="utilization(label, labelId, percent)" class="budget-meter">
+    <div><span th:id="${labelId}" th:text="${label}">Utilization</span>
+        <strong th:text="${percent == null ? '—' : percent.stripTrailingZeros().toPlainString() + '%'}"></strong></div>
+    <meter th:if="${percent != null}" th:attr="aria-labelledby=${labelId}" min="0" max="100"
+           th:value="${percent.max(0).min(100)}"></meter>
+</div>
+
+<section th:fragment="budget(trip)" id="budget" class="trip-panel" tabindex="-1" aria-labelledby="budget-title">
+    <div class="trip-panel-heading">
+        <svg th:replace="~{fragments/site :: icon('wallet')}"></svg>
+        <div><h2 id="budget-title">Trip budget</h2><p>Plan and actual spending</p></div>
+    </div>
+    <div class="budget-balance">
+        <p>Remaining actual budget</p>
+        <strong th:insert="~{fragments/showcase :: money(${trip.remainingBudget()}, ${trip.currency()})}"></strong>
+        <small>Budget minus payments</small>
+    </div>
+    <dl class="balance-list">
+        <div><dt>Total budget</dt><dd th:insert="~{fragments/showcase :: money(${trip.budget()}, ${trip.currency()})}"></dd></div>
+        <div><dt>Estimated cost</dt><dd th:insert="~{fragments/showcase :: money(${trip.estimatedExpenses()}, ${trip.currency()})}"></dd></div>
+        <div><dt>Actual spending</dt><dd th:insert="~{fragments/showcase :: money(${trip.actualExpenses()}, ${trip.currency()})}"></dd></div>
+        <div class="balance-total"><dt>Planned headroom <small>Budget minus estimates</small></dt>
+            <dd th:insert="~{fragments/showcase :: money(${trip.plannedHeadroom()}, ${trip.currency()})}"></dd></div>
     </dl>
+    <div class="trip-utilization">
+        <div th:replace="~{fragments/showcase :: utilization('Estimated utilization', 'trip-estimated', ${trip.estimatedUtilizationPercent()})}"></div>
+        <div class="actual-meter"><div th:replace="~{fragments/showcase :: utilization('Actual utilization', 'trip-actual', ${trip.utilizationPercent()})}"></div></div>
+    </div>
 </section>
 </body>
 </html>

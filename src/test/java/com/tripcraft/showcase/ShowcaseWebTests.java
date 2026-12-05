@@ -58,6 +58,23 @@ class ShowcaseWebTests {
     }
 
     @Test
+    void workspaceRendersDistinctBalancesAndTravelDetails() throws Exception {
+        mvc.perform(get("/sample-itinerary"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Read-only sample trip")))
+                .andExpect(content().string(containsString("href=\"#itinerary\"")))
+                .andExpect(content().string(containsString("href=\"#budget\"")))
+                .andExpect(content().string(containsString("aria-labelledby=\"trip-estimated\"")))
+                .andExpect(content().string(containsString("aria-labelledby=\"trip-actual\"")))
+                .andExpect(content().string(containsString("180.00 USD")))
+                .andExpect(content().string(containsString("210.00 USD")))
+                .andExpect(content().string(containsString("100.00 USD")))
+                .andExpect(content().string(containsString("20.00 USD")))
+                .andExpect(content().string(containsString("Guesthouse payment")))
+                .andExpect(content().string(containsString("90.00 USD")));
+    }
+
+    @Test
     void publicHealthReturnsOnlyStatus() throws Exception {
         mvc.perform(get("/actuator/health"))
                 .andExpect(status().isOk())

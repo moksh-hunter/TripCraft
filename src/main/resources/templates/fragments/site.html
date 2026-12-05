@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:fragment="head(title, description)">
+<head th:fragment="head(title, description, pageStylesheet)">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
@@ -10,6 +10,7 @@
   <link rel="icon" th:href="@{/images/tripcraft.svg}" type="image/svg+xml">
   <link rel="preload" th:href="@{/fonts/jakarta.woff2}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" th:href="@{/css/tripcraft.css}">
+  <link rel="stylesheet" th:if="${pageStylesheet != null}" th:href="@{${pageStylesheet}}">
   <script defer th:src="@{/js/navigation.js}"></script>
 </head>
 <body>

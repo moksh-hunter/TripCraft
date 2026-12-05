@@ -4,7 +4,7 @@
 
 TripCraft is designed for a traveler who wants to answer two questions in one place. What is planned for each day, and how much of the trip budget is left? Its core workflow connects a private itinerary, accommodation and transportation estimates, and a record of actual payments.
 
-**Project status — Phase 1C, premium landing page.** The public home introduces TripCraft through destination photography and a live preview of the read-only Jaipur itinerary and budget. The full itinerary page still uses its functional Phase 1B layout. The end-to-end travel planner is scheduled for Phase 7.
+**Project status — Phase 1D, read-only travel workspace.** The public home introduces TripCraft through destination photography and a live preview. The Jaipur sample workspace brings the full itinerary, travel arrangements, budget and payment ledger together. The end-to-end travel planner is scheduled for Phase 7.
 
 ## Run locally
 

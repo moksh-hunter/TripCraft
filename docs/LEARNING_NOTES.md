@@ -1,5 +1,14 @@
 # Learning notes
 
+## Phase 1D · Compose a read-only trip workspace
+
+- `showcase/sample.html` receives the same `trip` model as the landing page. `th:each` walks days, activities, journeys, and payments. The day iteration status supplies the visible day number. Dates retain machine-readable `datetime` values while Thymeleaf formats the visible labels.
+- `fragments/showcase.html` formats money and renders utilization meters. `th:if` omits a meter when the model reports an undefined percentage for a zero budget. A bounded meter takes a display value from 0 to 100, while its visible percentage can show a genuine overrun. The balance text keeps its sign.
+- `th:text` escapes trip data before it enters the page. The view chooses labels, number formatting, and layout. The model still calculates estimates, payments, balances, and percentages.
+- CSS Grid places the budget beside the timeline on wide screens and above the itinerary on narrow screens. Ordinary section links reach focusable landmarks without scripts. The ledger uses column headers and a totals footer, and the meters have text labels and percentages.
+
+**Why render these sections on the server?** Each request returns complete, readable HTML. The browser applies CSS and optional menu enhancements after the content is available.
+
 ## Phase 1C · Build a reusable server-rendered landing page
 
 - The home template receives the existing `trip` model. Thymeleaf reads the dates, activities and budget values and emits escaped HTML with `th:text`. The CSS only presents the values. The itinerary model still calculates totals, balances and percentages.

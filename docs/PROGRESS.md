@@ -1,6 +1,18 @@
 # Project progress
 
-## Current milestone · Phase 1C public landing page
+## Current milestone · Phase 1D sample travel workspace
+
+**Review date:** 2026-12-05. Continued on `feat/spring-boot-foundation` from `ee9e8ea`.
+
+- Replaced the sample scaffold with a compact model-backed cover, accessible section navigation, day timeline, accommodation, transportation and a payment ledger. The trip budget separates the 180 USD plan headroom from the 210 USD actual balance.
+- Reused the landing-page head, navigation, footer, icons, typography and licensed Jaipur assets. Workspace CSS positions the budget beside the timeline on desktop and above it on smaller screens. The controller, service, model, landing-page layout and build dependencies match the Phase 1C baseline.
+- The first screenshot review identified a gap under the wide cover and a third navigation row at 320 px. A full-height cover and a two-row mobile link grid address those issues. The date label also omits the repeated year for a trip within one calendar year.
+- The offline Maven Wrapper build on Java 21 passed 15 tests with zero failures, errors or skips. The fourteen Phase 1C cases remain intact. The new MockMvc case checks workspace navigation, accessible meter labels, both balances, travel costs and payment content.
+- The packaged app returned HTTP 200 for the landing page, workspace and Actuator health. The browser smoke check verified the landing title and sample link. The workspace served its cover, styles, icons and fonts locally. Chrome selected the 99,614-byte Jaipur image at 390 px and device pixel ratio 1.
+- Captured and reviewed Chrome screenshots at 390, 768, 1024 and 1440 CSS px, plus 320 px and a desktop first viewport. The final layout checks found no horizontal overflow, clipped labels or missing anchor targets. Chrome verified visible focus, skip navigation, mobile-menu Escape, reduced motion, section navigation and return to the landing page with JavaScript disabled. No console errors or failed local resource requests were reported. The local server was stopped.
+- This milestone uses the existing light theme. Independent human visual review, dark-theme verification, field performance and full accessibility conformance remain open for later milestones.
+
+## Phase 1C · Public landing page
 
 **Review date:** 2026-12-05. Continued on `feat/spring-boot-foundation` from the Phase 1B commit `a3539af`.
 

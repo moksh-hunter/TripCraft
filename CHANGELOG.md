@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 1D · 2026-12-05
+
+- Built the read-only sample itinerary workspace with a compact cover, day timeline, budget rail, accommodation, transportation, and payment ledger.
+- Added a rendering regression test for distinct budget balances, accessible utilization meters, and the core trip details.
+
 ### Phase 1C · 2026-12-05
 
 - Built the responsive public landing page, including an editorial Jaipur hero, model-backed planner preview, destination gallery, workflow and sample calls to action.
