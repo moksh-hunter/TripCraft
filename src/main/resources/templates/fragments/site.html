@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title, description)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" th:content="${description}">
+  <title th:text="|${title} · TripCraft|">TripCraft</title>
+  <link rel="stylesheet" th:href="@{/css/bootstrap-grid.min.css}">
+  <link rel="stylesheet" th:href="@{/css/tripcraft.css}">
+  <script defer th:src="@{/js/navigation.js}"></script>
+</head>
+<body>
+<svg th:fragment="symbols" xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 40 40">
+    <path d="M33.8 6.2 25.3 26 6.2 33.8l8.5-19.5z" fill="#0f766e"/>
+    <path d="m33.8 6.2-13.7 13.9 5.2 5.9z" fill="#58c7b7"/>
+    <path d="m6.2 33.8 13.9-13.7-5.4-5.8z" fill="#14384a"/>
+    <path d="M7.7 22.5A12.7 12.7 0 0 1 22.5 7.7m9.8 9.8a12.7 12.7 0 0 1-14.8 14.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-up-right" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v16m-6-6 6 6 6-6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h2m3 0h2"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h7a3 3 0 0 1 0 6h-4a3 3 0 0 0 0 6h7"/></symbol>
+  <symbol id="i-bed" viewBox="0 0 24 24"><path d="M3 18v3m18-3v3M3 16h18v2H3zm1 0V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9M4 12h16M7 12V9h4v3m2 0V9h4v3"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 8V5a1 1 0 0 0-1-1L5 7a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H5m16 4h-5v4h5"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2zm6-2v15m6-12v15"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-train" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 10h14m-7-7v7M8 18l-3 3m11-3 3 3m-11-7h1m6 0h1"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.8 5.2L8 16l2.8-5.2z"/></symbol>
+</svg>
+<svg th:fragment="icon(name)" class="icon" aria-hidden="true" focusable="false"><use th:href="|#i-${name}|"></use></svg>
+<a th:fragment="brand" class="brand" th:href="@{/}" aria-label="TripCraft home">
+  <svg class="brand-mark" aria-hidden="true" focusable="false"><use href="#mark"></use></svg><span>TripCraft</span>
+</a>
+<th:block th:fragment="navlinks">
+  <a th:href="@{/(fragment='preview')}" href="/#preview" th:attr="href=@{/} + '#preview'">Planner preview</a>
+  <a th:href="@{/} + '#destinations'">Destinations</a>
+  <a th:href="@{/} + '#how-it-works'">How it works</a>
+</th:block>
+<header th:fragment="header(current)" class="site-header">
+  <a class="skip" href="#main">Skip to content</a>
+  <svg th:replace="~{fragments/site :: symbols}"></svg>
+  <div class="wrap nav-wrap">
+    <a th:replace="~{fragments/site :: brand}"></a>
+    <nav class="desktop-nav" aria-label="Main navigation"><th:block th:replace="~{fragments/site :: navlinks}"></th:block></nav>
+    <a class="button nav-action" th:href="@{/sample-itinerary}" th:attr="aria-current=${current == 'sample' ? 'page' : null}">
+      Sample itinerary <svg th:replace="~{fragments/site :: icon('up-right')}"></svg>
+    </a>
+    <details class="mobile-menu">
+      <summary>Menu <svg th:replace="~{fragments/site :: icon('menu')}"></svg></summary>
+      <nav aria-label="Mobile navigation">
+        <th:block th:replace="~{fragments/site :: navlinks}"></th:block>
+        <a th:href="@{/sample-itinerary}" th:attr="aria-current=${current == 'sample' ? 'page' : null}">Sample itinerary</a>
+      </nav>
+    </details>
+  </div>
+</header>
+<footer th:fragment="footer" class="site-footer">
+  <div class="wrap footer-row">
+    <div><a th:replace="~{fragments/site :: brand}"></a><small>© 2026 TripCraft · An open-source travel planner.</small></div>
+    <nav aria-label="Footer navigation">
+      <a th:href="@{/}">Home</a><a th:href="@{/sample-itinerary}">Sample itinerary</a>
+      <a href="https://github.com/moksh-hunter/TripCraft">GitHub <svg th:replace="~{fragments/site :: icon('up-right')}"></svg></a>
+      <a href="https://github.com/moksh-hunter/TripCraft/blob/feat/spring-boot-foundation/docs/ASSETS.md">Asset credits</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

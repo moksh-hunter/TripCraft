@@ -4,7 +4,18 @@
 
 TripCraft is designed for a traveler who wants to answer two questions in one place. What is planned for each day, and how much of the trip budget is left? Its core workflow connects a private itinerary, accommodation and transportation estimates, and a record of actual payments.
 
-**Project status — Phase 0.1, foundation hardening and UI design.** This repository contains the engineering plan and the specifications for 19 screens. Phase 1 will introduce a destination-led Spring MVC landing page with a working sample itinerary and budget. The end-to-end travel planner is scheduled for Phase 7.
+**Project status — Phase 1A, Spring Boot foundation.** The application starts with an embedded web server and exposes application health. The destination-led landing page and sample itinerary are upcoming Phase 1 deliverables. The end-to-end travel planner is scheduled for Phase 7.
+
+## Run locally
+
+Use Java 21. Windows developers should activate the local environment in the same PowerShell session as the wrapper. See the [toolchain preflight](docs/TESTING.md).
+
+```powershell
+.\mvnw.cmd clean verify
+java -jar target/tripcraft-0.1.0-SNAPSHOT.jar
+```
+
+On macOS and Linux, use `./mvnw clean verify` and the same JAR command. Check `http://localhost:8080/actuator/health` for `{"status":"UP"}`. Stop the local server with Ctrl+C.
 
 ## A trip through the planned application
 

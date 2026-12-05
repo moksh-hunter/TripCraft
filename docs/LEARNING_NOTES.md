@@ -1,5 +1,22 @@
 # Learning notes
 
+## Phase 1A · Start the application
+
+- **Spring Framework and Spring Boot.** The framework supplies dependency injection and MVC. Boot assembles those pieces using starters, conventions and auto-configuration so TripCraft can launch from one Java entry point.
+- **Maven.** The POM declares project coordinates, Java 21, dependencies and packaging. The Boot parent manages compatible dependency and plugin versions. The MVC starter brings the servlet stack and embedded Tomcat. Thymeleaf supplies the view engine, Validation supplies the Jakarta Bean Validation implementation, and Actuator supplies health. The test starter provides JUnit and Spring's test support. The wrapper pins Maven 3.9.11 for the project.
+- **Application entry point.** `TripCraftApplication.main` calls `SpringApplication.run`. Its `@SpringBootApplication` combines configuration, component scanning and auto-configuration. New feature packages below `com.tripcraft` are in scan scope.
+- **IoC and ApplicationContext.** The container creates and wires Spring-managed objects called beans. The ApplicationContext holds the bean definitions and instances and handles lifecycle and configuration. Boot inspects the classpath and application properties to configure the servlet server, view engine and endpoint infrastructure.
+- **Live request.** Embedded Tomcat accepts the browser or HTTP client's request on port 8080. Spring MVC dispatches the health request to Actuator, which aggregates health and serializes the public status to JSON. The properties expose health only, hide component and detail fields, and disable the endpoint discovery index.
+- **Context test.** `TripCraftApplicationTests` uses JUnit and `@SpringBootTest(webEnvironment = RANDOM_PORT)`. The test starts the real application configuration and an embedded server on a free port. Context initialization failures fail the test before the test method runs.
+
+### Interview questions
+
+**Why declare starters without individual versions?** The Boot parent manages compatible versions together. The wrapper pins the build tool separately from application dependencies.
+
+**What decides whether a web server starts?** Boot sees the servlet stack supplied by the MVC starter and creates a servlet application context, which starts embedded Tomcat.
+
+**Does context startup verify an HTTP contract?** Startup covers wiring and server creation. An HTTP smoke check separately verifies the configured port, route and response.
+
 ## Phase 0 · From a form to a business rule
 
 Phase 0 delivered a design and repository conventions. The following walkthrough describes future code. There are no implemented Java classes, endpoints or annotations in this milestone.

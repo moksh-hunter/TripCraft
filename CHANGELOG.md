@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 1A · 2026-12-05
+
+- Initialized the Java 21 Spring Boot application with Maven Wrapper, an embedded server, Thymeleaf support and a minimal health endpoint.
+- Recovered the shared Thymeleaf fragment and frontend assets. Archived the original showcase tests outside the build until the showcase is implemented.
+
 ### Phase 0.1 · 2026-12-04
 
 - Specified an original travel-journal identity, accessible theme tokens and responsive acceptance examples for 19 screens. Phase 1 now includes a destination-led landing page with a working sample itinerary.

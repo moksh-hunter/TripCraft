@@ -1,6 +1,18 @@
 # Project progress
 
-## Current milestone · Phase 0.1 foundation hardening and premium UI planning
+## Current milestone · Phase 1A Spring Boot foundation
+
+**Review date:** 2026-12-05. Work resumed on `feat/spring-boot-foundation` from merged foundation commit `dc326c0`.
+
+- Preserved 16 files in a timestamped out-of-repository backup with a SHA-256 manifest. The backup includes all original photo downloads formerly under `target/photo-sources`. Recovered the UI fragment, ten frontend assets and notices, and two QA test classes. The original agent worktrees remain available.
+- Added Spring Boot 4.2.0, Maven Wrapper 3.3.4 pinned to Maven 3.9.11, the root application under `com.tripcraft`, and web, Thymeleaf, validation and Actuator dependencies. Application configuration exposes minimal health on port 8080. [Asset provenance](ASSETS.md)
+- Verified Temurin Java and javac 21.0.13.1 and Maven 3.9.11 using the local PowerShell activation. Wrapper distribution and actual Boot starter JARs were observed in their D: cache locations. The Maven distribution matched the publisher checksum, and its SHA-256 is pinned in the wrapper.
+- `mvnw.cmd -B -ntp clean verify` resolved dependencies and passed. `mvnw.cmd --offline -B -ntp clean verify` compiled with release 21 and repackaged the application using the populated cache. One test passed with zero failures, errors or skips.
+- Ran the executable JAR with the default configuration and no datasource settings. Embedded Tomcat started on port 8080. `GET /actuator/health` returned HTTP 200 with `{"status":"UP"}`. The discovery index, environment, configuration properties, metrics, liveness and readiness paths each returned 404. The verified application process was stopped after the check.
+- The two [recovered test classes](recovered-phase1-tests/README.md) cover ten pending showcase cases. Their original sources are preserved outside active test compilation. The Mockito agent warning in the active context test did not affect the Java 21 result.
+- The next authorized milestone can use the recovered fragment and photography to implement the landing and showcase pages. Those pages and their browser review remain pending.
+
+## Phase 0.1 · Foundation hardening and premium UI planning
 
 **Review date:** 2026-12-04. Continued on `chore/project-foundation` from published Phase 0 commit `67c57d8`. The delivery covers local environment setup and repository documentation. Phase 1 requires approval.
 
