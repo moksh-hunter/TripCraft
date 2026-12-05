@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 1E · 2026-12-05
+
+- Added date and money boundary coverage, MVC and local-asset regressions, and assertions for escaped text and minimal error responses.
+- Rejected reversed trip and stay dates, pinned embedded Tomcat 11.0.29, and removed unused Mockito dependencies from the test classpath.
+
 ### Phase 1D · 2026-12-05
 
 - Built the read-only sample itinerary workspace with a compact cover, day timeline, budget rail, accommodation, transportation, and payment ledger.

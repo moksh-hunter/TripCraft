@@ -13,6 +13,9 @@ public record SampleItinerary(String title, String destination, LocalDate startD
                               List<Day> days, Stay stay, List<Journey> journeys, List<Payment> payments) {
 
     public SampleItinerary {
+        if (endDate.isBefore(startDate)) {
+            throw new IllegalArgumentException("Trip end date must be on or after the start date");
+        }
         days = List.copyOf(days);
         journeys = List.copyOf(journeys);
         payments = List.copyOf(payments);
@@ -71,6 +74,12 @@ public record SampleItinerary(String title, String destination, LocalDate startD
     }
 
     public record Stay(String name, LocalDate checkIn, LocalDate checkOut, BigDecimal nightlyRate) {
+
+        public Stay {
+            if (checkOut.isBefore(checkIn)) {
+                throw new IllegalArgumentException("Check-out must be on or after check-in");
+            }
+        }
 
         public long nights() {
             return ChronoUnit.DAYS.between(checkIn, checkOut);

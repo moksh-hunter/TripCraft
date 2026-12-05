@@ -1,6 +1,19 @@
 # Project progress
 
-## Current milestone · Phase 1D sample travel workspace
+## Current milestone · Phase 1E regression and security hardening
+
+**Review date:** 2026-12-05. Continued on `feat/spring-boot-foundation` from `bac4360`.
+
+- Verified the unchanged baseline offline. All 15 tests passed, and the Mockito inline-mock-maker warning first appeared during `ShowcaseWebTests`.
+- Added seven domain cases and twenty MVC or rendering cases. The new cases cover same-day and calendar boundaries, reversed dates, defensive copying, exact-budget arithmetic, percentage ties, unavailable routes, write-method rejection, omission of error details, escaped view text and ten local assets.
+- Reversed date ranges could previously yield zero or negative trip duration or negative stay estimates. The immutable sample now rejects an end date before the start, while preserving one-day trips and zero-night stays. The existing Jaipur figures and both budget balances are unchanged.
+- Kept Spring Boot 4.2.0, Spring MVC 7.1.0 and Thymeleaf 3.1.7, and patched embedded Tomcat from 11.0.27 to 11.0.29. The managed JUnit Jupiter is 6.1.3. The resolved Maven tree contained 61 compile/runtime and 29 test coordinates with no Mockito, JPA, database connector, Flyway or Spring Security. The wrapper checksum and Maven Central repository configuration remain in place.
+- Queried Google OSV for all 90 resolved Maven coordinates. It returned zero matches. The separate Apache advisory review identified the Tomcat patch and the cluster-only TLS-PSK issue whose prerequisite is absent in this app. The scan covers Maven coordinates. It did not scan bundled fonts, images or CSS. [Advisory decision](DECISIONS.md)
+- Final `mvnw.cmd -B -ntp -o clean verify` passed with **42 tests, zero failures, errors or skips**, and produced the executable JAR. The Java 21 build reported no compiler warnings or Mockito self-attachment warning. Maven 3.9.11 ran from the D: wrapper cache, and the resolved Tomcat JARs were present in the D: dependency cache.
+- Embedded Tomcat 11.0.29 started on port 8080 without a datasource. Both pages and minimal health returned 200, POST on the two showcase pages returned 405, the unknown route returned sanitized 404 JSON, and the checked management routes returned 404. All ten local static resources returned 200 with expected media types. Chrome smoke checks at 390 px passed on both pages with no console errors or failed requests. The local process was stopped.
+- Coverage was reviewed through test cases. No line or branch coverage report was generated. Phase 1F owns broader visual, accessibility and performance review. Phase 3 owns authentication, authorization and CSRF.
+
+## Phase 1D · Sample travel workspace
 
 **Review date:** 2026-12-05. Continued on `feat/spring-boot-foundation` from `ee9e8ea`.
 

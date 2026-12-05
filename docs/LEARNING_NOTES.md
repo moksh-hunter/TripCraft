@@ -1,5 +1,17 @@
 # Learning notes
 
+## Phase 1E · Test behavior at the right layer
+
+- Pure JUnit Jupiter tests arrange inputs, act by creating or reading the sample model, and assert dates, sums and immutability. `@CsvSource` supplies several boundary examples to one parameterized method. A one-day trip has one calendar day and a same-day stay has zero nights. Money assertions use decimal comparison so `0.7` and `0.70` are the same value. A rounding tie checks that 3.125% becomes 3.13% while the payment remains exact.
+- The Maven build resolves the test classpath, compiles it and runs Surefire in the `test` phase. `verify` also checks packaging. Failsafe can bind integration tests to `integration-test` and `verify` when a separate lifecycle is useful. TripCraft currently runs its context and MVC tests with Surefire. Test counts describe executed cases. Line and branch coverage require instrumentation and a separate report.
+- MockMvc verifies routing, response codes, HTML and model contracts with the Spring context but without a listening port. The escaping regression renders the real Thymeleaf view with a test model. The separate packaged-app smoke check exercises embedded Tomcat, real HTTP error dispatch and static resource MIME types.
+- Mockito helps isolate collaborators that are slow, nondeterministic or hard to set up. The TripCraft sample service builds the same in-memory data each time, so the real bean keeps tests simple. Removing the unused Mockito dependency also removes its dynamic Java 21 agent attachment.
+- The Boot BOM selects coordinated library versions, with a targeted Tomcat patch override in Phase 1E. Actuator's web allowlist exposes only health. The error policy keeps diagnostic details out of HTTP bodies. Public read-only behavior remains the scope of this milestone.
+
+**Why test literal angle brackets in a rendered trip title?** The response should contain escaped text a visitor can read. That catches a template regression without adding any public input route.
+
+**What does a 405 protect here?** It confirms the public showcase only accepts its mapped read methods. Authorization and ownership checks for future write routes require their own tests.
+
 ## Phase 1D · Compose a read-only trip workspace
 
 - `showcase/sample.html` receives the same `trip` model as the landing page. `th:each` walks days, activities, journeys, and payments. The day iteration status supplies the visible day number. Dates retain machine-readable `datetime` values while Thymeleaf formats the visible labels.

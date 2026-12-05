@@ -1,5 +1,11 @@
 # Architecture decision record
 
+## Phase 1E dependency and validation decisions
+
+- Keep Spring Boot 4.2.0 and override its managed embedded Tomcat family from 11.0.27 to 11.0.29. Apache rates CVE-2026-116830 Important and lists the HTTP/2 denial-of-service fix in 11.0.29. The local starter has no HTTP/2 configuration. Apache also lists a Critical TLS-PSK cluster issue in 11.0.28–11.0.29 (CVE-2026-133325). TripCraft uses a standalone embedded server with no cluster, so that issue's prerequisite is absent. Revisit the override when the Boot BOM includes a newer patched Tomcat. [Apache Tomcat 11 advisories](https://tomcat.apache.org/security-11.html)
+- Keep the MVC test starter, which supplies the general test starter transitively, and exclude unused Mockito artifacts. The original tests use a real deterministic service. This removes the source of the inline-mock-maker self-attachment warning without JVM flags. If future tests need inline mocking, use the documented explicit test JVM agent setup. [Mockito documentation](https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html#0.3)
+- Reject end dates before the start date and check-out before check-in in the immutable sample model. Same-day travel remains valid, and a same-day stay represents zero nights in this demonstration. Currency precision and write-side input validation for real trips belong to the future persistence and CRUD work.
+
 Accepted for Phase 0 design, 2026-12-04. Revisit a decision when a use case changes its assumptions. Record the new evidence and migration impact here.
 
 | Decision | Alternative considered | Reason and consequence |

@@ -4,6 +4,12 @@
 
 Inspect the branch diff and staged names, check relative documentation links, validate the intended file inventory and verify the original license blob. Use `git diff --cached --check` and representative `git check-ignore` cases for build output, local configuration, private keys and a future Flyway migration and wrapper. Review the actual staged contents for credentials and workstation paths. Application test results begin with Phase 1.
 
+## Phase 1E regression and security checks
+
+Activate the local toolchain and run `mvnw.cmd -B -ntp -o clean verify` after dependencies are cached. Review the Surefire totals and run the executable JAR locally. Check HTTP 200 on both pages and minimal health, 405 on unsupported write requests, and 404 on absent pages and sensitive Actuator paths. Inspect error JSON for omitted diagnostic fields and verify the stylesheet, JavaScript, favicon, fonts and photo responses. Run a lightweight browser smoke check across both pages. [PowerShell toolchain activation](#powershell-toolchain-activation)
+
+Use Maven's managed `dependency:tree` goal to review resolved coordinates and scopes. Compare the embedded server and framework versions with their vendor advisories. A batch query against Google OSV can check known advisories for the resolved Maven artifacts. Treat that as a point-in-time inventory check. Keep generated reports and browser files outside the tracked sources.
+
 ## PowerShell toolchain activation
 
 Keep a developer-owned `TripCraft-Environment.ps1` outside the checkout. Set `TRIPCRAFT_ENV_SCRIPT` in the invoking shell to that file's location. On the project workstation, fresh shells can locate it from the project root using the snippet below. For a different workstation, configure the local script with the following values.
