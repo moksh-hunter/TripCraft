@@ -31,4 +31,16 @@ Core screens deliver the private planner through Phase 7. The first release of e
 | 16 · Weather information · P8 | Decide what to plan for a destination day. | Forecast dates, units, condition text, provider and update time, unavailable message and retry. | Stack daily summaries at small widths and align cards across a wider view. | A date outside forecast coverage shows availability guidance. Icons have text equivalents, and the saved plan stays accessible during an outage. |
 | 17 · Shared itinerary · P9 | Read an owner's limited itinerary from a valid share link. | Public trip title, dates and approved activities in a read-only timeline. | Single-column reading order on mobile with a constrained desktop width. | Expired and revoked grants show safe recovery. Valid pages omit profile data, financial details, booking references and private controls. |
 
-Reviews, PDF export and richer analytics remain Phase 9 deliverables in the [roadmap](ROADMAP.md). Their detailed flows belong to that phase's design review.
+| Additional planned surface | Primary interaction and key states | Phase |
+| --- | --- | --- |
+| Map Explorer and travel conditions | Sync list, marker and day. Show attribution, stale data, list fallback and no-location state. | 8–9 |
+| Travel DNA | Set interests, dietary preferences, budget and pace. Preview and reset consent and preferences. | 10 |
+| Trip readiness | Expand conflicts into evidence and next actions. Show an unresolved state if data is missing. | 11 |
+| SmartBudget | Compare three scenarios with assumptions and reserves, preserving the live ledger. | 12 |
+| RouteIQ and Plan B | Inspect current and proposed order, times and trade-offs. Apply only after confirmation. | 13–14 |
+| Collaboration and settlements | Invite/manage roles, show stale versions. Preview exact allocations and repayment history. | 15–16 |
+| Notifications and analytics | Filter reminders and alerts. Explore charts with accessible table and PDF alternatives. | 17–18 |
+| Offline companion | Save itinerary, view sync queue, retry errors and resolve conflicts after reconnect. | 19 |
+| Optional assistant | Inspect grounded sources, see unavailable and permission-denied states, keep core navigation available. | 20 |
+
+The existing landing page and sample itinerary preserve their Phase 1 designs. Later surfaces follow the [roadmap](ROADMAP.md).

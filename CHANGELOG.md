@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Phase 1H and Phase 2 · 2026-12-05
+
+- Established the competitive baseline, zero-paid-API policy, 24-phase roadmap, modular boundaries and future workspace specifications.
+- Added opt-in MySQL 8.4 persistence with HikariCP, Flyway V1, Hibernate validation, and account and trip mappings. The public showcase still runs without a database.
+- Added dedicated MySQL repository, rollback, constraint and restart verification, with a separate CI job and Spring Boot and persistence walkthroughs.
+
 ### Phase 1G · 2026-12-05
 
 - Added pull request and development-branch CI on Ubuntu with Java 21, Maven caching and seven-day Surefire and executable JAR artifacts.

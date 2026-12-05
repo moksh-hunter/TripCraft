@@ -2,11 +2,11 @@
 
 [![CI](https://github.com/moksh-hunter/TripCraft/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/moksh-hunter/TripCraft/actions/workflows/ci.yml)
 
-**Smart Travel Planner and Budget Management System**
+**Intelligent Travel Planning, Budget Optimization & Adaptive Itinerary Management System**
 
 TripCraft is designed for a traveler who wants to answer two questions in one place. What is planned for each day, and how much of the trip budget is left? Its core workflow connects a private itinerary, accommodation and transportation estimates, and a record of actual payments.
 
-**Project status — Phase 1, read-only itinerary showcase.** The public home and Jaipur workspace demonstrate a daily itinerary, lodging, transport and budgeting. The ₹15,000 sample budget demonstrates the India-to-INR rule. Trips outside India use USD for budgeting. Both pages support system, light and dark themes. Accounts, saved trips and public deployment belong to later milestones.
+**Project status — Phase 2 persistence foundation.** The public Jaipur showcase stays read-only and runs without MySQL by default. It demonstrates INR for India, USD for other destinations, and system, light and dark themes. An opt-in MySQL profile prepares account and trip storage. Account registration, saved trip workflows and public deployment belong to later milestones.
 
 ## Run locally
 
@@ -21,14 +21,16 @@ On Linux and macOS, run `./mvnw -B -ntp clean verify` and the same JAR command. 
 
 ## Continuous integration
 
-GitHub Actions runs the 68-test suite and packages the JAR with Temurin Java 21 on Ubuntu. Each run lists available `surefire-reports` and `tripcraft-jar` artifacts for seven days. The badge tracks `main`. Use the pull request's Checks tab for feature-branch results. [CI workflow](.github/workflows/ci.yml)
+GitHub Actions runs the 68-test suite and packages the JAR with Temurin Java 21 on Ubuntu. A separate job verifies migrations and repositories against disposable MySQL 8.4. Check `surefire-reports`, `tripcraft-jar` and `mysql-failsafe-reports` for seven days. The badge tracks `main`. [CI workflow](.github/workflows/ci.yml)
+
+To run against a development database, activate the `mysql` Spring profile and supply the scoped connection settings privately. To exercise the isolated database suite, use the Maven profile `mysql-it`. [Profile setup](docs/TESTING.md#phase-2-mysql-integration)
 
 ## A trip through the planned application
 
 1. Register, create a trip, choose dates and set a budget in one currency.
 2. Arrange daily activities, see scheduling conflicts, and record stays and journeys.
 3. Compare estimated costs with actual spending by category. A hotel estimate contributes to the plan once, and each payment contributes to spending once.
-4. Later milestones add weather and maps, revocable itinerary links, reviews and PDF export.
+4. Later milestones add maps, conditions, readiness, simulations, replanning, collaboration, offline access and an optional local assistant.
 
 ## Engineering guide
 
@@ -39,13 +41,15 @@ GitHub Actions runs the 68-test suite and packages the JAR with Temurin Java 21 
 | [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) | Module responsibilities, request flow and trade-offs |
 | [Database design](docs/DATABASE_DESIGN.md) | ER diagram, money calculations and scheduling invariants |
 | [Roadmap](docs/ROADMAP.md) · [Progress](docs/PROGRESS.md) | Phase gates, verification evidence and next task |
+| [Competitive analysis](docs/COMPETITIVE_ANALYSIS.md) · [API strategy](docs/API_STRATEGY.md) | Research and the zero-paid-API policy |
 | [Testing](docs/TESTING.md) · [Deployment](docs/DEPLOYMENT.md) | Local toolchain, isolated tests and eventual release process |
 | [Learning notes](docs/LEARNING_NOTES.md) | Spring concepts, worked examples and interview prompts |
+| [Spring Boot walkthrough](docs/SPRING_BOOT_WALKTHROUGH.md) · [Persistence walkthrough](docs/PERSISTENCE_WALKTHROUGH.md) | Source-linked runtime and database internals |
 | [Contributor instructions](AGENTS.md) · [Changelog](CHANGELOG.md) | Working agreements and delivered changes |
 
 ## Technology plan
 
-The showcase uses Java 21, Spring Boot 4.2, Spring MVC and Thymeleaf. Maven Wrapper and JUnit run the build and verification. Later milestones add Spring Security sessions and a MySQL 8.4 schema managed by Flyway with Spring Data JPA and Hibernate.
+The showcase uses Java 21, Spring Boot 4.2, Spring MVC and Thymeleaf. Maven Wrapper and JUnit run verification. Flyway owns MySQL 8.4 migrations and Hibernate validates the schema before Spring Data JPA repositories run. Spring Security follows in Phase 3.
 
 ## License
 

@@ -1,5 +1,15 @@
 # Architecture decision record
 
+## Phase 1H and Phase 2
+
+| Decision | Rationale |
+| --- | --- |
+| Use optional provider adapters and a ₹0 external API ceiling | Planning remains available on local rules when quota, terms or availability change. Costs and access must be rechecked before enabling each adapter. |
+| Keep a database-free default profile | Existing readers and tests can run the showcase without infrastructure. Explicit MySQL profiles activate persistence. |
+| Migrate only the account and trip tables | The next two phases need stable identity, trip ownership and currency. Defer groups, preferences, offline and analytics schemas until their use cases need them. |
+| Use Boot dependency management and run MySQL 8.4 through Maven Failsafe | Confidence comes from real constraints, schema validation and transactions under the actual dialect. CI uses an isolated service and Windows can use a dedicated schema without Docker. |
+| Store an exact decimal budget with a country-derived currency | Preserve INR for India and USD elsewhere consistently across showcase and persistence. Validate minor units in both code and V1. |
+
 ## Phase 1G CI
 
 Use one Ubuntu 24.04 verification job with Temurin Java 21 and the repository Maven Wrapper. Pin official actions by commit SHA and grant the token contents read access. Reuse Maven's dependency cache and cancel superseded jobs for the same ref. Keep reports and the executable JAR for seven days. The workflow verifies the existing showcase without a database or deployment credentials. [GitHub workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)

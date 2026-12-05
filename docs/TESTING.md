@@ -1,5 +1,15 @@
 # Verification strategy
 
+## Phase 2 MySQL integration
+
+Run `./mvnw -B -ntp clean verify` for the database-independent showcase, or `mvnw.cmd -B -ntp -o clean verify` on an activated Windows shell after warming dependencies. All 68 Phase 1 tests remain active.
+
+For development, use a pre-existing empty `tripcraft_db` schema on MySQL 8.4. Export `TRIPCRAFT_DB_URL`, `TRIPCRAFT_DB_USERNAME` and `TRIPCRAFT_DB_PASSWORD` in the application process. The usual local URL is `jdbc:mysql://127.0.0.1:3306/tripcraft_db`. Set `SPRING_PROFILES_ACTIVE=mysql` and run the same JAR. The scoped development identity needs schema-local `CREATE`, `ALTER`, `INDEX`, `REFERENCES`, `SELECT`, `INSERT`, `UPDATE` and `DELETE`. Confirm existing objects and history before starting. Keep baseline and clean disabled.
+
+For integration tests, provision an empty loopback schema and matching test user named `tripcraft_test`. A lowercase suffix is allowed for either. Set `TRIPCRAFT_DB_TEST_URL` to the loopback JDBC URL without query parameters and supply `TRIPCRAFT_DB_TEST_USERNAME` and `TRIPCRAFT_DB_TEST_PASSWORD` privately. Run `mvnw.cmd -B -ntp -o -Pmysql-it clean verify` on Windows or `./mvnw -B -ntp -Pmysql-it clean verify` on Linux. Failsafe activates `mysql-test`, checks the server's catalog, scoped identity and version, and rejects remote hosts before migration. Tests roll back or remove only their own fixtures.
+
+CI runs the full showcase suite in one job and the isolated MySQL suite plus one showcase startup test in a second job. Check the independent Linux jobs and their XML artifacts. The MySQL job's credentials are fixtures limited to its disposable service. The local command requires no Docker installation.
+
 ## GitHub Actions verification
 
 `ci.yml` runs `./mvnw -B -ntp clean verify` on GitHub-hosted Ubuntu 24.04 with Temurin 21. The same test suite runs on Windows with `.\mvnw.cmd -B -ntp -o clean verify` after the local cache is populated. Run `./mvnw -B -ntp clean verify` from a Linux checkout with Java 21. The wrapper selects Maven 3.9.11, and the build produces `target/tripcraft-0.1.0-SNAPSHOT.jar`.
@@ -86,4 +96,4 @@ Render each new or changed screen. Review screenshots at 390, 768, 1024 and 1440
 
 Provision a disposable schema on MySQL 8.4 and distinct test-only credentials in the database phase. Grant privileges solely on that schema. Require an explicit test profile and complete test connection settings, with no fallback to development or production credentials. Before enabling Flyway or any initialization, check the configured target against a test-only allow-list and verify the selected catalog and identity via a read-only preflight. Fail closed on a mismatch.
 
-Start with an empty isolated schema for migration tests. Seed synthetic users and trips. Use rolled-back transactions where appropriate and independent committed transactions for concurrency tests. Allocate a separate disposable schema per concurrent suite or serialize suites sharing one. Limit cleanup to the verified test schema. Later CI can supply a fresh MySQL 8.4 service per job. Record DB checks as pending whenever the isolated target is unavailable.
+Start with an empty isolated schema for migration tests. Seed synthetic users and trips. Use rolled-back transactions where appropriate and independent committed transactions for concurrency tests. Allocate a separate disposable schema per concurrent suite or serialize suites sharing one. Limit cleanup to verified fixture rows. CI supplies a fresh MySQL 8.4 service per integration job. Record DB checks as pending whenever the isolated target is unavailable.

@@ -1,6 +1,14 @@
 # Project progress
 
-## Current milestone · Phase 1G CI and pull request review
+## Current milestone · Phase 1H and Phase 2
+
+- Phase 1H strategy expansion is complete. Public-source research, the ₹0 API policy, the 24-phase roadmap, and architecture, data and experience specifications are linked from the [README](../README.md).
+- Phase 2 keeps the showcase independent of MySQL. Opt-in MySQL profiles add Flyway V1, two entities and repositories, a read-only owned-trip projection and isolated integration coverage. The public showcase and archived QA remain separate from persisted data.
+- Offline Windows verification on Java 21 and Maven 3.9.11 passed all 68 showcase/regression tests and five MySQL integration tests with zero failures, errors or skips. The integration command also reran the existing showcase startup test. A hash-checked source copy avoided the workstation's existing JAR lock.
+- Test evidence used an isolated loopback MySQL 8.4.13 instance and schema-scoped user. Hikari started, Flyway applied V1 once and found zero pending migrations on rerun, Hibernate validated the mappings and the suite confirmed ownership, decimal and currency storage, dates, constraints, rollback and data after an application restart. The existing development server was reachable at its TCP port. Its schema and grants were not inspected because credentials were unavailable.
+- Review the combined pull request before opening Phase 3. Registration, authentication and user-owned trip workflows remain later work.
+
+## Phase 1G CI and pull request review
 
 **Review date:** 2026-12-05. Phase 1G started at `6a150b4` on `feat/spring-boot-foundation`, based on `main` at `dc326c0`.
 

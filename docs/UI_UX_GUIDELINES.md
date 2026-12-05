@@ -22,6 +22,10 @@ The public header also offers a keyboard-accessible theme selector. System mode 
 
 ## Responsive composition
 
+The future authenticated workspace uses a persistent sidebar on wide screens and a labelled disclosure with ordinary links on small screens. Keep destination imagery in the trip overview and prioritize date, budget and the next scheduled item. Link map markers to corresponding itinerary rows without trapping focus. Provide a list with equivalent actions when the map is unavailable.
+
+Readiness shows reasons and suggested corrections. Plan B and RouteIQ show before/after changes, confidence and a confirm action. SmartBudget distinguishes assumptions from actual amounts. Offline status separates saved snapshots from queued changes and offers a retry or conflict review. Show empty, pending and failed states beside the affected region so existing trip details stay usable.
+
 At 390 CSS px put the page title and primary action before the content. Stack itinerary and budget summaries in reading order. Use a labeled menu disclosure when links run out of room. At 768 px allow paired compact fields and two trip cards where content fits. At 1024 px use a main column and summary rail on overview pages. At 1440 px cap content width and keep the extra space at the edges. Let controls wrap and long place names grow vertically. Keep critical amounts, dates and controls visible at every size.
 
 ### Text wireframe · Phase 1 home
