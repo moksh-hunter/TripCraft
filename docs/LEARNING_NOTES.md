@@ -1,5 +1,12 @@
 # Learning notes
 
+## Phase 1H and Phase 2 · From MVC to persistent data
+
+- A modular monolith can keep MVC, deterministic calculations and persistence in one process while giving each feature clear ownership. The [Spring Boot walkthrough](SPRING_BOOT_WALKTHROUGH.md) traces the existing sample route down to the context and packaged JAR.
+- A migration establishes the schema, validation detects mapping drift, and a transaction defines what persists together. The [persistence walkthrough](PERSISTENCE_WALKTHROUGH.md) traces each step and shows how the repository proxy and JDBC pool interact.
+- A real MySQL CHECK violation can use a different SQLState from a duplicate key or foreign key. Test the invariant and underlying error rather than assuming all database integrity failures map to a single translated exception.
+- Explain why one trip currency is derived during construction, why the owner link is lazy, and how a rolled-back database transaction differs from a successful flush. Then compare how the same application starts without a datasource in the default profile.
+
 ## Phase 1G · Verify a fresh checkout
 
 The Linux workflow installs Temurin 21 and runs the same Maven lifecycle as local verification. The wrapper selects the pinned Maven release. The cache reuses resolved dependencies, while `clean verify` rebuilds and tests the current checkout. Surefire XML preserves test results for review. The executable JAR is a separate artifact from a successful build.

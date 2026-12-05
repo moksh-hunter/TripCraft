@@ -1,16 +1,16 @@
 # Deployment plan
 
-Phase 11 owns public deployment. Phase 1 CI builds the executable JAR and retains it for seven days as a verification artifact. The current runtime serves a local, read-only sample itinerary. To run the extracted CI JAR locally with Java 21, use `java -jar tripcraft-0.1.0-SNAPSHOT.jar`. [Local startup](../README.md#run-locally)
+Phase 22 owns public deployment. CI retains the executable JAR for seven days. The default runtime serves the read-only showcase. To run the extracted CI JAR locally with Java 21, use `java -jar tripcraft-0.1.0-SNAPSHOT.jar`. [Local startup](../README.md#run-locally)
 
 ## Configuration by environment
 
 | Environment | Planned configuration |
 | --- | --- |
-| Development | Run Java 21 locally with the Maven Wrapper. From Phase 2 use the developer's MySQL 8.4 instance, schema `tripcraft_db` and dedicated `tripcraft_user`. Supply the password through the process environment. Keep editor settings and local overrides outside Git. |
+| Development | For persistence, activate `mysql` with MySQL 8.4, schema `tripcraft_db` and dedicated `tripcraft_user`. Supply credentials privately in the process environment. The default showcase needs no database. |
 | Test | Require a disposable MySQL schema, test-only credentials and explicit target validation before migrations. See [database isolation](TESTING.md). |
 | Production | Build a versioned container image. Use an external MySQL service, a runtime account with required data privileges only and a separately scoped identity for migrations. Inject secrets from the host. Enforce HTTPS and secure cookies. |
 
-Use Spring profiles and environment-backed datasource configuration. From Phase 2 the planned Spring properties map to `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD`. Set them in the process or a host secret store. Keep values out of command history, logs, screenshots and source control.
+The `mysql` profile reads `TRIPCRAFT_DB_URL`, `TRIPCRAFT_DB_USERNAME` and `TRIPCRAFT_DB_PASSWORD`. The `mysql-test` profile reads separate variables. Hikari allows at most five connections, zero minimum idle and a five-second acquisition timeout. Future deployment must tune the pool per instance, use verified TLS, and separate Flyway DDL privileges from runtime DML. Keep values out of command history, logs and source control. [Database verification](TESTING.md)
 
 ## Release procedure to implement
 
