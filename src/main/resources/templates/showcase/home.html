@@ -1,25 +1,121 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Travel planner | TripCraft</title>
-</head>
+<head th:replace="~{fragments/site :: head('Plan your next adventure', 'Explore a sample itinerary and travel budget with TripCraft.')}"></head>
 <body>
-<div hidden><svg th:replace="~{fragments/site :: symbols}"></svg></div>
-<header><a th:replace="~{fragments/site :: brand}"></a></header>
-<main>
-    <h1>TripCraft travel planner</h1>
-    <section aria-labelledby="preview">
-        <h2 id="preview" th:text="${trip.destination()}">Destination</h2>
-        <p>Sample trip preview</p>
-        <p th:text="${trip.description()}">Trip description</p>
-        <p th:text="|${trip.durationDays()} days|">Trip length</p>
-        <p><time th:datetime="${trip.startDate()}" th:text="${trip.startDate()}"></time> to
-           <time th:datetime="${trip.endDate()}" th:text="${trip.endDate()}"></time></p>
-        <section th:replace="~{fragments/showcase :: budget(${trip})}"></section>
-        <p><a th:href="@{/sample-itinerary}">View sample itinerary</a></p>
+<header th:replace="~{fragments/site :: header('home')}"></header>
+<main id="main" tabindex="-1">
+    <section class="wrap hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+            <p class="eyebrow"><span></span> The travel planner</p>
+            <h1 id="hero-title">Less planning.<br><em>More exploring.</em></h1>
+            <p class="intro">Your destinations, itineraries and travel budget. Beautifully organized in one place.</p>
+            <div class="hero-actions">
+                <a class="button" th:href="@{/sample-itinerary}">View sample itinerary <svg th:replace="~{fragments/site :: icon('arrow')}"></svg></a>
+                <a class="text-link" href="#preview">See the preview <svg th:replace="~{fragments/site :: icon('down')}"></svg></a>
+            </div>
+        </div>
+        <figure class="hero-photo">
+            <img th:src="@{/images/jaipur.jpg}" th:srcset="|@{/images/jaipur-small.jpg} 700w, @{/images/jaipur.jpg} 1280w|"
+                 sizes="(min-width: 1250px) 800px, (min-width: 900px) 66vw, calc(100vw - 40px)"
+                 width="1280" height="754" fetchpriority="high" alt="Pink sandstone façade of Hawa Mahal in Jaipur">
+            <figcaption><svg th:replace="~{fragments/site :: icon('pin')}"></svg><span>Hawa Mahal<small>Jaipur, India</small></span></figcaption>
+        </figure>
+    </section>
+
+    <section id="features" class="wrap value-section" aria-labelledby="value-title">
+        <div class="section-heading">
+            <h2 id="value-title">A place for every part of the trip.</h2>
+            <p>Explore how a day plan, travel arrangements and spending fit together in the read-only Jaipur demo.</p>
+        </div>
+        <div class="value-grid">
+            <article><svg th:replace="~{fragments/site :: icon('calendar')}"></svg><h3>Plan each day</h3><p>See activities, times and locations in one dated itinerary.</p></article>
+            <article><svg th:replace="~{fragments/site :: icon('route')}"></svg><h3>Keep logistics close</h3><p>Find accommodation and transport alongside the daily plan.</p></article>
+            <article><svg th:replace="~{fragments/site :: icon('wallet')}"></svg><h3>Know what’s left</h3><p>Compare estimated costs and actual expenses against your budget.</p></article>
+        </div>
+    </section>
+
+    <section id="preview" class="preview-section" aria-labelledby="preview-title">
+        <div class="wrap">
+            <div class="section-heading">
+                <div><p class="eyebrow">Sample itinerary</p><h2 id="preview-title" th:text="${trip.title()}">Trip title</h2></div>
+                <p th:text="${trip.description()}">Trip description</p>
+            </div>
+            <div class="planner">
+                <div class="planner-top">
+                    <div>
+                        <img th:src="@{/images/jaipur-small.jpg}" width="700" height="412" alt="" loading="lazy" decoding="async">
+                        <div><h3 th:text="${trip.destination()}">Destination</h3>
+                        <p><time th:datetime="${trip.startDate()}" th:text="${#temporals.format(trip.startDate(), 'dd MMM')}"></time> –
+                           <time th:datetime="${trip.endDate()}" th:text="${#temporals.format(trip.endDate(), 'dd MMM yyyy')}"></time>
+                           · <span th:text="|${trip.durationDays()} days|">Duration</span></p></div>
+                    </div>
+                    <a class="text-link" th:href="@{/sample-itinerary}">View sample itinerary <svg th:replace="~{fragments/site :: icon('arrow')}"></svg></a>
+                </div>
+                <div class="planner-body">
+                    <section class="agenda" aria-labelledby="agenda-title" th:with="day=${trip.days().getFirst()}">
+                        <h4 id="agenda-title">Day 1 · <time th:datetime="${day.date()}" th:text="${#temporals.format(day.date(), 'EEEE, dd MMM')}"></time></h4>
+                        <ol class="timeline">
+                            <li th:each="activity : ${day.activities()}">
+                                <time th:datetime="${activity.time()}" th:text="${activity.time()}"></time>
+                                <span><strong th:text="${activity.title()}"></strong><small th:text="${activity.location()}"></small></span>
+                            </li>
+                        </ol>
+                        <div class="trip-logistics">
+                            <p><svg th:replace="~{fragments/site :: icon('bed')}"></svg><span th:text="|${trip.stay().nights()} nights · ${trip.stay().name()}|"></span></p>
+                            <p th:each="journey : ${trip.journeys()}"><svg th:replace="~{fragments/site :: icon('train')}"></svg><span th:text="|${journey.mode()} · ${journey.origin()} to ${journey.destination()}|"></span></p>
+                        </div>
+                    </section>
+                    <section class="budget-panel" aria-labelledby="balance-title"
+                             th:with="estimated=${trip.estimatedUtilizationPercent()},actual=${trip.utilizationPercent()}">
+                        <h4 id="balance-title">Trip budget <small th:text="${trip.currency()}">Currency</small></h4>
+                        <dl class="balance-list">
+                            <div><dt>Total budget</dt><dd th:text="${trip.budget()}"></dd></div>
+                            <div><dt>Estimated cost</dt><dd th:text="${trip.estimatedExpenses()}"></dd></div>
+                            <div><dt>Actual spending</dt><dd th:text="${trip.actualExpenses()}"></dd></div>
+                            <div><dt>Planned headroom</dt><dd th:text="${trip.plannedHeadroom()}"></dd></div>
+                            <div class="balance-total"><dt>Remaining actual budget</dt><dd th:text="${trip.remainingBudget()}"></dd></div>
+                        </dl>
+                        <div class="budget-meter">
+                            <div><span id="estimated-label">Estimated utilization</span><strong th:text="${estimated == null ? '—' : estimated.stripTrailingZeros().toPlainString() + '%'}"></strong></div>
+                            <meter aria-labelledby="estimated-label" th:if="${estimated != null}" min="0" max="100" th:value="${estimated.min(100)}"></meter>
+                        </div>
+                        <div class="budget-meter actual-meter">
+                            <div><span id="actual-label">Actual utilization</span><strong th:text="${actual == null ? '—' : actual.stripTrailingZeros().toPlainString() + '%'}"></strong></div>
+                            <meter aria-labelledby="actual-label" th:if="${actual != null}" min="0" max="100" th:value="${actual.min(100)}"></meter>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="destinations" class="wrap destination-section" aria-labelledby="destination-title">
+        <div class="section-heading"><h2 id="destination-title">Find your next destination.</h2><p>Travel inspiration from three cities worth exploring on foot.</p></div>
+        <div class="destination-grid">
+            <figure><img th:src="@{/images/jaipur-small.jpg}" width="700" height="412" loading="lazy" decoding="async" alt="Rows of carved sandstone windows at Hawa Mahal">
+                <figcaption><strong>Jaipur</strong><span>India</span></figcaption></figure>
+            <figure><img th:src="@{/images/kyoto.jpg}" width="720" height="540" loading="lazy" decoding="async" alt="Traditional buildings along Kyoto’s Sanneizaka street at dusk">
+                <figcaption><strong>Kyoto</strong><span>Japan</span></figcaption></figure>
+            <figure><img th:src="@{/images/venice.jpg}" width="1050" height="298" loading="lazy" decoding="async" alt="Historic buildings lining Venice’s Grand Canal">
+                <figcaption><strong>Venice</strong><span>Italy</span></figcaption></figure>
+        </div>
+    </section>
+
+    <section id="how-it-works" class="wrap workflow" aria-labelledby="workflow-title">
+        <div><h2 id="workflow-title">From an idea to an itinerary.</h2><p>Trip creation and saving are in development. The Jaipur demo shows how the planner will work.</p></div>
+        <ol>
+            <li><strong>Choose a destination</strong><span>Set the place and dates for your trip.</span></li>
+            <li><strong>Organize your trip</strong><span>Lay out each day, with stays and transport in view.</span></li>
+            <li><strong>Track your travel budget</strong><span>Keep estimates and real spending side by side.</span></li>
+            <li><strong>Enjoy the experience</strong><span>Open the day’s plan whenever you need it.</span></li>
+        </ol>
+    </section>
+
+    <section class="wrap closing" aria-labelledby="closing-title">
+        <div><h2 id="closing-title">Your next adventure starts here.</h2><p>See the day plan, travel details and budget in one place.</p></div>
+        <a class="button" th:href="@{/sample-itinerary}">View sample itinerary <svg th:replace="~{fragments/site :: icon('arrow')}"></svg></a>
     </section>
 </main>
+<footer th:replace="~{fragments/site :: footer}"></footer>
 </body>
 </html>

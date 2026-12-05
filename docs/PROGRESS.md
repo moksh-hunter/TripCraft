@@ -1,6 +1,17 @@
 # Project progress
 
-## Current milestone · Phase 1B MVC showcase
+## Current milestone · Phase 1C public landing page
+
+**Review date:** 2026-12-05. Continued on `feat/spring-boot-foundation` from the Phase 1B commit `a3539af`.
+
+- Built an editorial Jaipur hero, trip-planning features, a live budget and first-day activity preview, a three-city photography gallery, planned workflow, and calls to view the sample. Shared fragments supply navigation, metadata, icons and photo credits.
+- Reframed the Jaipur image after reading the first desktop and mobile renders. Aligned the desktop gallery crops, added the compass favicon and kept both budget meters on the same 0–100 scale. Text displays the full percentage even when a bar fills.
+- The final offline Maven Wrapper build passed all 14 existing tests on Java 21. HTTP checks returned 200 for both pages and health, including the expected model-backed values and links. The local verification server was stopped.
+- Captured and reviewed full-page Chrome PNGs at 390, 768, 1024 and 1440 CSS px. Each viewport had equal document and viewport widths, and the hero CTA fit in the first viewport. No text clipping or overlap was found in the screenshots. At 390 px and device pixel ratio 1, the hero selected and loaded the 99,614-byte Jaipur image. The desktop capture at 1440 px selected the 371,369-byte source.
+- Verified visible keyboard focus, skip-link focus, native mobile-menu activation, Escape and section-link focus in Chrome. Reopened the menu and followed the sample link with JavaScript disabled. Reduced-motion mode disabled smooth scrolling. The final interaction run reported successful local resource requests and no browser console errors.
+- Premium styling of the full sample itinerary is the next Phase 1 milestone. The landing page uses the light palette. Dark theme and field performance measurements remain future work.
+
+## Phase 1B · MVC showcase
 
 **Review date:** 2026-12-05. Continued on `feat/spring-boot-foundation` from Phase 1A commit `60aeaf8`.
 

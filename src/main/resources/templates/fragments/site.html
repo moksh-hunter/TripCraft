@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#f8fafc">
   <meta name="description" th:content="${description}">
   <title th:text="|${title} · TripCraft|">TripCraft</title>
-  <link rel="stylesheet" th:href="@{/css/bootstrap-grid.min.css}">
+  <link rel="icon" th:href="@{/images/tripcraft.svg}" type="image/svg+xml">
+  <link rel="preload" th:href="@{/fonts/jakarta.woff2}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" th:href="@{/css/tripcraft.css}">
   <script defer th:src="@{/js/navigation.js}"></script>
 </head>
@@ -38,7 +39,7 @@
   <svg class="brand-mark" aria-hidden="true" focusable="false"><use href="#mark"></use></svg><span>TripCraft</span>
 </a>
 <th:block th:fragment="navlinks">
-  <a th:href="@{/(fragment='preview')}" href="/#preview" th:attr="href=@{/} + '#preview'">Planner preview</a>
+  <a th:href="@{/} + '#features'">Features</a>
   <a th:href="@{/} + '#destinations'">Destinations</a>
   <a th:href="@{/} + '#how-it-works'">How it works</a>
 </th:block>
@@ -49,7 +50,7 @@
     <a th:replace="~{fragments/site :: brand}"></a>
     <nav class="desktop-nav" aria-label="Main navigation"><th:block th:replace="~{fragments/site :: navlinks}"></th:block></nav>
     <a class="button nav-action" th:href="@{/sample-itinerary}" th:attr="aria-current=${current == 'sample' ? 'page' : null}">
-      Sample itinerary <svg th:replace="~{fragments/site :: icon('up-right')}"></svg>
+      View sample itinerary <svg th:replace="~{fragments/site :: icon('arrow')}"></svg>
     </a>
     <details class="mobile-menu">
       <summary>Menu <svg th:replace="~{fragments/site :: icon('menu')}"></svg></summary>
@@ -66,9 +67,18 @@
     <nav aria-label="Footer navigation">
       <a th:href="@{/}">Home</a><a th:href="@{/sample-itinerary}">Sample itinerary</a>
       <a href="https://github.com/moksh-hunter/TripCraft">GitHub <svg th:replace="~{fragments/site :: icon('up-right')}"></svg></a>
-      <a href="https://github.com/moksh-hunter/TripCraft/blob/feat/spring-boot-foundation/docs/ASSETS.md">Asset credits</a>
+      <a th:href="@{/} + '#credits'">Photo credits</a>
     </nav>
   </div>
+  <details id="credits" class="wrap photo-credits" open>
+    <summary>Photography credits</summary>
+    <ul>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Hawa_Mahal_-_Jaipur.jpg">Hawa Mahal</a> by Karppanta · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Sanneizaka_%28Sannenzaka%29_near_Kiyomizudera_Temple_at_dusk.JPG">Sanneizaka at dusk</a> by Soramimi · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Venice_seen_from_Rialto_Bridge.jpg">Venice from Rialto Bridge</a> by MarcusObal · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li>
+    </ul>
+    <p>Photographs resized, recompressed and cropped for display.</p>
+  </details>
 </footer>
 </body>
 </html>

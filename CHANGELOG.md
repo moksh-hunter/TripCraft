@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 1C · 2026-12-05
+
+- Built the responsive public landing page, including an editorial Jaipur hero, model-backed planner preview, destination gallery, workflow and sample calls to action.
+- Added shared landing-page tokens and components, native mobile navigation with keyboard enhancements, and visible photography credits.
+
 ### Phase 1B · 2026-12-05
 
 - Added two server-rendered showcase routes with an immutable three-day Jaipur itinerary and separate planned and actual budget calculations.

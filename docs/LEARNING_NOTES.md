@@ -1,5 +1,16 @@
 # Learning notes
 
+## Phase 1C · Build a reusable server-rendered landing page
+
+- The home template receives the existing `trip` model. Thymeleaf reads the dates, activities and budget values and emits escaped HTML with `th:text`. The CSS only presents the values. The itinerary model still calculates totals, balances and percentages.
+- `fragments/site.html` owns the document head, wordmark, icon symbols, navigation, footer and credits. A `th:replace` expression inserts the selected fragment on the server. Spring Boot serves the CSS, script, fonts and images from `src/main/resources/static` under their public URLs.
+- `tripcraft.css` defines type, color, radius and spacing tokens as CSS custom properties. Grid and media queries change the layout while keeping the same DOM reading order. The Jaipur hero advertises both image widths with `srcset` and `sizes`. Below-fold photos have explicit dimensions and load lazily.
+- The mobile menu uses native `details` and `summary`. The JavaScript adds Escape dismissal, focus restoration and section focus. Standard links and disclosure remain available without scripts. Native meters and visible percentage labels communicate budget utilization without relying on color.
+
+**What runs on the server?** Spring selects the view and Thymeleaf resolves fragments and dynamic data before sending HTML. The browser then fetches static resources and applies layout and optional behavior.
+
+**Why set intrinsic dimensions on responsive images?** The browser can reserve the aspect ratio before bytes arrive, while CSS controls the display size and crop. This reduces layout shifts.
+
 ## Phase 1B · Render a trip from a Spring MVC model
 
 `TripCraftApplication` scans the `com.tripcraft` package tree. `@Component` is Spring's general marker for a class found by scanning. `@Service` and `@Controller` specialize it by expressing each class's role. The IoC container creates both the `SampleItineraryService` and `ShowcaseController` beans and passes the service to the controller's single constructor. That dependency is explicit when reading the class or testing it.
