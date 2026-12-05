@@ -1,4 +1,25 @@
-# Planned architecture
+# Architecture
+
+## Implemented runtime
+
+The existing Java 21/Spring Boot modular monolith serves the read-only showcase in every profile. Only `mysql` and `mysql-test` load the datasource, Flyway and JPA repositories. The account and trip persistence modules have no HTTP write endpoints and no connection to the sample fixtures.
+
+```mermaid
+flowchart LR
+    Browser --> MVC[Spring MVC and Thymeleaf]
+    MVC --> Showcase[Immutable sample and currency policy]
+    Browser --> Health[Minimal Actuator health]
+    Startup[Database-enabled startup] --> Pool[HikariCP]
+    Startup --> Flyway
+    Flyway --> Pool
+    Startup --> Hibernate[Hibernate validation]
+    Hibernate --> Pool
+    Pool --> MySQL[(MySQL 8.4)]
+    TripService[Owner-scoped trip projection] --> TripRepo[Spring Data repository]
+    TripRepo --> Hibernate
+```
+
+Configuration is read before datasource creation. Flyway applies versioned SQL before Hibernate validates the schema. Runtime repository calls acquire a pooled connection within a transaction. The owner identifier is an internal argument pending Phase 3 authentication. Phase 4 controllers must derive it from the principal and return a view model, never bind it from browser input.
 
 ## Runtime and boundaries
 
@@ -8,7 +29,7 @@ TripCraft will ship as one Spring Boot application with one MySQL database. The 
 flowchart LR
     browser["Browser · Thymeleaf HTML and Bootstrap"] -->|HTTPS| app["TripCraft · Spring MVC modular monolith"]
     app -->|JPA and JDBC| database[("MySQL 8.4")]
-    app -.->|Phase 8 · geocoding and forecasts| weather["Open-Meteo"]
+    app -.->|Phases 8–9 · optional place and weather adapters| weather["Approved data services"]
     browser -.->|Phase 8 · Leaflet tiles| tiles["Approved map tile provider"]
 ```
 
@@ -19,11 +40,17 @@ flowchart LR
 | `itinerary` | Manages activities, checks overlap and returns daily summaries in the trip zone. |
 | `accommodation`, `transport` | Manage stays and journeys, including reference details. Supply their respective estimates. |
 | `budget` | Records extra estimates and actual payments. Combines grouped estimates from the planning features with expense aggregates. |
-| `destination` | Adapts geocoding and weather responses to view DTOs and configures map integration in Phase 8. |
-| `sharing`, `review`, `reporting` | In Phase 9 expose a limited itinerary projection, a trip-linked review and authorized PDF/dashboard views. |
+| Maps and weather | Phase 8/9 adapters provide timestamped views and list/manual fallbacks under the [API policy](API_STRATEGY.md). |
+| Personalization, feasibility and simulation | Travel DNA supplies permitted preferences. Intelligence evaluates rule inputs. SmartBudget compares independent scenarios using the budget module's arithmetic. |
+| Optimization and replanning | RouteIQ consumes local constraints and optional distances. Plan B consumes weather, readiness and alternatives. Return proposed edits with reasons and expected versions for confirmation. |
+| Collaboration and settlements | Collaboration owns invites, roles and revocation. Settlements own allocation and repayment records with auditable exact amounts. |
+| Notifications, analytics and offline | Consume authorized projections. Scope reminders and exports to a user. Reapply validation and idempotency to offline mutations. |
+| Optional AI | A local adapter uses read-only, authorized tools for finance and feasibility. Tool responses carry provenance. No direct database or mutation access. |
 | Security, configuration and error handling | Configure the filter chain, clock, provider clients and MVC exception mapping. Feature-specific failures stay with their feature. |
 
 Each feature owns its writes. For cross-feature reads use a small service method or projection. Trip owns a shared parent-lock operation. Date-sensitive mutations acquire it first and then validate current child rows. Trip-window edits use a trip-scoped range query while holding the same lock. This avoids mutually dependent services. Add interfaces where there is a replaceable collaborator such as a weather provider. Keep persistence entity types inside the application.
+
+Future adapter calls stay outside write transactions. A timeout or missing provider result becomes an explicit unavailable input. Cache only approved data. Recommendations remain deterministic and usable with all providers disabled.
 
 ## Planned MVC request lifecycle
 

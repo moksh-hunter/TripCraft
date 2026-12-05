@@ -1,16 +1,57 @@
-# Conceptual database design
+# Database design
 
-This is the Phase 0 model for MySQL 8.4/InnoDB. Phase 2 introduces Flyway with the first required tables. Each subsequent feature adds a reviewed migration when needed.
+## Implemented in Phase 2
+
+Flyway V1 creates exactly two application tables on MySQL 8.4/InnoDB. Flyway manages its own schema history. There is no seeded user, sample trip or migration that drops data.
+
+```mermaid
+erDiagram
+    APP_USER ||--o{ TRIP : owns
+    APP_USER {
+      bigint id PK
+      varchar normalized_email UK
+      varchar password_hash
+      varchar display_name
+      timestamp created_at
+      timestamp updated_at
+    }
+    TRIP {
+      bigint id PK
+      bigint owner_id FK
+      char destination_country_code
+      char currency_code
+      date start_date
+      date end_date
+      decimal budget
+      bigint version
+    }
+```
+
+All declared columns are required. IDs are database-generated. A binary, lowercase normalized email key rejects duplicates and preserves comparison semantics. Phase 3 defines credential encoding and account lifecycle. Trip ownership is lazy and immutable through the entity. V1 restricts deleting an owner with trips and indexes `(owner_id, start_date, id)`. Owner-scoped reads return a summary inside a read-only transaction. Trip versioning is ready for Phase 4 updates.
+
+Trip dates are inclusive local calendar dates and require a named zone. The JDBC UTC setting and microsecond audit instants preserve a common timeline. Budget uses DECIMAL(19,4), requires nonnegative values and excludes fractions smaller than a currency minor unit. The Java constructor validates real uppercase ISO countries through `TripCurrency`. SQL validates the code shape and its INR/USD pairing. There is no exchange rate or conversion.
+
+## Planned data beyond Phase 2
+
+Each future phase adds reviewed migrations as features need them.
 
 ```mermaid
 erDiagram
     AppUser ||--o{ Trip : owns
-    Trip ||--o{ Activity : schedules
+    Trip ||--o{ ItineraryDay : groups
+    ItineraryDay ||--o{ Activity : schedules
     Trip ||--o{ Accommodation : includes
     Trip ||--o{ Transport : includes
     Trip ||--o{ Expense : records
-    Trip ||--o{ SharedItinerary : grants
-    Trip ||--o| Review : receives
+    AppUser ||--o| TravelPreference : defines
+    Trip ||--o{ Collaborator : authorizes
+    AppUser ||--o{ Collaborator : joins
+    Trip ||--o{ BudgetScenario : simulates
+    Expense ||--o{ ExpenseParticipant : allocates
+    Collaborator ||--o{ ExpenseParticipant : owes
+    Trip ||--o{ Settlement : reconciles
+    Trip ||--o{ Notification : emits
+    AppUser ||--o{ SyncOperation : submits
 ```
 
 ## Keys and attributes
@@ -25,8 +66,14 @@ Each table has a generated BIGINT primary key `id` and UTC `created_at` and `upd
 | accommodation | property_name, check_in, check_out, nightly_rate, booking_reference (optional) | Checkout after check-in, rate ≥ 0. Index (trip_id, check_in). |
 | transport | mode, origin_label, destination_label, departure_at, arrival_at, departure_zone, arrival_zone, estimated_fare, ticket_reference (optional) | Arrival after departure, fare ≥ 0. Index (trip_id, departure_at). |
 | expense | kind, category, description, amount, incurred_on, submission_id | Kind is PLANNED_EXTRA or ACTUAL. Amount > 0. Unique (trip_id, submission_id) enforces idempotent payment submission. Index (trip_id, kind, category). |
-| shared_itinerary (Phase 9) | token_digest, expires_at, revoked_at (optional) | Unique digest. Expiry after creation. Each grant resolves to one trip. Return a redacted view only while valid. |
-| review (Phase 9) | rating, body | Unique trip_id. Rating 1–5. One owner-authored review per completed trip. Derive author and destination from the trip. |
+| trip coordinates (8) | Nullable latitude and longitude, source and fetched instant | Coordinates are optional. Validate paired bounds and provenance. |
+| itinerary_day (5, when needed) | trip_id, local_date, notes, ordering | Unique (trip_id, local_date). Preserve the trip date window. |
+| travel_preference (10) | user_id, pace, interests, dietary choices, consent | Unique user_id. Keep sensitive preferences opt-in and deletable. |
+| budget_scenario (12) | trip_id, name, assumed amounts, reserve, version | Owner-scoped. Keep draft assumptions separate from the expense ledger. |
+| collaborator (15) | trip_id, user_id, role, status, version | Unique (trip_id, user_id). Review losing access and revocation. |
+| expense_participant and settlement (16) | expense/trip references, member refs, allocated/repaid amounts, idempotency key | Preserve ledger totals and ownership. Scope unique submission keys to the operation. |
+| notification (17) | user_id, trip_id, type, due_at, delivered/read_at | Index owner and due status. Deduplicate by event and recipient. |
+| sync_operation (19) | user_id, client operation ID, record/version, applied_at | Unique owner and operation ID. Store enough to retry safely and expire by policy. |
 
 ## Dates, transactions and relationships
 
@@ -48,6 +95,6 @@ Use one supported ISO currency per trip and DECIMAL(19,4) mapped to BigDecimal f
 | Utilization | 100 × actual / budget, rounded for display. With a zero budget, display a dash. |
 | Alerts | Compare estimated and actual totals separately with the trip budget. A negative remaining amount is valid. |
 
-The booking forms own their estimates. The extra-estimate form is for costs outside those bookings. Payment entry creates one actual row with an idempotency identifier retained across retries. On duplicate submission return the existing result for the same payload, and reject conflicting reuse. Compute each source aggregate separately before combining them. Joining raw child tables can multiply rows and inflate totals. No stored daily total, trip balance or itinerary-day table is required.
+The booking forms own their estimates. The extra-estimate form is for costs outside those bookings. Payment entry creates one actual row with an idempotency identifier retained across retries. On duplicate submission return the existing result for the same payload, and reject conflicting reuse. Compute each source aggregate separately before combining them. Joining raw child tables can multiply rows and inflate totals. Derive totals and balances from the ledger. Introduce a day row only when day-level state warrants it.
 
 In the Jaipur sample, two nights at ₹2,500 and a fare of ₹1,000 produce an estimate of ₹6,000. With ₹15,000 budgeted, a ₹4,500 lodging payment leaves ₹10,500 remaining. In future persistence, an idempotent retry must leave that amount unchanged.
