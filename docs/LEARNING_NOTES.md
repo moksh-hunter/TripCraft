@@ -1,5 +1,16 @@
 # Learning notes
 
+## Phase 1F · Country rules, display, and themes
+
+- `SampleItinerary` takes an ISO destination country code and delegates to `TripCurrency`. `java.util.Currency` supplies the currency unit and number of decimal places. The product rule chooses INR for India and USD for all other valid countries. A browser's locale can affect date labels but cannot change this choice.
+- The formatter rounds only the displayed value to the unit's minor digits. It groups the last three integer digits, then uses pairs for INR and groups of three for USD. A whole value can render as ₹15,000. A decimal such as 125000.50 renders as ₹1,25,000.50 or $125,000.50. Exact arithmetic and signed balances stay in `BigDecimal`.
+- The shared header exposes a labeled native select. JavaScript applies an explicit preference early and stores just the theme choice in `localStorage`. CSS `color-scheme` follows the system preference and resolves paired semantic design tokens. Readers retain the full server-rendered content and links with scripts off.
+- Browser QA checks reflow, focus, accessible names, contrast and live DOM at multiple viewport widths. First Contentful Paint records the first painted content, Largest Contentful Paint tracks the largest visible content candidate, and Cumulative Layout Shift measures unexpected shifts. Local lab runs use fixed local conditions. Field metrics need real visits and a distribution of devices and networks.
+
+**Why avoid changing the locale to choose the currency?** Locale formats conventions for a reader. The budgeting unit is a trip business rule that must hold for all viewers.
+
+**How can the theme work without JavaScript?** CSS can use the system's preferred color scheme. JavaScript enhances that baseline by remembering a reader's explicit selection.
+
 ## Phase 1E · Test behavior at the right layer
 
 - Pure JUnit Jupiter tests arrange inputs, act by creating or reading the sample model, and assert dates, sums and immutability. `@CsvSource` supplies several boundary examples to one parameterized method. A one-day trip has one calendar day and a same-day stay has zero nights. Money assertions use decimal comparison so `0.7` and `0.70` are the same value. A rounding tie checks that 3.125% becomes 3.13% while the payment remains exact.

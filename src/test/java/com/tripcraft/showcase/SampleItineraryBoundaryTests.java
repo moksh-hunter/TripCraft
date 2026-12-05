@@ -31,7 +31,7 @@ class SampleItineraryBoundaryTests {
     void countsTripDatesInclusivelyAndCheckoutExclusively(LocalDate start, LocalDate end, long days) {
         var stay = new Stay("Guesthouse", start, end, new BigDecimal("12.35"));
         var trip = new SampleItinerary("Sample", "Jaipur", start, end, "Preview", "/images/jaipur.jpg",
-                "USD", BigDecimal.ZERO, List.of(), stay, List.of(), List.of());
+                "IN", BigDecimal.ZERO, List.of(), stay, List.of(), List.of());
 
         assertThat(trip.durationDays()).isEqualTo(days);
         assertThat(stay.nights()).isEqualTo(days - 1);
@@ -45,7 +45,7 @@ class SampleItineraryBoundaryTests {
         var stay = new Stay("Guesthouse", start, start, BigDecimal.ZERO);
 
         assertThatIllegalArgumentException().isThrownBy(() -> new SampleItinerary("Sample", "Jaipur",
-                start, earlier, "Preview", "/images/jaipur.jpg", "USD", BigDecimal.ZERO,
+                start, earlier, "Preview", "/images/jaipur.jpg", "IN", BigDecimal.ZERO,
                 List.of(), stay, List.of(), List.of()));
         assertThatIllegalArgumentException().isThrownBy(() -> new Stay("Guesthouse", start, earlier, BigDecimal.ZERO));
     }
@@ -55,7 +55,7 @@ class SampleItineraryBoundaryTests {
         var start = LocalDate.of(2027, 2, 12);
         var stay = new Stay("Guesthouse", start, start, BigDecimal.ZERO);
         var trip = new SampleItinerary("Sample", "Jaipur", start, start, "Preview", "/images/jaipur.jpg",
-                "USD", new BigDecimal("32.00"), List.of(), stay, List.of(),
+                "IN", new BigDecimal("32.00"), List.of(), stay, List.of(),
                 List.of(new Payment("Ticket", new BigDecimal("1.00"))));
 
         assertThat(trip.utilizationPercent()).isEqualByComparingTo("3.13");
@@ -76,7 +76,7 @@ class SampleItineraryBoundaryTests {
         var payments = new ArrayList<>(List.of(new Payment("Tour", new BigDecimal("0.20")),
                 new Payment("Travel", new BigDecimal("0.50"))));
         var trip = new SampleItinerary("Sample", "Jaipur", start, start.plusDays(1), "Preview",
-                "/images/jaipur.jpg", "USD", new BigDecimal("0.70"), days, stay, journeys, payments);
+                "/images/jaipur.jpg", "IN", new BigDecimal("0.70"), days, stay, journeys, payments);
 
         activities.clear();
         days.clear();

@@ -16,7 +16,7 @@
         </div>
         <figure class="hero-photo">
             <img th:src="@{/images/jaipur.jpg}" th:srcset="|@{/images/jaipur-small.jpg} 700w, @{/images/jaipur.jpg} 1280w|"
-                 sizes="(min-width: 1250px) 800px, (min-width: 900px) 66vw, calc(100vw - 40px)"
+                 sizes="(min-width: 1250px) 800px, (min-width: 900px) 66vw, (min-width: 445px) 91vw, calc(100vw - 40px)"
                  width="1280" height="754" fetchpriority="high" alt="Pink sandstone façade of Hawa Mahal in Jaipur">
             <figcaption><svg th:replace="~{fragments/site :: icon('pin')}"></svg><span>Hawa Mahal<small>Jaipur, India</small></span></figcaption>
         </figure>
@@ -69,11 +69,11 @@
                              th:with="estimated=${trip.estimatedUtilizationPercent()},actual=${trip.utilizationPercent()}">
                         <h4 id="balance-title">Trip budget <small th:text="${trip.currency()}">Currency</small></h4>
                         <dl class="balance-list">
-                            <div><dt>Total budget</dt><dd th:text="${trip.budget()}"></dd></div>
-                            <div><dt>Estimated cost</dt><dd th:text="${trip.estimatedExpenses()}"></dd></div>
-                            <div><dt>Actual spending</dt><dd th:text="${trip.actualExpenses()}"></dd></div>
-                            <div><dt>Planned headroom</dt><dd th:text="${trip.plannedHeadroom()}"></dd></div>
-                            <div class="balance-total"><dt>Remaining actual budget</dt><dd th:text="${trip.remainingBudget()}"></dd></div>
+                            <div><dt>Total budget</dt><dd th:text="${trip.currency().format(trip.budget())}"></dd></div>
+                            <div><dt>Estimated cost</dt><dd th:text="${trip.currency().format(trip.estimatedExpenses())}"></dd></div>
+                            <div><dt>Actual spending</dt><dd th:text="${trip.currency().format(trip.actualExpenses())}"></dd></div>
+                            <div><dt>Planned headroom</dt><dd th:text="${trip.currency().format(trip.plannedHeadroom())}"></dd></div>
+                            <div class="balance-total"><dt>Remaining actual budget</dt><dd th:text="${trip.currency().format(trip.remainingBudget())}"></dd></div>
                         </dl>
                         <div class="budget-meter">
                             <div><span id="estimated-label">Estimated utilization</span><strong th:text="${estimated == null ? '—' : estimated.stripTrailingZeros().toPlainString() + '%'}"></strong></div>

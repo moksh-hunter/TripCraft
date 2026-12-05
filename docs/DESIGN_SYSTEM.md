@@ -30,7 +30,7 @@ Opaque foreground/background examples below use WCAG relative luminance in sRGB.
 | #7DD3FC | #1E293B | 8.77:1 | Dark focus ring |
 | #94A3B8 | #1E293B | 5.71:1 | Dark control border |
 
-Start with the light theme and test `prefers-color-scheme` when introducing dark mode. Use the same component markup and replace semantic tokens including border, hover, focus, chart series, skeleton and overlay. Honor an explicit user preference if a theme control ships. Verify system color controls, maps and forced-colors mode separately. These color calculations establish design values. Product accessibility requires rendered tests. [WCAG contrast criteria](https://www.w3.org/TR/WCAG22/#contrast-minimum)
+The shared header offers System, Light and Dark. CSS `color-scheme` follows the system preference by default. Paired `light-dark()` tokens give the same components distinct canvas, navigation, elevated menu and budget surfaces. Explicit choices persist through local storage when available. Both themes retain color-independent percentage labels. Review the rendered foregrounds, focus indicators and meter tracks when changing a token. [WCAG contrast criteria](https://www.w3.org/TR/WCAG22/#contrast-minimum)
 
 ## Type, spacing and layout
 

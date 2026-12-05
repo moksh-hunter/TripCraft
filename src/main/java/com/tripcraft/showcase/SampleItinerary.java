@@ -8,17 +8,24 @@ import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
+import com.tripcraft.trip.TripCurrency;
+
 public record SampleItinerary(String title, String destination, LocalDate startDate, LocalDate endDate,
-                              String description, String coverImage, String currency, BigDecimal budget,
+                              String description, String coverImage, String countryCode, BigDecimal budget,
                               List<Day> days, Stay stay, List<Journey> journeys, List<Payment> payments) {
 
     public SampleItinerary {
+        TripCurrency.forCountry(countryCode);
         if (endDate.isBefore(startDate)) {
             throw new IllegalArgumentException("Trip end date must be on or after the start date");
         }
         days = List.copyOf(days);
         journeys = List.copyOf(journeys);
         payments = List.copyOf(payments);
+    }
+
+    public TripCurrency currency() {
+        return TripCurrency.forCountry(countryCode);
     }
 
     public long durationDays() {

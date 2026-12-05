@@ -13,7 +13,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class SampleBudgetTests {
 
-    private final SampleItinerary sample = new SampleItineraryService().getItinerary();
+    private final SampleItinerary sample = InternationalSample.itinerary();
 
     @Test
     void estimateIncludesEachSourceAndPaymentsStaySeparate() {
@@ -51,7 +51,7 @@ class SampleBudgetTests {
 
     private SampleItinerary withBudgetAndDays(String budget, List<Day> days) {
         return new SampleItinerary(sample.title(), sample.destination(), sample.startDate(), sample.endDate(),
-                sample.description(), sample.coverImage(), sample.currency(), new BigDecimal(budget),
+                sample.description(), sample.coverImage(), sample.countryCode(), new BigDecimal(budget),
                 days, sample.stay(), sample.journeys(), sample.payments());
     }
 }

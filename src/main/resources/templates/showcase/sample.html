@@ -26,7 +26,7 @@
         <div class="trip-cover-media">
             <img class="trip-cover-image" th:src="@{${trip.coverImage()}}"
                  th:srcset="${trip.coverImage() == '/images/jaipur.jpg'} ? |@{/images/jaipur-small.jpg} 700w, @{/images/jaipur.jpg} 1280w| : ${null}"
-                 sizes="(min-width: 840px) 575px, calc(100vw - 40px)"
+                 sizes="(min-width: 840px) 585px, (min-width: 445px) 91vw, calc(100vw - 40px)"
                  width="1280" height="754" fetchpriority="high"
                  th:alt="${trip.coverImage() == '/images/jaipur.jpg' ? 'Sandstone façade of Hawa Mahal in Jaipur' : trip.destination()}">
         </div>
@@ -56,7 +56,7 @@
                             <time th:datetime="${activity.time()}" th:text="${#temporals.format(activity.time(), 'HH:mm')}"></time>
                             <span class="trip-timeline-dot" aria-hidden="true"></span>
                             <div><h4 th:text="${activity.title()}">Activity</h4><p th:text="${activity.location()}">Location</p></div>
-                            <span class="trip-cost" th:text="${activity.estimatedCost().signum() == 0 ? 'Free' : #numbers.formatDecimal(activity.estimatedCost(), 1, 'COMMA', 2, 'POINT') + ' ' + trip.currency() + ' est.'}">Estimated cost</span>
+                            <span class="trip-cost" th:text="${activity.estimatedCost().signum() == 0 ? 'Free' : trip.currency().format(activity.estimatedCost()) + ' est.'}">Estimated cost</span>
                         </li>
                     </ol>
                 </section>

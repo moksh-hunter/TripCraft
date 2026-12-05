@@ -38,11 +38,15 @@ class SampleItineraryServiceTests {
 
     @Test
     void spendingAndRemainingBudgetUseActualExpenses() {
-        assertThat(trip.currency()).isEqualTo("USD");
-        assertThat(trip.budget()).isEqualByComparingTo("300");
-        assertThat(trip.estimatedExpenses()).isEqualByComparingTo("120");
-        assertThat(trip.actualExpenses()).isEqualByComparingTo("90");
-        assertThat(trip.remainingBudget()).isEqualByComparingTo("210");
+        assertThat(trip.countryCode()).isEqualTo("IN");
+        assertThat(trip.currency().name()).isEqualTo("INR");
+        assertThat(trip.stay().estimatedCost()).isEqualByComparingTo("5000");
+        assertThat(trip.plannedHeadroom()).isEqualByComparingTo("9000");
+        assertThat(trip.estimatedUtilizationPercent()).isEqualByComparingTo("40");
+        assertThat(trip.budget()).isEqualByComparingTo("15000");
+        assertThat(trip.estimatedExpenses()).isEqualByComparingTo("6000");
+        assertThat(trip.actualExpenses()).isEqualByComparingTo("4500");
+        assertThat(trip.remainingBudget()).isEqualByComparingTo("10500");
         assertThat(trip.utilizationPercent()).isEqualByComparingTo("30");
     }
 }

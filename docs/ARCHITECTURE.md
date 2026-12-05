@@ -27,6 +27,8 @@ Each feature owns its writes. For cross-feature reads use a small service method
 
 ## Planned MVC request lifecycle
 
+The public sample's model uses the shared `com.tripcraft.trip.TripCurrency` policy. Its validated ISO country code determines one currency for all estimates and payments. Presentation applies the currency formatter after the model calculates its decimal totals. Future persistence will retain both the destination country and its policy-validated budgeting currency.
+
 ```mermaid
 sequenceDiagram
     participant Browser

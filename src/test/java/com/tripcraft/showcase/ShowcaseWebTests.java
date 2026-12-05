@@ -60,6 +60,8 @@ class ShowcaseWebTests {
                 .andExpect(model().attribute("trip", trip))
                 .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_HTML))
                 .andExpect(content().string(containsString(trip.destination())))
+                .andExpect(content().string(containsString("₹15,000")))
+                .andExpect(content().string(containsString("₹10,500")))
                 .andExpect(content().string(containsString("href=\"/sample-itinerary\"")));
     }
 
@@ -89,12 +91,12 @@ class ShowcaseWebTests {
                 .andExpect(content().string(containsString("href=\"#budget\"")))
                 .andExpect(content().string(containsString("aria-labelledby=\"trip-estimated\"")))
                 .andExpect(content().string(containsString("aria-labelledby=\"trip-actual\"")))
-                .andExpect(content().string(containsString("180.00 USD")))
-                .andExpect(content().string(containsString("210.00 USD")))
-                .andExpect(content().string(containsString("100.00 USD")))
-                .andExpect(content().string(containsString("20.00 USD")))
+                .andExpect(content().string(containsString("₹9,000")))
+                .andExpect(content().string(containsString("₹10,500")))
+                .andExpect(content().string(containsString("₹5,000")))
+                .andExpect(content().string(containsString("₹1,000")))
                 .andExpect(content().string(containsString("Guesthouse payment")))
-                .andExpect(content().string(containsString("90.00 USD")));
+                .andExpect(content().string(containsString("₹4,500")));
     }
 
     @Test
@@ -147,7 +149,7 @@ class ShowcaseWebTests {
     void pageRendersUnexpectedTripTextAsText() throws Exception {
         var trip = samples.getItinerary();
         var scenario = new SampleItinerary("<b>Preview & sample</b>", trip.destination(), trip.startDate(),
-                trip.endDate(), trip.description(), trip.coverImage(), trip.currency(), trip.budget(),
+                trip.endDate(), trip.description(), trip.coverImage(), trip.countryCode(), trip.budget(),
                 trip.days(), trip.stay(), trip.journeys(), trip.payments());
         var request = new MockHttpServletRequest(webContext.getServletContext(), "GET", "/sample-itinerary");
         request.setAttribute(DispatcherServlet.WEB_APPLICATION_CONTEXT_ATTRIBUTE, webContext);
@@ -162,10 +164,24 @@ class ShowcaseWebTests {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = {"showcase/home", "showcase/sample"})
+    void internationalFixtureUsesUsdOnBothViews(String viewName) throws Exception {
+        var request = new MockHttpServletRequest(webContext.getServletContext(), "GET", "/sample-itinerary");
+        request.setAttribute(DispatcherServlet.WEB_APPLICATION_CONTEXT_ATTRIBUTE, webContext);
+        var response = new MockHttpServletResponse();
+        var view = thymeleaf.resolveViewName(viewName, Locale.JAPAN);
+
+        assertThat(view).isNotNull();
+        view.render(Map.of("trip", InternationalSample.itinerary()), request, response);
+        assertThat(response.getContentAsString()).contains("USD", "$300", "$210").doesNotContain("₹");
+    }
+
+    @ParameterizedTest
     @CsvSource({
             "/css/tripcraft.css,text/css",
             "/css/itinerary.css,text/css",
             "/js/navigation.js,text/javascript",
+            "/js/theme.js,text/javascript",
             "/images/tripcraft.svg,image/svg+xml",
             "/fonts/inter.woff2,font/woff2",
             "/fonts/jakarta.woff2,font/woff2",

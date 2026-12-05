@@ -1,5 +1,11 @@
 # Architecture decision record
 
+## Phase 1F currency and theme
+
+- Derive a single budgeting currency from the destination country. Require an uppercase ISO 3166-1 alpha-2 code. Use INR for India and USD for all other valid countries. The model rejects invalid and missing country codes at construction. Replacing the historical Jaipur USD amounts with plausible INR figures is a demo fixture change. Archived QA remains historical, and an international test fixture preserves the USD arithmetic.
+- Keep amounts as `BigDecimal` and the selected unit as `Currency` inside `TripCurrency`. Group decimal strings by the product's INR and USD conventions. Display non-whole values to two decimal places and preserve negative balances. Persist country and validated currency together in future trips. Exchange rates and a multi-country policy require separate design.
+- Both pages use one native theme selector and one semantic palette. The System option leaves browser color-scheme negotiation active. Explicit choices override it and store only a theme string. A failed storage operation still allows a choice for the current page.
+
 ## Phase 1E dependency and validation decisions
 
 - Keep Spring Boot 4.2.0 and override its managed embedded Tomcat family from 11.0.27 to 11.0.29. Apache rates CVE-2026-116830 Important and lists the HTTP/2 denial-of-service fix in 11.0.29. The local starter has no HTTP/2 configuration. Apache also lists a Critical TLS-PSK cluster issue in 11.0.28–11.0.29 (CVE-2026-133325). TripCraft uses a standalone embedded server with no cluster, so that issue's prerequisite is absent. Revisit the override when the Boot BOM includes a newer patched Tomcat. [Apache Tomcat 11 advisories](https://tomcat.apache.org/security-11.html)

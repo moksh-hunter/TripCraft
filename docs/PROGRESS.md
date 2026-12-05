@@ -1,6 +1,18 @@
 # Project progress
 
-## Current milestone · Phase 1E regression and security hardening
+## Current milestone · Phase 1F currency, themes and visual QA
+
+**Review date:** 2026-12-05. Continued on `feat/spring-boot-foundation` from `c8a34f8`.
+
+- Trip currency now follows a validated uppercase ISO 3166-1 alpha-2 destination country. India uses INR and other valid countries use USD. The formatter preserves signs and applies Indian or international grouping. Jaipur's illustrative figures are ₹15,000 budgeted, ₹6,000 estimated, ₹4,500 spent, ₹9,000 planned headroom and ₹10,500 actual balance. Both utilization rates remain 40% and 30%.
+- The active QA expectations changed only where the approved INR fixture or country field required it. A Tokyo test fixture preserves the prior USD calculations and verifies both views. Archived QA remains byte-identical. The final offline build passed 68 tests, up from the approved 42-test baseline.
+- Both routes share a native theme selector, semantic light/dark tokens and CSS system fallback. The selector reserves its position while initializing. Both local fonts are preloaded, and the refined tablet image hint follows the actual gutters so Chrome can select the smaller JPEG.
+- Final Chrome review captured all 20 page, theme and viewport combinations across 320, 390, 768, 1024 and 1440 CSS px. Verified reflow, visible focus, skip links, 44 px primary controls, labeled meters, a semantic payment ledger, mobile menu Escape, reduced motion, 200% text resizing at 768 px and no-JavaScript section navigation in the system dark theme. Tested explicit mode across navigation and reload, live system changes and blocked storage. No console errors or failed local requests were reported.
+- Sampled light/dark contrast ratios were 17.06:1 and 17.06:1 for body text, 7.24:1 and 12.02:1 for muted text, 5.47:1 and 12.07:1 for the primary action, and 7.56:1 and 9.39:1 for focus against navigation. Estimated meter fill measured 6.74:1 and 4.97:1 against its track. Actual fill measured 4.88:1 and 5.60:1.
+- Cache-disabled, unthrottled localhost Chrome at 390 CSS px and 1× recorded four final lab runs. Home light/dark FCP and LCP were 304/404 ms, with 7 requests and 207,330 transferred bytes per load. Workspace light/dark FCP and LCP were 244/300 ms, with 8 requests and 216,242 transferred bytes per load. CLS was 0 in all four runs. The first matrix had observed workspace CLS of 0.160, while a diagnostic repeat was already 0, so the samples cannot isolate the contribution of the font and layout changes. No Lighthouse, field data, or comprehensive WCAG conformance claim.
+- Final offline Maven verification used Temurin 21.0.13.1 and Maven 3.9.11 from the configured D: caches, with 68 tests and zero failures, errors or skips. The packaged JAR started without a datasource. The public pages and minimal health returned 200, both POST checks returned 405, the unknown and restricted management routes returned 404, and all eleven local assets checked over HTTP returned 200. The task server was stopped.
+
+## Phase 1E · Regression and security hardening
 
 **Review date:** 2026-12-05. Continued on `feat/spring-boot-foundation` from `bac4360`.
 

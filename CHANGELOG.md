@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 1F · 2026-12-05
+
+- Added country-based trip currency, consistent INR and USD formatting and an INR-denominated Jaipur demonstration.
+- Added shared System, Light and Dark settings with keyboard support and optional local persistence.
+
 ### Phase 1E · 2026-12-05
 
 - Added date and money boundary coverage, MVC and local-asset regressions, and assertions for escaped text and minimal error responses.

@@ -11,8 +11,8 @@
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
     overflow: hidden;
     border-radius: var(--photo-radius);
-    background: var(--teal-ink);
-    color: var(--canvas);
+    background: var(--teal-cover);
+    color: var(--inverse-text);
 }
 .trip-intro { align-self: center; padding: clamp(1.25rem, 3.7vw, 3rem); }
 .trip-intro .eyebrow { color: #b2eee1; }
@@ -44,7 +44,7 @@
 .trip-details { grid-area: details; display: grid; gap: 1.1rem; min-width: 0; }
 .trip-panel { min-width: 0; padding: clamp(.95rem, 2vw, 1.55rem); background: var(--surface); border: 1px solid var(--line); border-radius: var(--panel-radius); }
 .trip-panel-heading { display: flex; align-items: start; gap: .75rem; margin-bottom: 1.15rem; }
-.trip-panel-heading > .icon { width: 2.15rem; height: 2.15rem; padding: .52rem; color: var(--action-hover); background: var(--tint); border-radius: var(--control-radius); }
+.trip-panel-heading > .icon { width: 2.15rem; height: 2.15rem; padding: .52rem; color: var(--secondary); background: var(--secondary-surface); border-radius: var(--control-radius); }
 .trip-panel-heading h2 { font-size: clamp(1.2rem, 2vw, 1.55rem); font-weight: 800; letter-spacing: -.035em; }
 .trip-panel-heading p { margin-top: .2rem; color: var(--muted); font-size: .86rem; }
 

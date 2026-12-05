@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <body>
-<span th:fragment="money(amount, currency)" th:text="|${#numbers.formatDecimal(amount, 1, 'COMMA', 2, 'POINT')} ${currency}|">Amount</span>
+<span th:fragment="money(amount, currency)" th:text="${currency.format(amount)}">Amount</span>
 
 <div th:fragment="utilization(label, labelId, percent)" class="budget-meter">
     <div><span th:id="${labelId}" th:text="${label}">Utilization</span>

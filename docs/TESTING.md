@@ -47,6 +47,8 @@ From Phase 1, append `.\mvnw.cmd --version` and `.\mvnw.cmd clean verify` to the
 
 ## Browser and visual acceptance from Phase 1
 
+For Phase 1F, exercise both pages at 320, 390, 768, 1024 and 1440 CSS px in both themes. Verify all three theme choices, explicit preference across routes and a reload, live System updates, storage failure and the CSS fallback with JavaScript disabled. Check focus, readable monetary labels and meter contrast. Capture resource timing and paint/layout events on localhost with the browser cache disabled and record the conditions. [Currency policy](PRD.md)
+
 For Phase 1D, compare the sample itinerary's two budget balances, both utilization meters, activity rows, accommodation total, train fare and payment ledger with the model. Check the workspace anchors, keyboard focus and return path with JavaScript disabled. Review the landing page after shared template changes. The workspace's screenshot gate covers the four review widths, with an additional 320 px reflow check when supported.
 
 Phase 1C uses the packaged application on port 8080. For a landing-page review, check the hero and CTA above the fold, open the sample from the hero and mobile menu, follow every section anchor, and compare both meter labels with the numeric values. Check the native menu with JavaScript disabled, and with JavaScript enabled check Escape and focus return. Verify reduced-motion mode disables smooth scrolling. Store captures in a development artifact directory outside Git.
