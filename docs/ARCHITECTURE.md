@@ -2,7 +2,7 @@
 
 ## Implemented runtime
 
-The existing Java 21/Spring Boot modular monolith serves the read-only showcase in every profile. Only `mysql` and `mysql-test` load the datasource, Flyway and JPA repositories. The account and trip persistence modules have no HTTP write endpoints and no connection to the sample fixtures.
+The Java 21/Spring Boot modular monolith serves the read-only showcase in every profile. The `mysql` and `mysql-test` profiles load the datasource, Flyway, JPA repositories and Spring Security session authentication. Their private controllers use persisted data separate from the sample fixtures.
 
 ```mermaid
 flowchart LR
@@ -19,7 +19,7 @@ flowchart LR
     TripRepo --> Hibernate
 ```
 
-Configuration is read before datasource creation. Flyway applies versioned SQL before Hibernate validates the schema. Runtime repository calls acquire a pooled connection within a transaction. The owner identifier is an internal argument pending Phase 3 authentication. Phase 4 controllers must derive it from the principal and return a view model, never bind it from browser input.
+Configuration is read before datasource creation. Flyway applies versioned SQL before Hibernate validates the schema. Runtime repository calls acquire a pooled connection within a transaction. Private controllers derive the owner ID from the authenticated principal. Services use owner-scoped repository predicates and return explicit views. [Security flow](SECURITY_WALKTHROUGH.md) · [Trip flow](TRIP_MANAGEMENT_WALKTHROUGH.md)
 
 ## Runtime and boundaries
 

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head(${trip.name}, 'Review your trip dates and budget.', '/css/workspace.css')}"></head>
+<body>
+<header th:replace="~{fragments/workspace :: header}"></header>
+<div class="wrap workspace-layout">
+  <aside th:replace="~{fragments/workspace :: rail(${trip.archived ? 'archived' : 'active'})}"></aside>
+  <main id="main" class="workspace-content">
+    <p><a th:href="@{/trips(archived=${trip.archived})}">Back to trips</a></p>
+    <p th:replace="~{fragments/workspace :: notice}"></p>
+    <div class="trip-cover">
+      <svg th:replace="~{fragments/site :: icon('pin')}"></svg>
+      <h1 th:text="${trip.name}"></h1>
+      <p th:text="|${trip.destination} · ${trip.country}|"></p>
+      <span class="pill" th:text="${trip.archived ? 'Archived · ' + trip.status.label : trip.status.label}"></span>
+    </div>
+    <section class="panel">
+      <h2>Overview</h2>
+      <dl class="trip-facts">
+        <div><dt>Start date</dt><dd th:text="${#temporals.format(trip.start, 'dd MMM uuuu')}"></dd></div>
+        <div><dt>End date</dt><dd th:text="${#temporals.format(trip.end, 'dd MMM uuuu')}"></dd></div>
+        <div><dt>Duration</dt><dd th:text="|${trip.days()} day(s)|"></dd></div>
+        <div><dt>Time zone</dt><dd th:text="${trip.zone}"></dd></div>
+        <div><dt>Budget</dt><dd th:text="|${trip.formattedBudget()} · ${trip.currency}|"></dd></div>
+      </dl>
+      <div class="actions">
+        <a class="button" th:unless="${trip.archived}" th:href="@{/trips/{id}/edit(id=${trip.id})}">Edit trip</a>
+        <form th:action="@{/trips/{id}/duplicate(id=${trip.id})}" method="post">
+          <input type="hidden" name="version" th:value="${trip.version}"><button class="button subtle" type="submit">Duplicate trip</button>
+        </form>
+        <form th:unless="${trip.archived}" th:action="@{/trips/{id}/archive(id=${trip.id})}" method="post">
+          <input type="hidden" name="version" th:value="${trip.version}"><button class="button subtle" type="submit">Archive trip</button>
+        </form>
+        <form th:if="${trip.archived}" th:action="@{/trips/{id}/restore(id=${trip.id})}" method="post">
+          <input type="hidden" name="version" th:value="${trip.version}"><button class="button" type="submit">Restore trip</button>
+        </form>
+      </div>
+    </section>
+    <section class="panel spaced" th:unless="${#strings.isEmpty(trip.notes)}"><h2>Notes</h2><p class="trip-notes" th:text="${trip.notes}"></p></section>
+  </main>
+</div>
+</body>
+</html>

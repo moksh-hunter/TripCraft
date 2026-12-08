@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import java.time.Instant;
 import java.util.Locale;
 import org.hibernate.annotations.CreationTimestamp;
@@ -23,6 +24,8 @@ public class UserAccount {
     private String passwordHash;
     @Column(nullable = false, length = 100)
     private String displayName;
+    @Version
+    private long version;
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
@@ -61,4 +64,10 @@ public class UserAccount {
     public String getDisplayName() { return displayName; }
 
     public Instant getCreatedAt() { return createdAt; }
+
+    String passwordHash() { return passwordHash; }
+
+    void rename(String name) { this.displayName = requireText(name, 100).strip(); }
+
+    void changePasswordHash(String hash) { this.passwordHash = requireText(hash, 255); }
 }

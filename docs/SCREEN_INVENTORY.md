@@ -1,13 +1,15 @@
-# Planned screens
+# Screen inventory
 
-Core screens deliver the private planner through Phase 7. The first release of each screen shows only actions supported by that milestone. The visual acceptance gates in [testing](TESTING.md) apply to every row. The layouts below are text specifications for future implementation.
+The public showcase is available in every profile. Phases 3 and 4 deliver sign-in, registration, My trips, archived trips, create and edit forms, trip overview, account profile, password change, and the 403/404/409 views. The private workspace appears only with a MySQL profile. Other screens below remain planned.
+
+Core screens deliver the private planner through Phase 7. The first release of each screen shows only actions supported by that milestone. The visual acceptance gates in [testing](TESTING.md) apply to every row.
 
 ## Core MVP and shared system screens
 
 | Screen · first milestone | Purpose and layout | Components and interactions | Responsive behavior | Screen acceptance example |
 | --- | --- | --- | --- | --- |
 | 01 · Public landing · P1 | Introduce the planner through a destination-led hero and a worked trip example. | Wordmark, theme selector, destination photo, “View sample itinerary” link, day timeline and budget summary. | At 390 px read headline → action → photo → sample. At 1024 px place photo next to headline and sample totals beside the agenda. | Follow the link by keyboard with JS off. Land on the named sample. All visible actions resolve, and the budget reads ₹15,000 budgeted, ₹4,500 spent and ₹10,500 remaining. |
-| 02 · Registration · P3 | Create an account in a centered single-column form. | Name, email, password, visible password requirements, submit and login link. | Keep a comfortable form width on desktop and full-width fields on mobile. | Invalid submission focuses linked errors, retains non-sensitive values and clears the password. Valid registration leads to its documented next step. |
+| 02 · Registration · P3 | Create an account with a single-column form and supporting destination imagery. | Name, email, password confirmation, visible requirements, submit and login link. | Keep a comfortable form width on desktop and full-width fields on mobile. | Invalid submission shows an error summary, retains non-sensitive values and clears the password. Valid registration leads to sign-in. |
 | 03 · Login · P3 | Return to a private trip from a compact, labeled sign-in panel. | Email and password with autocomplete, sign-in action, registration link and generic credential feedback. | Keep the submit action visible with browser zoom and the phone keyboard open or by scrolling. | Submit with Enter, recover from a generic error and access the signed-in dashboard when it ships. |
 | 04 · User dashboard · P4 | Resume a trip or start planning. Lead with a current or upcoming trip, followed by recent trips. | Trip cards, destination/date summary, “Open trip,” “Create trip” and link to all trips. | Present one lead card and a vertical list on mobile. Pair summaries on larger screens. | New account sees a clear create-trip action. Returning owners can reach their own current trip in one action. |
 | 05 · My trips · P4 | Find a trip in a searchable, paginated collection. | Search, status, sort, apply/clear, result count and real pagination links. | Filters stack or expand at small widths. Cards form multiple columns when labels fit. | Filter and reload with JS off. The URL preserves the result set, a no-results state offers reset, and each card opens the correct trip. |

@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head('Access denied', 'TripCraft status page.', '/css/workspace.css')}"></head>
+<body>
+<header th:replace="~{fragments/workspace :: header}"></header>
+<main id="main" class="wrap spaced">
+  <section class="panel narrow">
+    <h1>Access denied</h1><p>This action is unavailable or the form has expired. Return to your workspace and try again.</p>
+    <a class="button" th:href="${workspaceSignedIn} ? @{/trips} : @{/}">Continue to TripCraft</a>
+  </section>
+</main>
+</body>
+</html>

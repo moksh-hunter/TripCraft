@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="workspace-header" th:fragment="header">
+  <a class="skip" href="#main">Skip to content</a>
+  <svg th:replace="~{fragments/site :: symbols}"></svg>
+  <div class="workspace-bar wrap">
+    <a th:replace="~{fragments/site :: brand}"></a>
+    <nav class="workspace-nav" aria-label="Workspace">
+      <a th:if="${workspaceSignedIn}" th:href="@{/trips}">My trips</a>
+      <a th:if="${workspaceSignedIn}" th:href="@{/account}">Account</a>
+      <a th:unless="${workspaceSignedIn}" th:href="@{/sample-itinerary}">Sample itinerary</a>
+      <form th:if="${workspaceSignedIn}" th:action="@{/logout}" method="post"><button class="quiet" type="submit">Sign out</button></form>
+    </nav>
+    <div class="theme-picker" hidden>
+      <label for="site-theme">Color theme</label>
+      <select id="site-theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+    </div>
+  </div>
+</header>
+<aside class="workspace-rail" th:fragment="rail(current)">
+  <nav aria-label="Trip navigation">
+    <a th:href="@{/trips}" th:attr="aria-current=${current == 'active' ? 'page' : null}"><svg th:replace="~{fragments/site :: icon('compass')}"></svg> My trips</a>
+    <a th:href="@{/trips(archived=true)}" th:attr="aria-current=${current == 'archived' ? 'page' : null}"><svg th:replace="~{fragments/site :: icon('calendar')}"></svg> Archived trips</a>
+    <a th:href="@{/account}" th:attr="aria-current=${current == 'account' ? 'page' : null}"><svg th:replace="~{fragments/site :: icon('map')}"></svg> Account</a>
+  </nav>
+</aside>
+<div th:fragment="errors" th:if="${#fields.hasAnyErrors()}" class="feedback feedback-error" role="alert">
+  <strong>Review the form</strong>
+  <ul><li th:each="issue : ${#fields.allErrors()}" th:text="${issue}"></li></ul>
+</div>
+<p th:fragment="notice" th:if="${notice}" class="feedback" role="status" th:text="${notice}"></p>
+</body>
+</html>

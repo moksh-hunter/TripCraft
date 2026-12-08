@@ -4,6 +4,8 @@ Phase 22 owns public deployment. CI retains the executable JAR for seven days. T
 
 ## Configuration by environment
 
+The default profile serves the public sample. `mysql` enables accounts and trips with environment-backed datasource properties. `mysql-test` accepts dedicated test database credentials. For a future HTTPS deployment set `TRIPCRAFT_SECURE_COOKIE=true`, limit trusted proxy addresses, use a shared policy for rate limits and session revocation if scaling beyond one app process, and provision account recovery separately. [Security walkthrough](SECURITY_WALKTHROUGH.md)
+
 | Environment | Planned configuration |
 | --- | --- |
 | Development | For persistence, activate `mysql` with MySQL 8.4, schema `tripcraft_db` and dedicated `tripcraft_user`. Supply credentials privately in the process environment. The default showcase needs no database. |

@@ -44,6 +44,8 @@
   <a th:href="@{/} + '#features'">Features</a>
   <a th:href="@{/} + '#destinations'">Destinations</a>
   <a th:href="@{/} + '#how-it-works'">How it works</a>
+  <a th:if="${workspaceAvailable == true and workspaceSignedIn != true}" th:href="@{/login}">Sign in</a>
+  <a th:if="${workspaceSignedIn == true}" th:href="@{/trips}">My trips</a>
 </th:block>
 <header th:fragment="header(current)" class="site-header">
   <a class="skip" href="#main">Skip to content</a>

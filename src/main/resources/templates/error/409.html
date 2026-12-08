@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head('This record changed', 'TripCraft status page.', '/css/workspace.css')}"></head>
+<body>
+<header th:replace="~{fragments/workspace :: header}"></header>
+<main id="main" class="wrap spaced">
+  <section class="panel narrow">
+    <h1>This record changed</h1><p>Your changes were not saved. Reopen the trip or account and review the latest details before trying again.</p>
+    <a class="button" th:href="${workspaceSignedIn} ? @{/trips} : @{/}">Continue to TripCraft</a>
+  </section>
+</main>
+</body>
+</html>

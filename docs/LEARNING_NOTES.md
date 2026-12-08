@@ -1,5 +1,10 @@
 # Learning notes
 
+## Phases 3 and 4 · Private MVC workflows
+
+- Follow the authentication token from the security filter into the provider and back as a saved security context. Observe the cookie rotation and CSRF token changes in an isolated browser session. [Security walkthrough](SECURITY_WALKTHROUGH.md)
+- Compare the observed form version with the version in the database. The service rejects old form submissions and Hibernate rejects conflicting transaction commits. Trace when a repository operation flushes and what an unchanged read-only transaction returns. [Trip management walkthrough](TRIP_MANAGEMENT_WALKTHROUGH.md)
+
 ## Phase 1H and Phase 2 · From MVC to persistent data
 
 - A modular monolith can keep MVC, deterministic calculations and persistence in one process while giving each feature clear ownership. The [Spring Boot walkthrough](SPRING_BOOT_WALKTHROUGH.md) traces the existing sample route down to the context and packaged JAR.

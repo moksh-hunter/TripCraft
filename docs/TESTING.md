@@ -1,5 +1,11 @@
 # Verification strategy
 
+## Phases 3 and 4
+
+The database-independent path retains all showcase regressions and exercises the login limiter and BCrypt input rules. The MySQL path runs the existing persistence tests and the private workspace integration suite through an embedded server and real HTTP cookies and forms. It covers registration, generic login errors, ID rotation, CSRF, session revocation, cross-owner access, stale edits and trip lifecycle. [Workspace suite](../src/test/java/com/tripcraft/trip/TripWorkspaceIT.java)
+
+Use disposable accounts and databases only. For visual review, start the packaged JAR with the isolated datasource on a free loopback port. Exercise register, sign in, create, edit, duplicate, archive, restore and sign out. Repeat an ownership check with a second account, then inspect important screens at mobile, tablet and desktop widths in both themes.
+
 ## Phase 2 MySQL integration
 
 Run `./mvnw -B -ntp clean verify` for the database-independent showcase, or `mvnw.cmd -B -ntp -o clean verify` on an activated Windows shell after warming dependencies. All 68 Phase 1 tests remain active.

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Phases 3 and 4 · 2026-12-08
+
+- Added Spring Security form login and registration, BCrypt, bounded login throttling, session rotation, CSRF, profile editing and password changes.
+- Added private trip creation, updates, duplication, archiving, restoration, search, sorting and pagination with owner scoping and stale-write handling.
+- Added V2 with an account version, trip notes and archive timestamp. Added authenticated workspace screens, MySQL browser-facing integration cases and source-linked walkthroughs.
+
 ### Phase 1H and Phase 2 · 2026-12-05
 
 - Established the competitive baseline, zero-paid-API policy, 24-phase roadmap, modular boundaries and future workspace specifications.

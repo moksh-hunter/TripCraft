@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head('Account', 'Manage your TripCraft account.', '/css/workspace.css')}"></head>
+<body>
+<header th:replace="~{fragments/workspace :: header}"></header>
+<div class="wrap workspace-layout">
+  <aside th:replace="~{fragments/workspace :: rail('account')}"></aside>
+  <main id="main" class="workspace-content">
+    <h1>Account</h1>
+    <p th:replace="~{fragments/workspace :: notice}"></p>
+    <section class="panel narrow">
+      <h2>Profile</h2>
+      <form class="form-stack" th:action="@{/account}" th:object="${profileForm}" method="post">
+        <div th:replace="~{fragments/workspace :: errors}"></div>
+        <label for="name">Display name</label><input id="name" th:field="*{name}" maxlength="100" autocomplete="name" required>
+        <button type="submit" class="button">Save profile</button>
+      </form>
+      <dl class="profile-details">
+        <dt>Registered email</dt><dd th:text="${profile.email}"></dd>
+        <dt>Member since</dt><dd th:text="${#temporals.format(profile.createdAt, 'dd MMM uuuu', 'UTC')}"></dd>
+      </dl>
+      <a th:href="@{/account/password}">Change password</a>
+    </section>
+  </main>
+</div>
+</body>
+</html>

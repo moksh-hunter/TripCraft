@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head('Sign in', 'Access your private trip workspace.', '/css/workspace.css')}"></head>
+<body>
+<header th:replace="~{fragments/workspace :: header}"></header>
+<main id="main" class="wrap auth-layout">
+  <section class="auth-form panel">
+    <h1>Sign in</h1><p class="secondary-copy">Pick up where you left off with your saved trips.</p>
+    <p th:if="${param.error}" class="feedback feedback-error" role="alert">We couldn't sign you in. Check your credentials or try again later.</p>
+    <p th:if="${param.registered}" class="feedback" role="status">Your account is ready. Sign in to plan a trip.</p>
+    <p th:if="${param.logout}" class="feedback" role="status">You signed out.</p>
+    <p th:if="${param.expired}" class="feedback" role="status">Your session ended. Sign in again to continue.</p>
+    <p th:if="${param.passwordChanged}" class="feedback" role="status">Password changed. Sign in with your new password.</p>
+    <form class="form-stack" th:action="@{/login}" method="post">
+      <label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="username" required maxlength="254">
+      <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="72">
+      <button class="button" type="submit">Sign in <svg th:replace="~{fragments/site :: icon('arrow')}"></svg></button>
+    </form>
+    <p class="auth-switch">New to TripCraft? <a th:href="@{/register}">Create an account</a></p>
+  </section>
+  <figure class="auth-art"><img th:src="@{/images/kyoto.jpg}" src="/images/kyoto.jpg" alt="" width="640" height="420"><figcaption>Kyoto, Japan</figcaption></figure>
+</main>
+<footer th:replace="~{fragments/site :: footer}"></footer>
+</body>
+</html>

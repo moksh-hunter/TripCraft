@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head(${archived ? 'Archived trips' : 'My trips'}, 'Your private TripCraft workspace.', '/css/workspace.css')}"></head>
+<body>
+<header th:replace="~{fragments/workspace :: header}"></header>
+<div class="wrap workspace-layout">
+  <aside th:replace="~{fragments/workspace :: rail(${archived ? 'archived' : 'active'})}"></aside>
+  <main id="main" class="workspace-content">
+    <div class="workspace-title">
+      <div><h1 th:text="${archived ? 'Archived trips' : 'My trips'}"></h1><p class="secondary-copy" th:unless="${archived}" th:text="|Welcome, ${displayName}.|"></p></div>
+      <a class="button" th:href="@{/trips/new}">Create trip <svg th:replace="~{fragments/site :: icon('arrow')}"></svg></a>
+    </div>
+    <p th:replace="~{fragments/workspace :: notice}"></p>
+    <form class="filter-form" method="get" th:action="@{/trips}">
+      <input type="hidden" name="archived" th:value="${archived}">
+      <div class="search-field"><label for="q">Search trips</label><input id="q" name="q" type="search" th:value="${q}" maxlength="100" placeholder="Trip name or destination"></div>
+      <div><label for="status">Status</label><select id="status" name="status"><option value="">All statuses</option>
+        <option th:each="item : ${statuses}" th:value="${item}" th:text="${item.label}" th:selected="${status == item}"></option>
+      </select></div>
+      <div><label for="sort">Sort by</label><select id="sort" name="sort"><option value="START" th:selected="${sort.name() == 'START'}">Start date</option>
+        <option value="RECENT" th:selected="${sort.name() == 'RECENT'}">Recently created</option><option value="TITLE" th:selected="${sort.name() == 'TITLE'}">Trip name</option>
+      </select></div>
+      <button class="button subtle" type="submit">Apply</button>
+    </form>
+    <section class="panel empty-state" th:if="${trips.empty}">
+      <h2 th:text="${#strings.isEmpty(q) and status == null and trips.number == 0 ? (archived ? 'No archived trips' : 'Start with a destination') : 'No matching trips'}"></h2>
+      <p class="empty-copy" th:text="${archived ? 'Archived trips stay available to view and restore.' : 'Create a trip or adjust your search and filters.'}"></p>
+    </section>
+    <ul class="trip-list" th:unless="${trips.empty}">
+      <li class="trip-row" th:each="trip : ${trips.content}">
+        <div><h2><a th:href="@{/trips/{id}(id=${trip.id})}" th:text="${trip.name}"></a></h2>
+          <p class="card-meta" th:text="|${trip.destination} · ${#temporals.format(trip.start, 'dd MMM uuuu')} – ${#temporals.format(trip.end, 'dd MMM uuuu')}|"></p>
+        </div>
+        <div class="trip-amount"><strong th:text="${trip.formattedBudget()}"></strong><p><span class="pill" th:text="${trip.status.label}"></span></p></div>
+      </li>
+    </ul>
+    <nav aria-label="Trip results pages" class="pagination" th:if="${trips.hasPrevious() or trips.hasNext()}">
+      <a class="button subtle" th:if="${trips.hasPrevious()}" th:href="@{/trips(q=${q},status=${status},sort=${sort},archived=${archived},page=${trips.number - 1})}">Previous</a>
+      <span th:text="|Page ${trips.number + 1}|"></span>
+      <a class="button subtle" th:if="${trips.hasNext()}" th:href="@{/trips(q=${q},status=${status},sort=${sort},archived=${archived},page=${trips.number + 1})}">Next</a>
+    </nav>
+  </main>
+</div>
+</body>
+</html>
