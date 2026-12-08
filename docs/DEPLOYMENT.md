@@ -4,6 +4,8 @@ Phase 22 owns public deployment. CI retains the executable JAR for seven days. T
 
 ## Configuration by environment
 
+Apply V3 through Flyway before serving core-planner requests. Use the established migration identity, preserve backups, and verify schema validation and existing ledger rows after upgrade. No provider keys are required for itinerary, logistics, or budget functions.
+
 The default profile serves the public sample. `mysql` enables accounts and trips with environment-backed datasource properties. `mysql-test` accepts dedicated test database credentials. For a future HTTPS deployment set `TRIPCRAFT_SECURE_COOKIE=true`, limit trusted proxy addresses, use a shared policy for rate limits and session revocation if scaling beyond one app process, and provision account recovery separately. [Security walkthrough](SECURITY_WALKTHROUGH.md)
 
 | Environment | Planned configuration |

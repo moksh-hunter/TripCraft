@@ -48,7 +48,7 @@ flowchart LR
 | Optional AI | A local adapter uses read-only, authorized tools for finance and feasibility. Tool responses carry provenance. No direct database or mutation access. |
 | Security, configuration and error handling | Configure the filter chain, clock, provider clients and MVC exception mapping. Feature-specific failures stay with their feature. |
 
-Each feature owns its writes. For cross-feature reads use a small service method or projection. Trip owns a shared parent-lock operation. Date-sensitive mutations acquire it first and then validate current child rows. Trip-window edits use a trip-scoped range query while holding the same lock. This avoids mutually dependent services. Add interfaces where there is a replaceable collaborator such as a weather provider. Keep persistence entity types inside the application.
+Itinerary, logistics, and budget own their writes. Each child mutation acquires the owned trip lock and checks the row version. Trip-window, archive and currency edits use the same lock. Ledger links use same-trip foreign keys and are detached transactionally when a planning record is removed. The budget service aggregates each estimate source separately to avoid multiplying rows across joins. [Itinerary request flow](ITINERARY_WALKTHROUGH.md) · [Logistics boundaries](TRAVEL_LOGISTICS_WALKTHROUGH.md) · [Budget calculations](BUDGET_ENGINE_WALKTHROUGH.md)
 
 Future adapter calls stay outside write transactions. A timeout or missing provider result becomes an explicit unavailable input. Cache only approved data. Recommendations remain deterministic and usable with all providers disabled.
 

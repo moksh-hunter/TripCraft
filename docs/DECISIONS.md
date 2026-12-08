@@ -1,5 +1,11 @@
 # Architecture decision record
 
+## Phases 5–7
+
+- Derive itinerary days from trip dates and activity dates. Reordering changes display positions under the trip lock. Basic overlaps warn without running a future feasibility engine.
+- Count lodging costs by occupied calendar nights and compare journeys as UTC instants with explicit endpoint zones.
+- Keep separate estimate sources and one actual payment ledger. Same-trip references protect links, source removal detaches them, and ledger removal voids the entry. Preserve exact signed balances and round percentages only for presentation.
+
 ## Phases 3 and 4
 
 - Use server-side Spring Security sessions with BCrypt, CSRF, session fixation protection and an in-memory login throttle. Only MySQL profiles expose authenticated workflows.

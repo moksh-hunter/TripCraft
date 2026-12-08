@@ -1,5 +1,14 @@
 # Project progress
 
+## Current milestone · Phases 5–7
+
+- PR #4 merged as a regular two-parent commit and both post-merge CI jobs passed before this feature branch.
+- V3 adds activities, stays, journeys, and expenses. The trip workspace exposes day order and conflict warnings, logistics, and an exact budget dashboard. It locks the owned parent for writes and keeps archived trip contents readable.
+- Actual payments survive removal of associated travel records. Any dependent record blocks a currency change. Metadata-only duplication leaves the new itinerary and ledger empty.
+- Verification uses isolated MySQL 8.4. The existing development database and user application remain outside this task.
+- Offline Windows verification passed 74 database-independent cases. The second disposable migration run upgraded populated V2 data to V3 and confirmed the time, positive-expense and same-trip foreign-key constraints. The MySQL suite verifies authenticated flows and durable ledger records on MySQL 8.4.13.
+- Chrome exercised the complete two-account core flow and budget recalculation against the packaged application. The final 44 light and dark captures span 390, 768, 1024 and 1440 CSS px and check for overflow and compressed record columns.
+
 ## Current milestone · Phases 3 and 4
 
 - Added database-profile registration, BCrypt sign-in, session fixation protection, CSRF, logout, rate limits, profile display name and password change. Email remains read-only.

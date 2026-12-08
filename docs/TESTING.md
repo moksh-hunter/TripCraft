@@ -1,5 +1,9 @@
 # Verification strategy
 
+## Phases 5–7
+
+Use an isolated MySQL 8.4 schema for V3. Exercise both a clean migration and a populated V2 upgrade. The HTTP integration suite checks day order, moves, overlaps, occupied nights, endpoint zones, estimates and payments, nested ownership, stale updates, and archive restrictions. Unit cases cover zero and negative balances, exact decimal validation, display rounding, and daylight-saving gaps and ambiguities. [Core integration cases](../src/test/java/com/tripcraft/trip/TripWorkspaceIT.java) · [Budget calculation cases](../src/test/java/com/tripcraft/budget/BudgetTotalsTests.java)
+
 ## Phases 3 and 4
 
 The database-independent path retains all showcase regressions and exercises the login limiter and BCrypt input rules. The MySQL path runs the existing persistence tests and the private workspace integration suite through an embedded server and real HTTP cookies and forms. It covers registration, generic login errors, ID rotation, CSRF, session revocation, cross-owner access, stale edits and trip lifecycle. [Workspace suite](../src/test/java/com/tripcraft/trip/TripWorkspaceIT.java)
