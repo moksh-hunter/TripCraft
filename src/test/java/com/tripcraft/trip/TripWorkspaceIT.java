@@ -299,7 +299,7 @@ class TripWorkspaceIT {
         var payment = expense("Deposit", "ACTUAL", "ACCOMMODATION", "1100.50", "ACCOMMODATION:" + stayId, submission);
         assertThat(save(owner, budget, payment).statusCode()).isEqualTo(302);
         assertThat(save(owner, budget, payment).statusCode()).isEqualTo(302);
-        assertThat(owner.get(budget).body()).contains("657", "1,100.50", "343", "−100.50", "110.1% spent", "Actual spending exceeds");
+        assertThat(owner.get(budget).body()).contains("657", "1,100.50", "343", "−₹100.50", "110.1% spent", "Actual spending exceeds");
         long expenseId = entryId(trip, "expense", "title", "Deposit");
         String removeStay = lodging + "/" + stayId + "/remove";
         assertThat(owner.post(removeStay, csrf(owner.get(removeStay).body(), Map.of("version", "0"))).statusCode()).isEqualTo(302);
