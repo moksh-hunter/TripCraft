@@ -30,3 +30,5 @@ Phase 0 established the project. Phase 1 shipped the read-only showcase and CI t
 | 23 · Portfolio release and interview preparation | 22 | Versioned release, demo fixtures, diagrams, decision narrative and reproducible walkthroughs | Release engineering and communicating trade-offs |
 
 Release milestones follow Phase 7 (private core planner), Phase 14 (decision support), Phase 19 (collaboration and offline), and Phase 23 (portfolio release). The final roadmap includes optional local AI. Core release acceptance remains valid with all optional providers off under the [₹0 external API policy](API_STRATEGY.md). Public availability requires Phase 22 approval.
+
+Phase 3 and Phase 4 share one review gate. Archive restoration, filtered pagination and current-password verification are part of that gate. Phase 5 starts after separate approval.

@@ -24,6 +24,8 @@ India (`IN`) uses INR. Every other valid ISO 3166-1 alpha-2 destination country 
 
 ## Milestones and boundaries
 
+Phase 3 delivers password-based registration, session login, logout, profile editing and password change. Registered email stays read-only. Phase 4 delivers private trip creation, viewing, editing, duplication, archive and restore, with server pagination, search and lifecycle filters. Changing budget currency requires explicit confirmation and keeps amounts as entered.
+
 Phases 1–7 deliver the core planner. Travelers can enter destinations and locations manually throughout the MVP. Each trip has one primary destination and currency. An itinerary day is derived from activity dates. Multi-owner editing, currency conversion, bookings, payments processing and live ticket purchases are outside this design.
 
 TripCraft's long-term goal is intelligent travel planning, budget optimization and adaptive itinerary management. Phases 8–14 introduce Map Explorer, weather, Travel DNA, explainable readiness, budget scenarios, route proposals and disruption alternatives. Users inspect evidence and approve changes. Every proposal preserves fixed commitments unless the traveler explicitly changes them.

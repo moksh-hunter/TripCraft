@@ -1,6 +1,15 @@
 # Project progress
 
-## Current milestone · Phase 1H and Phase 2
+## Current milestone · Phases 3 and 4
+
+- Added database-profile registration, BCrypt sign-in, session fixation protection, CSRF, logout, rate limits, profile display name and password change. Email remains read-only.
+- Added private trip overview and owner-scoped creation, edit, duplication, archive and restoration. The dashboard provides paginated title or destination search, lifecycle filters and stable sorting.
+- Windows offline verification passed the 68 showcase regressions, three security unit cases and nine MySQL integration cases with zero failures, errors or skips. Disposable MySQL 8.4.13 applied V1 and V2 on a clean schema. A separate populated V1 upgrade preserved account ownership, exact amount, currency and trip version, and yielded zero pending migrations on the next run.
+- Chrome verified registration, sign-in, trip creation, editing, duplication, archive, restore, sign-out and a second account's 404 against the packaged JAR. Forty-four light and dark captures cover representative mobile, tablet and desktop states. The review checked horizontal reflow, visible labels, keyboard skip focus, theme persistence, asset responses and console errors.
+- The personal development schema remains unverified. Test runs use a disposable loopback server and fixture-only identity. The previously running application on port 8080 is outside this task.
+- The next implementation milestone is the Phase 5 itinerary workspace after review. Provider integrations and advanced planning remain future phases.
+
+## Phase 1H and Phase 2
 
 - Phase 1H strategy expansion is complete. Public-source research, the ₹0 API policy, the 24-phase roadmap, and architecture, data and experience specifications are linked from the [README](../README.md).
 - Phase 2 keeps the showcase independent of MySQL. Opt-in MySQL profiles add Flyway V1, two entities and repositories, a read-only owned-trip projection and isolated integration coverage. The public showcase and archived QA remain separate from persisted data.

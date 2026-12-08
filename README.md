@@ -6,7 +6,7 @@
 
 TripCraft is designed for a traveler who wants to answer two questions in one place. What is planned for each day, and how much of the trip budget is left? Its core workflow connects a private itinerary, accommodation and transportation estimates, and a record of actual payments.
 
-**Project status — Phase 2 persistence foundation.** The public Jaipur showcase stays read-only and runs without MySQL by default. It demonstrates INR for India, USD for other destinations, and system, light and dark themes. An opt-in MySQL profile prepares account and trip storage. Account registration, saved trip workflows and public deployment belong to later milestones.
+**Project status — Phases 3–4 authentication and trip management.** The public Jaipur showcase runs without MySQL by default. Activate the MySQL profile for registration, session sign-in, profile management and private saved trips with search, filters, archiving and restoration. Both modes preserve INR for India, USD for other destinations, and system, light and dark themes.
 
 ## Run locally
 
@@ -21,7 +21,7 @@ On Linux and macOS, run `./mvnw -B -ntp clean verify` and the same JAR command. 
 
 ## Continuous integration
 
-GitHub Actions runs the 68-test suite and packages the JAR with Temurin Java 21 on Ubuntu. A separate job verifies migrations and repositories against disposable MySQL 8.4. Check `surefire-reports`, `tripcraft-jar` and `mysql-failsafe-reports` for seven days. The badge tracks `main`. [CI workflow](.github/workflows/ci.yml)
+GitHub Actions runs the database-independent suite and packages the JAR with Temurin Java 21 on Ubuntu. A separate job verifies migrations and authenticated workflows against disposable MySQL 8.4. Check `surefire-reports`, `tripcraft-jar` and `mysql-failsafe-reports` for seven days. The badge tracks `main`. [CI workflow](.github/workflows/ci.yml)
 
 To run against a development database, activate the `mysql` Spring profile and supply the scoped connection settings privately. To exercise the isolated database suite, use the Maven profile `mysql-it`. [Profile setup](docs/TESTING.md#phase-2-mysql-integration)
 
@@ -45,11 +45,12 @@ To run against a development database, activate the `mysql` Spring profile and s
 | [Testing](docs/TESTING.md) · [Deployment](docs/DEPLOYMENT.md) | Local toolchain, isolated tests and eventual release process |
 | [Learning notes](docs/LEARNING_NOTES.md) | Spring concepts, worked examples and interview prompts |
 | [Spring Boot walkthrough](docs/SPRING_BOOT_WALKTHROUGH.md) · [Persistence walkthrough](docs/PERSISTENCE_WALKTHROUGH.md) | Source-linked runtime and database internals |
+| [Security walkthrough](docs/SECURITY_WALKTHROUGH.md) · [Trip management walkthrough](docs/TRIP_MANAGEMENT_WALKTHROUGH.md) | Filter chain, session security and private trip workflow |
 | [Contributor instructions](AGENTS.md) · [Changelog](CHANGELOG.md) | Working agreements and delivered changes |
 
 ## Technology plan
 
-The showcase uses Java 21, Spring Boot 4.2, Spring MVC and Thymeleaf. Maven Wrapper and JUnit run verification. Flyway owns MySQL 8.4 migrations and Hibernate validates the schema before Spring Data JPA repositories run. Spring Security follows in Phase 3.
+The showcase uses Java 21, Spring Boot 4.2, Spring MVC and Thymeleaf. Maven Wrapper and JUnit run verification. Flyway owns MySQL 8.4 migrations and Hibernate validates the schema before Spring Data JPA repositories run. Spring Security provides cookie-based sessions in database-enabled profiles.
 
 ## License
 

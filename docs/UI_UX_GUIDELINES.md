@@ -8,6 +8,8 @@ TripCraft's visual identity pairs a destination photograph with a compact itiner
 
 ## Journeys and navigation
 
+The private workspace pairs a desktop sidebar with wrapping navigation on smaller screens. A trip overview presents destination, dates, status, exact budget and notes before contextual actions. Archived trips use a separate list with an explicit restore action. Login and registration use the existing destination photography and semantic theme tokens. Forms keep labeled native controls and show a summary for server validation. A stale version page directs users back to the latest record.
+
 | Traveler goal | Path through the interface | Return point |
 | --- | --- | --- |
 | Understand the product | Public home → “View sample itinerary” → dated sample and budget example | The sample works on the landing page from Phase 1. Add account entry points when authentication ships. |

@@ -33,6 +33,8 @@ Trip dates are inclusive local calendar dates and require a named zone. The JDBC
 
 ## Planned data beyond Phase 2
 
+Phases 3–4 add the [V2 migration](../src/main/resources/db/migration/V2__add_account_version_and_trip_management.sql). Existing accounts gain a version initialized to zero. Existing trips gain empty notes and a nullable UTC archive timestamp. The owner/archive/start/ID index supports the dashboard's scope and default order. The original V1 migration and currency constraints remain intact. New registration stores a BCrypt hash. Existing unusable hashes confer no login access and need separate remediation if real legacy accounts exist.
+
 Each future phase adds reviewed migrations as features need them.
 
 ```mermaid

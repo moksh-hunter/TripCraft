@@ -1,5 +1,11 @@
 # Architecture decision record
 
+## Phases 3 and 4
+
+- Use server-side Spring Security sessions with BCrypt, CSRF, session fixation protection and an in-memory login throttle. Only MySQL profiles expose authenticated workflows.
+- Treat archiving as a reversible flag independent of lifecycle. Scope each query by the authenticated owner and preserve Trip's existing optimistic version on mutable operations.
+- Require confirmation before accepting a budget in a different currency. Store the explicitly submitted exact amount and keep exchange rates outside the write path.
+
 ## Phase 1H and Phase 2
 
 | Decision | Rationale |
