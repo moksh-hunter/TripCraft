@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head(${trip == null ? 'Create trip' : 'Edit trip'}, 'Choose your destination, dates and budget.', '/css/workspace.css')}"></head>
+<body>
+<header th:replace="~{fragments/workspace :: header}"></header>
+<div class="wrap workspace-layout">
+  <aside th:replace="~{fragments/workspace :: rail('active')}"></aside>
+  <main id="main" class="workspace-content">
+    <p><a th:if="${trip == null}" th:href="@{/trips}">Back to my trips</a><a th:if="${trip != null}" th:href="@{/trips/{id}(id=${trip.id})}">Back to trip</a></p>
+    <div class="workspace-title"><h1 th:text="${trip == null ? 'Create trip' : 'Edit trip'}"></h1></div>
+    <form class="panel narrow form-stack" th:action="${trip == null} ? @{/trips} : @{/trips/{id}/edit(id=${trip.id})}" th:object="${tripForm}" method="post">
+      <div th:replace="~{fragments/workspace :: errors}"></div>
+      <input type="hidden" th:if="${trip != null}" th:field="*{version}">
+      <label for="name">Trip title</label><input id="name" th:field="*{name}" maxlength="120" required>
+      <label for="destination">Destination</label><input id="destination" th:field="*{destination}" maxlength="150" required>
+      <div class="field-grid">
+        <div><label for="country">Destination country code</label><input id="country" th:field="*{country}" maxlength="2" placeholder="IN" aria-describedby="country-hint" required><p id="country-hint" class="field-hint">Use the two-letter ISO code, such as IN, JP or US.</p></div>
+        <div><label for="zone">Time zone</label><input id="zone" th:field="*{zone}" maxlength="64" placeholder="Asia/Kolkata" list="example-zones" aria-describedby="zone-hint" required><p id="zone-hint" class="field-hint">Use an IANA time zone for your destination.</p></div>
+      </div>
+      <datalist id="example-zones"><option value="Asia/Kolkata"></option><option value="Asia/Tokyo"></option><option value="Europe/Paris"></option><option value="America/New_York"></option><option value="UTC"></option></datalist>
+      <div class="field-grid">
+        <div><label for="start">Start date</label><input id="start" type="date" th:field="*{start}" required></div>
+        <div><label for="end">End date</label><input id="end" type="date" th:field="*{end}" required></div>
+      </div>
+      <label for="budget">Total budget</label><input id="budget" type="number" th:field="*{budget}" min="0" max="999999999999999.99" step="0.01" inputmode="decimal" aria-describedby="budget-policy" required>
+      <p id="budget-policy" class="field-hint">India uses INR. Other destinations use USD. TripCraft does not convert amounts.</p>
+      <th:block th:if="${trip != null}">
+        <label class="check-label"><input type="checkbox" th:field="*{currencyConfirmed}">If my destination changes the currency, I confirm the budget amount is entered in the new currency.</label>
+        <label for="status">Trip status</label><select id="status" th:field="*{status}" required>
+          <option th:each="option : ${statuses}" th:value="${option}" th:text="${option.label}"></option>
+        </select>
+      </th:block>
+      <label for="notes">Notes</label><textarea id="notes" th:field="*{notes}" maxlength="2000" rows="4"></textarea>
+      <button class="button" type="submit" th:text="${trip == null ? 'Create trip' : 'Save changes'}"></button>
+    </form>
+  </main>
+</div>
+</body>
+</html>
