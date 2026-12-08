@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head('Itinerary', 'Your private TripCraft workspace.', '/css/workspace.css')}"></head>
+<body>
+<header th:replace="~{fragments/workspace :: header}"></header>
+<div class="wrap workspace-layout">
+  <aside th:replace="~{fragments/workspace :: rail(${trip.archived ? 'archived' : 'active'})}"></aside>
+  <main id="main" class="workspace-content">
+    <nav th:replace="~{fragments/workspace :: tripTabs(${trip}, 'itinerary')}"></nav>
+    <div class="workspace-title">
+      <div><h1>Itinerary</h1><p class="secondary-copy" th:text="|${trip.name} · ${trip.start} to ${trip.end}|"></p></div>
+      <a class="button" th:unless="${trip.archived}" th:href="@{/trips/{tripId}/itinerary/new(tripId=${trip.id},day=${day.date})}">Add activity</a>
+    </div>
+    <p th:replace="~{fragments/workspace :: notice}"></p>
+    <p class="feedback" th:if="${trip.archived}">Archived trip. Restore it to make changes.</p>
+    <div class="panel day-controls">
+      <form method="get" th:action="@{/trips/{tripId}/itinerary(tripId=${trip.id})}">
+        <label for="day">Itinerary day</label><input id="day" type="date" name="day" th:min="${trip.start}" th:max="${trip.end}" th:value="${day.date}" required>
+        <button class="button subtle" type="submit">View day</button>
+      </form>
+      <nav aria-label="Other itinerary days">
+        <a th:if="${day.date.isAfter(trip.start)}" th:href="@{/trips/{tripId}/itinerary(tripId=${trip.id},day=${day.date.minusDays(1)})}">Previous day</a>
+        <a th:if="${day.date.isBefore(trip.end)}" th:href="@{/trips/{tripId}/itinerary(tripId=${trip.id},day=${day.date.plusDays(1)})}">Next day</a>
+      </nav>
+    </div>
+    <div class="workspace-title spaced">
+      <h2 th:text="${#temporals.format(day.date, 'EEEE, d MMMM')}"></h2>
+      <p th:text="|Daily estimate ${trip.currency.format(day.total)}|"></p>
+    </div>
+    <p class="feedback feedback-error" th:if="${day.conflict}">Some activities overlap. Review their start and end times.</p>
+    <section class="panel empty-state" th:if="${day.rows.isEmpty()}"><h2>No activities yet</h2><p class="empty-copy">Add a stop to start planning this day.</p></section>
+    <ol class="entry-list timeline" th:unless="${day.rows.isEmpty()}">
+      <li class="panel entry-row" th:each="row : ${day.rows}">
+        <div class="entry-time"><svg th:replace="~{fragments/site :: icon(${row.form.category.icon})}"></svg><span th:text="|${row.form.start}–${row.form.end}|"></span></div>
+        <div class="entry-main">
+          <h3 th:text="${row.form.title}"></h3>
+          <p class="card-meta" th:text="|${row.form.category.label} · ${row.form.priority.label} priority|"></p>
+          <p th:unless="${#strings.isEmpty(row.form.location)}" th:text="${row.form.location}"></p>
+          <p class="trip-notes" th:unless="${#strings.isEmpty(row.form.notes)}" th:text="${row.form.notes}"></p>
+          <p th:if="${row.conflict}" class="warning-text">Overlapping activity</p>
+          <div class="actions" th:unless="${trip.archived}">
+            <a class="button subtle" th:href="@{/trips/{tripId}/itinerary/{id}/edit(tripId=${trip.id},id=${row.id})}">Edit</a>
+            <a th:href="@{/trips/{tripId}/itinerary/{id}/remove(tripId=${trip.id},id=${row.id})}">Remove</a>
+            <form method="post" th:action="@{/trips/{tripId}/itinerary/{id}/reorder(tripId=${trip.id},id=${row.id})}" th:if="${row.canMoveUp or row.canMoveDown}">
+              <input type="hidden" name="version" th:value="${row.form.version}">
+              <button class="quiet" type="submit" name="direction" value="UP" th:if="${row.canMoveUp}">Move up</button>
+              <button class="quiet" type="submit" name="direction" value="DOWN" th:if="${row.canMoveDown}">Move down</button>
+            </form>
+          </div>
+        </div>
+        <div class="trip-amount"><strong th:text="${trip.currency.format(row.form.cost)}"></strong><p class="pill" th:text="${row.form.state.label}"></p></div>
+      </li>
+    </ol>
+  </main>
+</div>
+</body>
+</html>

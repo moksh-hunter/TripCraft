@@ -30,5 +30,12 @@
   <ul><li th:each="issue : ${#fields.allErrors()}" th:text="${issue}"></li></ul>
 </div>
 <p th:fragment="notice" th:if="${notice}" class="feedback" role="status" th:text="${notice}"></p>
+<nav th:fragment="tripTabs(trip, current)" aria-label="Trip sections" class="trip-tabs">
+  <a th:href="@{/trips/{id}(id=${trip.id})}" th:attr="aria-current=${current == 'overview' ? 'page' : null}">Overview</a>
+  <a th:href="@{/trips/{id}/itinerary(id=${trip.id})}" th:attr="aria-current=${current == 'itinerary' ? 'page' : null}">Itinerary</a>
+  <a th:href="@{/trips/{id}/accommodation(id=${trip.id})}" th:attr="aria-current=${current == 'accommodation' ? 'page' : null}">Accommodation</a>
+  <a th:href="@{/trips/{id}/transportation(id=${trip.id})}" th:attr="aria-current=${current == 'transportation' ? 'page' : null}">Transportation</a>
+  <a th:href="@{/trips/{id}/budget(id=${trip.id})}" th:attr="aria-current=${current == 'budget' ? 'page' : null}">Budget</a>
+</nav>
 </body>
 </html>

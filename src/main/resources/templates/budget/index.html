@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head('Budget and expenses', 'Your private TripCraft workspace.', '/css/workspace.css')}"></head>
+<body>
+<header th:replace="~{fragments/workspace :: header}"></header>
+<div class="wrap workspace-layout">
+  <aside th:replace="~{fragments/workspace :: rail(${trip.archived ? 'archived' : 'active'})}"></aside>
+  <main id="main" class="workspace-content">
+    <nav th:replace="~{fragments/workspace :: tripTabs(${trip}, 'budget')}"></nav>
+    <div class="workspace-title">
+      <div><h1>Budget and expenses</h1><p class="secondary-copy">Compare your trip plan with recorded payments.</p></div>
+      <a class="button" th:unless="${trip.archived}" th:href="@{/trips/{tripId}/budget/new(tripId=${trip.id})}">Add expense</a>
+    </div>
+    <p th:replace="~{fragments/workspace :: notice}"></p>
+    <p class="feedback" th:if="${trip.archived}">Archived trip. Restore it to make changes.</p>
+    <section class="budget-summary" aria-label="Budget totals" th:with="totals=${budget.totals}">
+      <div class="panel budget-card"><h2>Total budget</h2><strong th:text="${trip.currency.format(totals.budget)}"></strong>
+        <a th:unless="${trip.archived}" th:href="@{/trips/{id}/edit(id=${trip.id})}">Edit trip budget</a></div>
+      <div class="panel budget-card"><h2>Estimated expenses</h2><strong th:text="${trip.currency.format(totals.estimated)}"></strong>
+        <span th:text="${totals.estimatedUtilization() == null ? '—' : totals.estimatedUtilization() + '% planned'}"></span>
+        <meter th:if="${totals.estimatedUtilization() != null}" min="0" max="100" th:value="${totals.estimatedUtilization() > 100 ? 100 : totals.estimatedUtilization()}" aria-label="Estimated utilization"></meter></div>
+      <div class="panel budget-card"><h2>Actual expenses</h2><strong th:text="${trip.currency.format(totals.actual)}"></strong>
+        <span th:text="${totals.actualUtilization() == null ? '—' : totals.actualUtilization() + '% spent'}"></span>
+        <meter th:if="${totals.actualUtilization() != null}" min="0" max="100" th:value="${totals.actualUtilization() > 100 ? 100 : totals.actualUtilization()}" aria-label="Actual utilization"></meter></div>
+    </section>
+    <section class="panel budget-balances spaced" aria-label="Budget balances" th:with="totals=${budget.totals}">
+      <div><h2>Remaining actual budget</h2><strong th:classappend="${totals.remaining().signum() < 0} ? ' warning-text'" th:text="${trip.currency.format(totals.remaining())}"></strong>
+        <p th:if="${totals.remaining().signum() < 0}" class="warning-text">Actual spending exceeds your budget.</p></div>
+      <div><h2>Planned headroom</h2><strong th:classappend="${totals.headroom().signum() < 0} ? ' warning-text'" th:text="${trip.currency.format(totals.headroom())}"></strong>
+        <p th:if="${totals.headroom().signum() < 0}" class="warning-text">Your estimate exceeds your budget.</p></div>
+    </section>
+    <section class="panel spaced category-spending"><h2>Actual spending by category</h2>
+      <p class="empty-copy" th:if="${budget.categories.isEmpty()}">No actual payments recorded.</p>
+      <dl th:unless="${budget.categories.isEmpty()}"><div th:each="item : ${budget.categories}">
+        <dt th:text="${item.category.label}"></dt><dd th:text="${trip.currency.format(item.amount)}"></dd>
+      </div></dl>
+    </section>
+    <section class="spaced"><h2>Expense ledger</h2>
+      <form class="filter-form" method="get" th:action="@{/trips/{tripId}/budget(tripId=${trip.id})}">
+        <div class="search-field"><label for="q">Search expenses</label><input id="q" name="q" type="search" th:value="${q}" maxlength="100" placeholder="Expense title"></div>
+        <div><label for="kind">Entry type</label><select id="kind" name="kind"><option value="">All types</option>
+          <option th:each="option : ${kinds}" th:value="${option}" th:text="${option.label}" th:selected="${option == kind}"></option></select></div>
+        <div><label for="category">Category</label><select id="category" name="category"><option value="">All categories</option>
+          <option th:each="option : ${categories}" th:value="${option}" th:text="${option.label}" th:selected="${option == category}"></option></select></div>
+        <button class="button subtle" type="submit">Apply</button>
+      </form>
+      <section class="panel empty-state" th:if="${budget.entries.empty}"><h3>No matching entries</h3><p class="empty-copy">Add an expense or adjust your filters.</p></section>
+      <ul class="entry-list" th:unless="${budget.entries.empty}">
+        <li class="panel entry-row" th:each="row : ${budget.entries.content}">
+          <div class="entry-time"><svg th:replace="~{fragments/site :: icon('wallet')}"></svg><time th:text="${row.form.date}"></time></div>
+          <div class="entry-main"><h3 th:text="${row.form.title}"></h3>
+            <p class="card-meta" th:text="${row.form.category.label}"></p>
+            <p th:unless="${#strings.isEmpty(row.sourceLabel)}" th:text="${row.sourceLabel}"></p>
+            <p class="trip-notes" th:unless="${#strings.isEmpty(row.form.notes)}" th:text="${row.form.notes}"></p>
+            <div class="actions" th:unless="${trip.archived}">
+          <a class="button subtle" th:href="@{/trips/{tripId}/budget/{id}/edit(tripId=${trip.id},id=${row.id})}">Edit</a>
+          <a th:href="@{/trips/{tripId}/budget/{id}/remove(tripId=${trip.id},id=${row.id})}">Remove</a>
+        </div>
+          </div>
+          <div class="trip-amount"><strong th:text="${trip.currency.format(row.form.amount)}"></strong><p class="pill" th:text="${row.form.kind.label}"></p></div>
+        </li>
+      </ul>
+      <nav class="pagination" aria-label="Ledger pages" th:if="${budget.entries.hasPrevious() or budget.entries.hasNext()}">
+        <a class="button subtle" th:if="${budget.entries.hasPrevious()}" th:href="@{/trips/{id}/budget(id=${trip.id},q=${q},kind=${kind},category=${category},page=${budget.entries.number - 1})}">Previous</a>
+        <span th:text="|Page ${budget.entries.number + 1}|"></span>
+        <a class="button subtle" th:if="${budget.entries.hasNext()}" th:href="@{/trips/{id}/budget(id=${trip.id},q=${q},kind=${kind},category=${category},page=${budget.entries.number + 1})}">Next</a>
+      </nav>
+    </section>
+  </main>
+</div>
+</body>
+</html>
