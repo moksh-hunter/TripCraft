@@ -200,6 +200,8 @@ public class Trip {
 
     String destination() { return destinationLabel; }
     String zone() { return zoneId; }
+    public ZoneId getZoneId() { return ZoneId.of(zoneId); }
+    public boolean isArchived() { return archivedAt != null; }
     String notes() { return notes; }
     Status status() { return status; }
     long version() { return version; }

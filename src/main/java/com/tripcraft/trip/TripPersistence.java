@@ -21,10 +21,12 @@ import org.springframework.web.server.ResponseStatusException;
 public class TripPersistence {
     private final TripRepository trips;
     private final UserAccountRepository accounts;
+    private final TripScope scope;
 
-    public TripPersistence(TripRepository trips, UserAccountRepository accounts) {
+    public TripPersistence(TripRepository trips, UserAccountRepository accounts, TripScope scope) {
         this.trips = trips;
         this.accounts = accounts;
+        this.scope = scope;
     }
 
     @Transactional(readOnly = true)
@@ -61,6 +63,7 @@ public class TripPersistence {
         if (status == null) {
             throw new IllegalArgumentException("Select a trip status.");
         }
+        scope.validateEdit(trip, details);
         trip.edit(details, status, currencyConfirmed);
     }
 
@@ -80,7 +83,7 @@ public class TripPersistence {
     }
 
     private Trip current(long actor, long id, Long version) {
-        Trip trip = owned(actor, id);
+        Trip trip = scope.lock(actor, id);
         if (version == null || trip.version() != version) {
             throw new OptimisticLockingFailureException("Trip version changed");
         }

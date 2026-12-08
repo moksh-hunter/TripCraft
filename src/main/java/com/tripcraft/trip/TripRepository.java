@@ -1,15 +1,21 @@
 package com.tripcraft.trip;
 
+import jakarta.persistence.LockModeType;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.repository.Repository;
 
 public interface TripRepository extends Repository<Trip, Long> {
     Trip save(Trip trip);
 
     Optional<Trip> findByIdAndOwnerId(long id, long ownerId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select t from Trip t where t.id = :id and t.owner.id = :actor")
+    Optional<Trip> lockOwned(long id, long actor);
 
     @Query("""
             select t from Trip t
