@@ -102,7 +102,8 @@ class TripController {
         Trip.Details details = validate(tripForm, issues);
         if (!issues.hasErrors()) {
             try {
-                trips.edit(actor.accountId(), id, tripForm.version(), details, tripForm.status(), tripForm.currencyConfirmed());
+                trips.edit(actor.accountId(), id, tripForm.version(), details, tripForm.status(),
+                        Boolean.TRUE.equals(tripForm.currencyConfirmed()));
                 feedback.addFlashAttribute("notice", "Your trip was updated.");
                 return "redirect:/trips/" + id;
             } catch (IllegalArgumentException invalid) {
@@ -164,6 +165,6 @@ class TripController {
                     @NotNull @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate start,
                     @NotNull @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end,
                     @NotNull @DecimalMin("0") @Digits(integer = 15, fraction = 2) BigDecimal budget,
-                    @Size(max = 2000) String notes, Trip.Status status, Long version, boolean currencyConfirmed) {
+                    @Size(max = 2000) String notes, Trip.Status status, Long version, Boolean currencyConfirmed) {
     }
 }

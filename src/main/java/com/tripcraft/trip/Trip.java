@@ -160,7 +160,7 @@ public class Trip {
                 throw new IllegalArgumentException("Enter a valid date range with an end date on or after the start.");
             }
             if (budget == null || budget.signum() < 0 || budget.stripTrailingZeros().scale() > 2
-                    || budget.precision() - budget.scale() > 15) {
+                    || (long) budget.precision() - budget.scale() > 15) {
                 throw new IllegalArgumentException("Enter a nonnegative budget with at most 15 whole and 2 decimal digits.");
             }
             budget = budget.setScale(4, RoundingMode.UNNECESSARY);
