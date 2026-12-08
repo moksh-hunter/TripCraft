@@ -29,7 +29,7 @@ class AccommodationController {
         this.trips = trips;
     }
 
-    @ModelAttribute("trip")
+    @ModelAttribute(value = "trip", binding = false)
     TripPersistence.View trip(@AuthenticationPrincipal AccountPrincipal actor, @PathVariable long tripId) {
         return trips.detail(actor.accountId(), tripId);
     }

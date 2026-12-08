@@ -35,7 +35,7 @@
         <dt th:text="${item.category.label}"></dt><dd th:text="${trip.currency.format(item.amount)}"></dd>
       </div></dl>
     </section>
-    <section class="spaced"><h2>Expense ledger</h2>
+    <section class="spaced ledger-section"><h2>Expense ledger</h2>
       <form class="filter-form" method="get" th:action="@{/trips/{tripId}/budget(tripId=${trip.id})}">
         <div class="search-field"><label for="q">Search expenses</label><input id="q" name="q" type="search" th:value="${q}" maxlength="100" placeholder="Expense title"></div>
         <div><label for="kind">Entry type</label><select id="kind" name="kind"><option value="">All types</option>

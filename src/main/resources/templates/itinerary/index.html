@@ -23,13 +23,13 @@
         <a th:if="${day.date.isBefore(trip.end)}" th:href="@{/trips/{tripId}/itinerary(tripId=${trip.id},day=${day.date.plusDays(1)})}">Next day</a>
       </nav>
     </div>
-    <div class="workspace-title spaced">
+    <div class="workspace-title spaced section-title">
       <h2 th:text="${#temporals.format(day.date, 'EEEE, d MMMM')}"></h2>
       <p th:text="|Daily estimate ${trip.currency.format(day.total)}|"></p>
     </div>
     <p class="feedback feedback-error" th:if="${day.conflict}">Some activities overlap. Review their start and end times.</p>
     <section class="panel empty-state" th:if="${day.rows.isEmpty()}"><h2>No activities yet</h2><p class="empty-copy">Add a stop to start planning this day.</p></section>
-    <ol class="entry-list timeline" th:unless="${day.rows.isEmpty()}">
+    <ol class="entry-list entry-timeline" th:unless="${day.rows.isEmpty()}">
       <li class="panel entry-row" th:each="row : ${day.rows}">
         <div class="entry-time"><svg th:replace="~{fragments/site :: icon(${row.form.category.icon})}"></svg><span th:text="|${row.form.start}–${row.form.end}|"></span></div>
         <div class="entry-main">

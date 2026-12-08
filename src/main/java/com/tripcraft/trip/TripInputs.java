@@ -47,7 +47,10 @@ public final class TripInputs {
 
     public static LocalDateTime utc(LocalDateTime value, ZoneId zone) {
         if (value == null) {
-            throw new IllegalArgumentException("Enter both journey dates and times.");
+            throw new IllegalArgumentException("Enter a valid local date and time.");
+        }
+        if (value.getSecond() != 0 || value.getNano() != 0) {
+            throw new IllegalArgumentException("Enter schedule times to the nearest whole minute.");
         }
         date(value.toLocalDate());
         var offsets = zone.getRules().getValidOffsets(value);

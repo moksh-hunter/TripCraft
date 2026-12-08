@@ -59,7 +59,7 @@ class MySqlPersistenceIT {
         }
     }
 
-    private static Map<String, String> connectionProperties() {
+    static Map<String, String> connectionProperties() {
         if (!TEST_URL.matches("jdbc:mysql://(?:localhost|127\\.0\\.0\\.1)(?::[0-9]+)?/tripcraft_test(?:_[a-z0-9_]+)?")
                 || !TEST_USER.matches("tripcraft_test(?:_[a-z0-9_]+)?")) {
             throw new IllegalArgumentException("Integration tests require a dedicated loopback tripcraft_test schema and test user");

@@ -1,5 +1,6 @@
 package com.tripcraft.trip;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import org.springframework.context.annotation.Profile;
@@ -11,6 +12,8 @@ import org.springframework.web.server.ResponseStatusException;
 @Component
 @Profile({"mysql", "mysql-test"})
 public class TripScope {
+    private static final LocalDate FIRST_STORED_DATE = LocalDate.of(1000, 1, 1);
+    private static final LocalDate LAST_STORED_DATE = LocalDate.of(9999, 12, 31);
     private final TripRepository trips;
     private final JdbcTemplate sql;
 
@@ -46,16 +49,28 @@ public class TripScope {
         if (trip.getStartDate().equals(proposed.start()) && trip.getEndDate().equals(proposed.end())) {
             return;
         }
-        var start = LocalDateTime.ofInstant(proposed.start().atStartOfDay(proposed.zone()).toInstant(), ZoneOffset.UTC);
-        var end = LocalDateTime.ofInstant(proposed.end().plusDays(1).atStartOfDay(proposed.zone()).toInstant(), ZoneOffset.UTC);
+        LocalDate checkoutLimit = proposed.end().equals(LAST_STORED_DATE) ? LAST_STORED_DATE : proposed.end().plusDays(1);
+        var start = boundedUtc(proposed.start(), proposed.zone());
+        var end = boundedUtc(proposed.end().plusDays(1), proposed.zone());
         if (exists("SELECT EXISTS (SELECT 1 FROM activity WHERE trip_id = ? AND (activity_day < ? OR activity_day > ?))",
                    id, proposed.start(), proposed.end())
                 || exists("SELECT EXISTS (SELECT 1 FROM accommodation WHERE trip_id = ? AND (check_in < ? OR check_out > ?))",
-                          id, proposed.start(), proposed.end().plusDays(1))
+                          id, proposed.start(), checkoutLimit)
                 || exists("SELECT EXISTS (SELECT 1 FROM transportation WHERE trip_id = ? AND (departure_utc < ? OR arrival_utc > ?))",
                           id, start, end)) {
             throw new IllegalArgumentException("The new dates would exclude an activity, accommodation stay, or journey. Update it first.");
         }
+    }
+
+    private static LocalDateTime boundedUtc(LocalDate date, java.time.ZoneId zone) {
+        LocalDateTime utc = LocalDateTime.ofInstant(date.atStartOfDay(zone).toInstant(), ZoneOffset.UTC);
+        if (utc.toLocalDate().isBefore(FIRST_STORED_DATE)) {
+            return FIRST_STORED_DATE.atStartOfDay();
+        }
+        if (utc.toLocalDate().isAfter(LAST_STORED_DATE)) {
+            return LAST_STORED_DATE.atTime(23, 59, 59, 999_999_000);
+        }
+        return utc;
     }
 
     private boolean scheduleExists(long id) {
