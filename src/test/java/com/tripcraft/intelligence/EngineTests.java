@@ -117,6 +117,11 @@ class EngineTests {
                 new PlanB.Report(PlanB.Issue.TRANSPORT_DELAY, 1L, 1000)));
         assertThat(planner.preview(current, Map.of(), List.of(), new PlanB.Report(PlanB.Issue.SCHEDULING, null, null))
                 .alternatives()).isEmpty();
+        assertThat(planner.preview(current, Map.of(), List.of(), new PlanB.Report(PlanB.Issue.WEATHER, 1L, null)))
+                .satisfies(preview -> {
+                    assertThat(preview.alternatives()).isEmpty();
+                    assertThat(preview.source()).isEqualTo("Forecast evidence unavailable");
+                });
     }
 
     private static Intelligence.Finding rule(Intelligence.Dimension area, Intelligence.Status status, int weight) {

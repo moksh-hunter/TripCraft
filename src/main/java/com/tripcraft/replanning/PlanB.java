@@ -66,6 +66,13 @@ public class PlanB {
         if (target == null) return empty(issue, source, null, issue == Issue.BUDGET
                 ? "Compare assumptions in SmartBudget. The saved plan has no unlocked low-priority activity to skip."
                 : "Choose an affected activity, or check the relevant saved information before replanning.");
+        if (issue == Issue.WEATHER) {
+            var evidence = weather.get(target.day());
+            if (!target.active() || !target.category().equals("OUTDOORS") || evidence == null || evidence.advisories().isEmpty()) {
+                return empty(issue, "Forecast evidence unavailable", target,
+                        "No fresh cached advisory applies to this outdoor activity. Check the forecast before replanning.");
+            }
+        }
         if (target.locked() || target.state().equals("COMPLETED")) return empty(issue, source, target,
                 "This activity is fixed or completed. Review it in the itinerary before making changes.");
         List<Candidate> choices = new ArrayList<>();
