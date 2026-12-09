@@ -124,6 +124,24 @@ class EngineTests {
                 });
     }
 
+    @Test
+    void skippingAPlannedCostRecalculatesTheBudgetConflictWithoutChangingActuals() {
+        var optional = new TripSnapshot.Stop(1, 0, DAY, LocalTime.of(9, 0), LocalTime.of(9, 45),
+                "Optional stop", "PLANNED", "CULTURE", "LOW", false, 0, null, BigDecimal.valueOf(20));
+        var ledger = new BudgetLedger.Summary(new BudgetTotals(BigDecimal.TEN, BigDecimal.valueOf(20), ZERO),
+                Map.of(BudgetLedger.Category.ACTIVITIES, new BudgetLedger.Line(BigDecimal.valueOf(20), ZERO, ZERO)));
+        var current = new TripSnapshot(1, 0, ZoneId.of("Asia/Kolkata"), DAY, DAY, "INR", ZERO, null,
+                List.of(optional), List.of(), List.of(), ledger, Set.of(), true);
+        var preview = new PlanB(engine, route, budget).preview(current, Map.of(), List.of(), new PlanB.Report(null, null, null));
+        var skip = preview.alternatives().getFirst();
+        assertThat(preview.issue()).isEqualTo(PlanB.Issue.BUDGET);
+        assertThat(skip.plannedHeadroom()).isEqualByComparingTo("10");
+        assertThat(skip.conflicts()).isZero();
+        assertThat(skip.readiness()).isNull();
+        assertThat(ledger.totals().actual()).isZero();
+        assertThat(current.stops().getFirst()).isEqualTo(optional);
+    }
+
     private static Intelligence.Finding rule(Intelligence.Dimension area, Intelligence.Status status, int weight) {
         return new Intelligence.Finding("test", area, Intelligence.Severity.INFO, status, null, null, "", "", "", weight);
     }

@@ -180,9 +180,11 @@ public class PlanB {
         var projected = intelligence.assess(simulated, weather);
         BigDecimal savedEstimate = skip ? before.cost() : BigDecimal.ZERO;
         BigDecimal difference = (source == null ? BigDecimal.ZERO : source.cost()).subtract(savedEstimate);
-        long conflicts = projected.findings().stream().filter(finding -> finding.status() == Intelligence.Status.CONFLICT).count();
-        boolean match = after != null && trip.interests().contains(after.category());
         BigDecimal headroom = trip.ledger().totals().headroom().subtract(difference);
+        long conflicts = projected.findings().stream().filter(finding -> finding.status() == Intelligence.Status.CONFLICT
+                && !finding.id().equals("planned-budget")).count();
+        if (headroom.signum() < 0) conflicts++;
+        boolean match = after != null && trip.interests().contains(after.category());
         int financial = budget.baseline(trip.ledger(), trip.reserve()).shortfall().signum() > 0 && difference.signum() < 0 ? 3 : 0;
         double change = 0;
         boolean routeKnown = true;
@@ -198,7 +200,7 @@ public class PlanB {
         int rank = 30 - (int) conflicts * 5 + (match ? 3 : 0) + financial + (!skip && source == null ? 2 : 0)
                 + (routeKnown && change < -.005 ? 1 : 0);
         return new Candidate(title, explanation, before, after, source, skip, difference, headroom,
-                difference.signum() == 0 ? projected.readiness() : null, projected.coverage(), routeKnown ? change : null,
+                !skip && source == null ? projected.readiness() : null, projected.coverage(), routeKnown ? change : null,
                 conflicts, match, rank);
     }
 }
