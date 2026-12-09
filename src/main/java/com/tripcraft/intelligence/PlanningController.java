@@ -160,7 +160,8 @@ class PlanningController {
         addPlanB(model, current);
         if (!errors.hasErrors()) {
             try {
-                var result = planB.preview(current, weather.assess(current), dna.recommendations(owner, id), report);
+                List<TravelDna.Recommendation> saved = current.bounded() ? dna.recommendations(owner, id) : List.of();
+                var result = planB.preview(current, weather.assess(current), saved, report);
                 model.addAttribute("alternative", result);
                 if (!result.alternatives().isEmpty()) {
                     model.addAttribute("tickets", tickets.issue(session, owner, current, result.alternatives().stream()
