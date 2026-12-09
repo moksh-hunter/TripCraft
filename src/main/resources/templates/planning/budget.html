@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head('SmartBudget', 'Plan your trip with TripCraft.', '/css/planning.css')}"></head>
+<body>
+<header th:replace="~{fragments/workspace :: header}"></header>
+<div class="wrap workspace-layout">
+  <aside th:replace="~{fragments/workspace :: rail(${trip.archived ? 'archived' : 'active'})}"></aside>
+  <main id="main" class="workspace-content planning">
+    <nav th:replace="~{fragments/workspace :: tripTabs(${trip}, 'intelligence')}"></nav>
+    <nav th:replace="~{fragments/planning :: navigation(${trip}, 'budget')}"></nav>
+    <p th:replace="~{fragments/workspace :: notice}"></p>
+    <h1>SmartBudget</h1>
+    <p>Compare assumptions in <strong th:text="${trip.currency}"></strong>. Previewing keeps your budget and ledger as saved.</p>
+    <div class="planning-grid">
+      <section class="panel">
+        <h2>Scenario assumptions</h2>
+        <form th:action="@{/trips/{id}/smart-budget(id=${trip.id})}" th:object="${assumptions}" method="post" class="form-stack planning-form">
+          <div th:replace="~{fragments/workspace :: errors}"></div>
+          <p class="field-hint">Leave a field blank to keep the corresponding baseline amount. Enter a rate and night count together.</p>
+        <label>Trip budget<input type="number" th:field="*{budget}" min="0" max="999999999999999.99" step="0.01"></label>
+        <label>Nightly rate<input type="number" th:field="*{nightlyRate}" min="0" max="999999999999999.99" step="0.01"></label>
+        <label>Nights<input type="number" th:field="*{nights}" min="0" max="365" step="1"></label>
+        <label>Transportation estimate<input type="number" th:field="*{transportation}" min="0" max="999999999999999.99" step="0.01"></label>
+        <label>Activities estimate<input type="number" th:field="*{activities}" min="0" max="999999999999999.99" step="0.01"></label>
+        <label>Additional expenses to add<input type="number" th:field="*{additional}" min="0" max="999999999999999.99" step="0.01"></label>
+        <label>Food allowance to add<input type="number" th:field="*{food}" min="0" max="999999999999999.99" step="0.01"></label>
+        <label>Contingency to add<input type="number" th:field="*{contingency}" min="0" max="999999999999999.99" step="0.01"></label>
+        <label>Fixed emergency reserve<input type="number" th:field="*{fixedReserve}" min="0" max="999999999999999.99" step="0.01"></label>
+        <label>Emergency reserve percentage<input type="number" th:field="*{percentReserve}" min="0" max="100" step="0.01"></label>
+          <div class="actions"><button class="button" type="submit">Preview scenario</button><a th:href="@{/trips/{id}/smart-budget(id=${trip.id})}">Reset</a></div>
+        </form>
+      </section>
+      <section class="panel">
+        <h2 th:text="${simulation == null ? 'Current forecast' : 'Current and scenario'}"></h2>
+        <div class="table-wrap" th:with="result=${simulation == null ? baseline : simulation}">
+          <table class="analysis-table">
+            <thead><tr><th scope="col">Measure</th><th scope="col">Current</th><th scope="col" th:if="${simulation != null}">Scenario</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Available budget</th><td th:text="${#numbers.formatDecimal(baseline.budget,1,'COMMA',2,'POINT')}"></td><td th:if="${simulation != null}" th:text="${#numbers.formatDecimal(result.budget,1,'COMMA',2,'POINT')}"></td></tr>
+              <tr><th scope="row">Recorded spending</th><td th:text="${#numbers.formatDecimal(baseline.actual,1,'COMMA',2,'POINT')}"></td><td th:if="${simulation != null}" th:text="${#numbers.formatDecimal(result.actual,1,'COMMA',2,'POINT')}"></td></tr>
+              <tr><th scope="row">Planned costs</th><td th:text="${#numbers.formatDecimal(baseline.planned,1,'COMMA',2,'POINT')}"></td><td th:if="${simulation != null}" th:text="${#numbers.formatDecimal(result.planned,1,'COMMA',2,'POINT')}"></td></tr>
+              <tr><th scope="row">Future spending</th><td th:text="${#numbers.formatDecimal(baseline.future,1,'COMMA',2,'POINT')}"></td><td th:if="${simulation != null}" th:text="${#numbers.formatDecimal(result.future,1,'COMMA',2,'POINT')}"></td></tr>
+              <tr><th scope="row">Projected total</th><td th:text="${#numbers.formatDecimal(baseline.projected,1,'COMMA',2,'POINT')}"></td><td th:if="${simulation != null}" th:text="${#numbers.formatDecimal(result.projected,1,'COMMA',2,'POINT')}"></td></tr>
+              <tr><th scope="row">Emergency reserve</th><td th:text="${#numbers.formatDecimal(baseline.reserve,1,'COMMA',2,'POINT')}"></td><td th:if="${simulation != null}" th:text="${#numbers.formatDecimal(result.reserve,1,'COMMA',2,'POINT')}"></td></tr>
+              <tr><th scope="row">Discretionary balance</th><td th:text="${#numbers.formatDecimal(baseline.discretionary,1,'COMMA',2,'POINT')}"></td><td th:if="${simulation != null}" th:text="${#numbers.formatDecimal(result.discretionary,1,'COMMA',2,'POINT')}"></td></tr>
+              <tr><th scope="row">Shortfall</th><td th:text="${#numbers.formatDecimal(baseline.shortfall,1,'COMMA',2,'POINT')}"></td><td th:if="${simulation != null}" th:text="${#numbers.formatDecimal(result.shortfall,1,'COMMA',2,'POINT')}"></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p th:if="${simulation != null}" th:text="|Projected cost change · ${trip.currency} ${#numbers.formatDecimal(simulation.difference,1,'COMMA',2,'POINT')}|"></p>
+        <p class="field-hint">The forecast subtracts linked payments from their estimates and adds recorded spending once. Unlinked payments may relate to costs already in your plan.</p>
+        <div th:if="${ticket != null and !trip.archived}">
+          <p>Apply saves the trip budget and reserve. Scenario estimates stay in the preview.</p>
+          <form th:replace="~{fragments/planning :: apply(${ticket}, 'Apply budget and reserve')}"></form>
+        </div>
+      </section>
+    </div>
+    <section class="panel spaced" th:with="result=${simulation == null ? baseline : simulation}">
+      <h2>Spending by category</h2>
+      <div class="table-wrap"><table class="analysis-table">
+        <thead><tr><th scope="col">Category</th><th scope="col">Recorded</th><th scope="col">Existing plan</th><th scope="col">Scenario</th><th scope="col">Linked credit</th><th scope="col">Future</th></tr></thead>
+        <tbody><tr th:each="row : ${result.categories}">
+          <th scope="row" th:text="${#strings.capitalize(#strings.toLowerCase(row.category.name()))}"></th>
+          <td th:text="${#numbers.formatDecimal(row.recorded,1,2)}"></td><td th:text="${#numbers.formatDecimal(row.plan,1,2)}"></td>
+          <td th:text="${#numbers.formatDecimal(row.scenario,1,2)}"></td><td th:text="${#numbers.formatDecimal(row.credited,1,2)}"></td>
+          <td th:text="${#numbers.formatDecimal(row.future,1,2)}"></td>
+        </tr></tbody>
+      </table></div>
+    </section>
+  </main>
+</div>
+
+</body>
+</html>

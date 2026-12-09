@@ -96,6 +96,11 @@ public final class ProviderCache<K, V> {
         }
     }
 
+    public synchronized V freshValue(K key) {
+        var current = cache.get(key);
+        return current != null && current.fetchedAt().plus(fresh).isAfter(clock.instant()) ? current.value() : null;
+    }
+
     private Result<V> fallback(Result<V> previous, State failure) {
         return previous != null && previous.fetchedAt().plus(retention).isAfter(clock.instant())
                 ? new Result<>(State.STALE, previous.value(), previous.fetchedAt())

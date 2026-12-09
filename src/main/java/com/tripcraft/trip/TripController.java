@@ -2,7 +2,10 @@ package com.tripcraft.trip;
 
 import com.tripcraft.account.AccountPrincipal;
 import com.tripcraft.account.AccountService;
+import com.tripcraft.intelligence.Intelligence;
+import com.tripcraft.intelligence.SnapshotReader;
 import com.tripcraft.map.MapLocations;
+import com.tripcraft.weather.PlanningWeather;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
@@ -37,11 +40,18 @@ class TripController {
     private final TripPersistence trips;
     private final AccountService accounts;
     private final MapLocations locations;
+    private final SnapshotReader snapshots;
+    private final Intelligence intelligence;
+    private final PlanningWeather weather;
 
-    TripController(TripPersistence trips, AccountService accounts, MapLocations locations) {
+    TripController(TripPersistence trips, AccountService accounts, MapLocations locations, SnapshotReader snapshots,
+                   Intelligence intelligence, PlanningWeather weather) {
         this.trips = trips;
         this.accounts = accounts;
         this.locations = locations;
+        this.snapshots = snapshots;
+        this.intelligence = intelligence;
+        this.weather = weather;
     }
 
     @GetMapping
@@ -87,6 +97,8 @@ class TripController {
         var firstDay = locations.day(actor.accountId(), id, null);
         model.addAttribute("savedLocations", firstDay.pins().stream().filter(pin -> pin.point() != null).count());
         model.addAttribute("forecastLocation", firstDay.forecastPoint() != null);
+        var snapshot = snapshots.read(actor.accountId(), id);
+        model.addAttribute("readiness", intelligence.assess(snapshot, weather.assess(snapshot)));
         return "trip/detail";
     }
 

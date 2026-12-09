@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head('Adaptive Plan B', 'Plan your trip with TripCraft.', '/css/planning.css')}"></head>
+<body>
+<header th:replace="~{fragments/workspace :: header}"></header>
+<div class="wrap workspace-layout">
+  <aside th:replace="~{fragments/workspace :: rail(${trip.archived ? 'archived' : 'active'})}"></aside>
+  <main id="main" class="workspace-content planning">
+    <nav th:replace="~{fragments/workspace :: tripTabs(${trip}, 'intelligence')}"></nav>
+    <nav th:replace="~{fragments/planning :: navigation(${trip}, 'plan-b')}"></nav>
+    <p th:replace="~{fragments/workspace :: notice}"></p>
+    <h1>Adaptive Plan B</h1>
+    <p>Explore a change after a disruption. Confirm a proposal before updating the saved trip.</p>
+    <section class="panel">
+      <h2>Review an issue</h2>
+      <form class="form-stack planning-form" th:action="@{/trips/{id}/plan-b(id=${trip.id})}" th:object="${report}" method="post">
+        <div th:replace="~{fragments/workspace :: errors}"></div>
+        <label>Disruption <select th:field="*{issue}"><option th:each="kind : ${issues}" th:value="${kind}" th:text="${kind.label}"></option></select></label>
+        <label>Affected activity <select th:field="*{activity}"><option value="">Choose from detected evidence</option><option th:each="stop : ${activities}" th:value="${stop.id}" th:text="|${stop.day} · ${stop.title}|"></option></select></label>
+        <label>Delay in minutes <input th:field="*{delayMinutes}" type="number" min="0" max="480" step="1"></label>
+        <button type="submit" class="button">Review alternatives</button>
+      </form>
+    </section>
+    <div th:if="${alternative != null}">
+      <section class="panel spaced">
+        <h2 th:text="${alternative.issue.label}"></h2>
+        <p th:text="${alternative.source}"></p>
+        <p th:if="${alternative.activity != null}" th:text="|Current activity · ${alternative.activity.title} · ${alternative.activity.day} at ${alternative.activity.start}|"></p>
+        <p th:text="${alternative.guidance}"></p>
+        <a th:if="${alternative.issue.name() == 'BUDGET'}" th:href="@{/trips/{id}/smart-budget(id=${trip.id})}">Compare budget scenarios</a>
+      </section>
+      <section class="panel spaced" th:each="candidate, progress : ${alternative.alternatives}">
+        <h2 th:text="${candidate.title}"></h2>
+        <p th:text="${candidate.explanation}"></p>
+        <p th:if="${candidate.after != null}" th:text="|Proposed activity · ${candidate.after.title} · ${candidate.after.day} · ${candidate.after.start}–${candidate.after.end}|"></p>
+        <dl class="trip-facts">
+          <div><dt>Estimated cost change</dt><dd th:text="|${trip.currency} ${#numbers.formatDecimal(candidate.estimatedChange,1,2)}|"></dd></div>
+          <div><dt>Planned headroom</dt><dd th:text="|${trip.currency} ${#numbers.formatDecimal(candidate.plannedHeadroom,1,2)}|"></dd></div>
+          <div><dt>Remaining conflicts</dt><dd th:text="${candidate.conflicts}"></dd></div>
+          <div><dt>Readiness and coverage</dt><dd th:text="|${candidate.readiness == null ? 'Readiness pending' : candidate.readiness + '% readiness'} · ${candidate.coverage}% coverage|"></dd></div>
+          <div><dt>Straight-line distance change</dt><dd th:text="${candidate.straightLineChange == null ? 'Unknown' : #numbers.formatDecimal(candidate.straightLineChange,1,2) + ' km'}"></dd></div>
+          <div><dt>Preference alignment</dt><dd th:text="${candidate.matchesInterests ? 'Matches selected interests' : 'No explicit match'}"></dd></div>
+        </dl>
+        <div class="actions" th:if="${!trip.archived}">
+          <form th:replace="~{fragments/planning :: apply(${tickets[progress.index]}, 'Accept change')}"></form>
+          <form th:action="@{/trips/{id}/plan-b/dismiss(id=${trip.id})}" method="post">
+            <input type="hidden" name="ticket" th:value="${tickets[progress.index]}"><button type="submit" class="button subtle">Dismiss preview</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+</body>
+</html>

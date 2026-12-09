@@ -44,6 +44,7 @@
         <div><dt><a th:href="@{/trips/{id}/map(id=${trip.id})}">Map Explorer</a></dt><dd th:text="|${savedLocations} mapped locations on your first-day view|"></dd></div>
         <div><dt><a th:href="@{/trips/{id}/weather(id=${trip.id})}">Weather</a></dt><dd th:text="${forecastLocation ? 'Forecast location set' : 'Coordinates needed for forecasts'}"></dd></div>
         <div><dt><a th:href="@{/trips/{id}/recommendations(id=${trip.id})}">Recommendations</a></dt><dd>Activities from your trips to this destination</dd></div>
+        <div><dt><a th:href="@{/trips/{id}/intelligence(id=${trip.id})}">Trip readiness</a></dt><dd th:text="|${readiness.readiness == null ? 'Insufficient evidence' : readiness.readiness + '% ready'} · ${readiness.coverage}% coverage|"></dd></div>
       </dl>
     </section>
     <section class="panel spaced" th:unless="${#strings.isEmpty(trip.notes)}"><h2>Notes</h2><p class="trip-notes" th:text="${trip.notes}"></p></section>

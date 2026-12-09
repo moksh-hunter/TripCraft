@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head('RouteIQ', 'Plan your trip with TripCraft.', '/css/planning.css')}"></head>
+<body>
+<header th:replace="~{fragments/workspace :: header}"></header>
+<div class="wrap workspace-layout">
+  <aside th:replace="~{fragments/workspace :: rail(${trip.archived ? 'archived' : 'active'})}"></aside>
+  <main id="main" class="workspace-content planning">
+    <nav th:replace="~{fragments/workspace :: tripTabs(${trip}, 'intelligence')}"></nav>
+    <nav th:replace="~{fragments/planning :: navigation(${trip}, 'route')}"></nav>
+    <p th:replace="~{fragments/workspace :: notice}"></p>
+    <h1>RouteIQ</h1>
+    <p>Compare an activity order using saved locations. Road distance and travel duration require separate evidence.</p>
+    <section class="panel">
+      <h2>Itinerary day</h2>
+      <form class="actions" th:action="@{/trips/{id}/route-iq(id=${trip.id})}" method="post">
+        <label>Day <input type="date" name="day" required th:value="${day}" th:min="${trip.start}" th:max="${trip.end}"></label>
+        <button type="submit" class="button">Preview optimization</button>
+        <a th:href="@{/trips/{id}/map(id=${trip.id},day=${day})}">Open Map Explorer</a>
+      </form>
+      <p th:if="${stops.isEmpty()}">No active activities are scheduled for this day.</p>
+    </section>
+    <div class="planning-grid spaced">
+      <section class="panel" data-sequence>
+        <h2>Original itinerary</h2>
+        <p th:if="${route != null and route.originalKm != null}" th:text="|${#numbers.formatDecimal(route.originalKm,1,2)} km straight-line|"></p>
+        <div class="plan-map" data-plan-map hidden aria-label="Original straight-line route"></div>
+        <ol class="plan-timeline">
+          <li th:each="stop : ${stops}" th:attr="data-lat=${stop.point?.latitude},data-lng=${stop.point?.longitude}">
+            <strong th:text="${stop.title}"></strong>
+            <span th:text="|${stop.start}–${stop.end}${stop.fixed() ? ' · Fixed' : ''}|"></span>
+            <span th:if="${stop.point == null}">Coordinates missing</span>
+            <form th:if="${!trip.archived and stop.state == 'PLANNED'}" th:action="@{/trips/{id}/route-iq/lock/{stop}(id=${trip.id},stop=${stop.id})}" method="post">
+              <input type="hidden" name="version" th:value="${stop.version}"><input type="hidden" name="day" th:value="${day}">
+              <input type="hidden" name="locked" th:value="${!stop.locked}">
+              <button type="submit" class="quiet" th:text="${stop.locked ? 'Unlock activity' : 'Fix activity'}" th:attr="aria-label=|${stop.locked ? 'Unlock' : 'Fix'} ${stop.title}|"></button>
+            </form>
+          </li>
+        </ol>
+      </section>
+      <section class="panel" th:if="${route != null}" data-sequence>
+        <h2>Optimization preview</h2>
+        <p th:text="${route.explanation}"></p>
+        <div class="plan-map" data-plan-map hidden aria-label="Proposed straight-line route"></div>
+        <div th:if="${route.improved}">
+          <p th:text="|${#numbers.formatDecimal(route.proposedKm,1,2)} km straight-line · ${#numbers.formatDecimal(route.savingsKm,1,2)} km shorter (${#numbers.formatDecimal(route.savingsPercent,1,1)}%)|"></p>
+          <ol class="plan-timeline">
+            <li th:each="stop : ${route.proposed}" th:attr="data-lat=${stop.point?.latitude},data-lng=${stop.point?.longitude}">
+              <strong th:text="${stop.title}"></strong><span th:text="|${stop.start}–${stop.end}${stop.fixed() ? ' · Fixed' : ''}|"></span>
+            </li>
+          </ol>
+          <p class="field-hint">Nearest-neighbor ordering and 2-opt keep fixed activities in place.</p>
+          <div th:if="${ticket != null and !trip.archived}">
+            <form th:replace="~{fragments/planning :: apply(${ticket}, 'Apply route changes')}"></form>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<script defer th:src="@{/js/leaflet/leaflet.js}"></script>
+<script defer th:src="@{/js/route-preview.js}"></script>
+</body>
+</html>

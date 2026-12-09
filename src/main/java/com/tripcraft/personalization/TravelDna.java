@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Profile({"mysql", "mysql-test"})
-class TravelDna {
+public class TravelDna {
     private final TripScope scope;
     private final PreferenceRepository preferences;
     private final ActivityService activities;
@@ -52,7 +52,7 @@ class TravelDna {
     }
 
     @Transactional(readOnly = true)
-    List<Recommendation> recommendations(long owner, long tripId) {
+    public List<Recommendation> recommendations(long owner, long tripId) {
         var trip = scope.read(owner, tripId);
         var form = preferences(owner);
         var candidates = activities.suggestions(owner, tripId);
@@ -107,5 +107,5 @@ class TravelDna {
         activities.applySuggestion(owner, trip, source, date);
     }
 
-    record Recommendation(ActivityService.Suggestion activity, int score, List<String> reasons) { }
+    public record Recommendation(ActivityService.Suggestion activity, int score, List<String> reasons) { }
 }
