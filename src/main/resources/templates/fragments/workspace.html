@@ -36,6 +36,9 @@
   <a th:href="@{/trips/{id}/accommodation(id=${trip.id})}" th:attr="aria-current=${current == 'accommodation' ? 'page' : null}">Accommodation</a>
   <a th:href="@{/trips/{id}/transportation(id=${trip.id})}" th:attr="aria-current=${current == 'transportation' ? 'page' : null}">Transportation</a>
   <a th:href="@{/trips/{id}/budget(id=${trip.id})}" th:attr="aria-current=${current == 'budget' ? 'page' : null}">Budget</a>
+  <a th:href="@{/trips/{id}/map(id=${trip.id})}" th:attr="aria-current=${current == 'map' ? 'page' : null}">Map</a>
+  <a th:href="@{/trips/{id}/weather(id=${trip.id})}" th:attr="aria-current=${current == 'weather' ? 'page' : null}">Weather</a>
+  <a th:href="@{/trips/{id}/recommendations(id=${trip.id})}" th:attr="aria-current=${current == 'recommendations' ? 'page' : null}">Recommendations</a>
 </nav>
 </body>
 </html>

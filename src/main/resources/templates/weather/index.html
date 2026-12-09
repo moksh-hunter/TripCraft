@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head('Trip weather', 'Check the forecast and outdoor planning advisories.', '/css/workspace.css')}"></head>
+<body>
+<header th:replace="~{fragments/workspace :: header}"></header>
+<div class="wrap workspace-layout">
+  <aside th:replace="~{fragments/workspace :: rail(${trip.archived ? 'archived' : 'active'})}"></aside>
+  <main id="main" class="workspace-content">
+    <nav th:replace="~{fragments/workspace :: tripTabs(${trip}, 'weather')}"></nav>
+    <h1>Trip weather</h1>
+    <p th:text="${trip.name}"></p>
+    <section class="panel">
+      <h2>Forecast by day</h2>
+      <form class="actions" method="get" th:action="@{/trips/{id}/weather(id=${trip.id})}">
+        <label>Trip day <input type="date" name="day" required th:value="${day}" th:min="${trip.start}" th:max="${trip.end}"></label>
+        <button class="button" type="submit" name="load" value="true">Check forecast</button>
+      </form>
+      <p th:if="${forecastLocation == null}">Add destination coordinates or a location to an activity for that day. <a th:href="@{/trips/{id}/map(id=${trip.id},day=${day})}">Open Map Explorer</a></p>
+      <p th:if="${forecastLocation != null}" th:text="|Forecast location · ${forecastLocation.label}|"></p>
+      <p th:unless="${inHorizon}">Forecasts cover today and the next six days in your trip’s time zone.</p>
+      <p th:if="${result != null and result.value == null}" role="status" th:switch="${result.state.name()}">
+        <span th:case="'DISABLED'">Weather provider is disabled.</span>
+        <span th:case="'RATE_LIMITED'">Weather requests have reached the rate limit. Try again later.</span>
+        <span th:case="*">Forecast is currently unavailable.</span>
+      </p>
+      <div th:if="${result != null and result.value != null}">
+        <p th:text="|${result.state.name() == 'STALE' ? 'Cached forecast' : 'Forecast'} fetched ${result.fetchedAt}|"></p>
+        <p th:if="${result.value.currentTemperature != null}" th:text="|Current temperature ${result.value.currentTemperature} °C|"></p>
+        <p th:if="${selected == null}">The provider returned no forecast for this trip day.</p>
+        <div th:if="${selected != null}">
+          <h3><span aria-hidden="true" th:text="${selected.icon()}"></span> <span th:text="|${selected.date} · ${selected.description()}|"></span></h3>
+          <dl class="trip-facts">
+            <div><dt>Low / high</dt><dd th:text="|${selected.low == null ? '—' : selected.low} / ${selected.high == null ? '—' : selected.high} °C|"></dd></div>
+            <div><dt>Rain probability</dt><dd th:text="${selected.rain == null ? 'Unavailable' : selected.rain + '%'}"></dd></div>
+            <div><dt>Maximum wind</dt><dd th:text="${selected.wind == null ? 'Unavailable' : selected.wind + ' km/h'}"></dd></div>
+          </dl>
+          <ul th:unless="${advisories.isEmpty()}"><li th:each="advisory : ${advisories}" th:text="${advisory}"></li></ul>
+        </div>
+        <h3>Trip days with a forecast</h3>
+        <ul><li th:each="forecast : ${forecasts}"><a th:href="@{/trips/{id}/weather(id=${trip.id},day=${forecast.date},load=true)}" th:text="|${forecast.date} · ${forecast.description()}|"></a></li></ul>
+        <p>Forecast estimates support planning. Check official weather alerts when conditions may be hazardous.</p>
+        <a href="https://open-meteo.com/">Weather data by Open-Meteo</a>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

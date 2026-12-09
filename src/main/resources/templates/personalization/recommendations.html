@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head('Activity recommendations', 'Revisit activities from your own trips.', '/css/workspace.css')}"></head>
+<body>
+<header th:replace="~{fragments/workspace :: header}"></header>
+<div class="wrap workspace-layout">
+  <aside th:replace="~{fragments/workspace :: rail(${trip.archived ? 'archived' : 'active'})}"></aside>
+  <main id="main" class="workspace-content">
+    <nav th:replace="~{fragments/workspace :: tripTabs(${trip}, 'recommendations')}"></nav>
+    <h1>Activity recommendations</h1>
+    <p>Reuse activities from your trips to this destination. <a th:href="@{/account/travel-dna}">Edit Travel DNA</a></p>
+    <p th:replace="~{fragments/workspace :: notice}"></p>
+    <section class="panel" th:if="${recommendations.isEmpty()}">
+      <h2>No activity suggestions yet</h2>
+      <p>Suggestions appear when another trip you own has eligible activities for this destination.</p>
+    </section>
+    <section class="panel spaced" th:each="item : ${recommendations}">
+      <h2 th:text="${item.activity.title}"></h2>
+      <p th:text="${item.activity.location}"></p>
+      <ul><li th:each="reason : ${item.reasons}" th:text="${reason}"></li></ul>
+      <form th:unless="${trip.archived}" class="actions" method="post" th:action="@{/trips/{id}/recommendations/{source}(id=${trip.id},source=${item.activity.id})}">
+        <label>Itinerary date <input type="date" name="date" required th:value="${trip.start}" th:min="${trip.start}" th:max="${trip.end}"></label>
+        <button class="button subtle" type="submit">Add to itinerary</button>
+      </form>
+    </section>
+  </main>
+</div>
+</body>
+</html>

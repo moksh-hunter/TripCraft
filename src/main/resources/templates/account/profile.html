@@ -20,6 +20,7 @@
         <dt>Member since</dt><dd th:text="${#temporals.format(profile.createdAt, 'dd MMM uuuu', 'UTC')}"></dd>
       </dl>
       <a th:href="@{/account/password}">Change password</a>
+      <a class="button subtle" th:href="@{/account/travel-dna}">Travel DNA</a>
     </section>
   </main>
 </div>

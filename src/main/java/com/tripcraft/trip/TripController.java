@@ -2,6 +2,7 @@ package com.tripcraft.trip;
 
 import com.tripcraft.account.AccountPrincipal;
 import com.tripcraft.account.AccountService;
+import com.tripcraft.map.MapLocations;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
@@ -35,10 +36,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 class TripController {
     private final TripPersistence trips;
     private final AccountService accounts;
+    private final MapLocations locations;
 
-    TripController(TripPersistence trips, AccountService accounts) {
+    TripController(TripPersistence trips, AccountService accounts, MapLocations locations) {
         this.trips = trips;
         this.accounts = accounts;
+        this.locations = locations;
     }
 
     @GetMapping
@@ -81,6 +84,9 @@ class TripController {
     @GetMapping("/{id}")
     String detail(@AuthenticationPrincipal AccountPrincipal actor, @PathVariable long id, Model model) {
         model.addAttribute("trip", trips.detail(actor.accountId(), id));
+        var firstDay = locations.day(actor.accountId(), id, null);
+        model.addAttribute("savedLocations", firstDay.pins().stream().filter(pin -> pin.point() != null).count());
+        model.addAttribute("forecastLocation", firstDay.forecastPoint() != null);
         return "trip/detail";
     }
 

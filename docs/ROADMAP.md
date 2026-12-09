@@ -34,3 +34,7 @@ Release milestones follow Phase 7 (private core planner), Phase 14 (decision sup
 Phase 3 and Phase 4 share one review gate. Archive restoration, filtered pagination and current-password verification are part of that gate. Phase 5 starts after separate approval.
 
 Phases 5–7 share the core planner review gate. The checklist covers day ordering, multiple stays and journeys, owner-scoped ledger entries, exact mixed-source totals and scoped deletion behavior. Map Explorer and provider integrations require separate authorization.
+
+## Core and Phase 8–10 gates
+
+TripCraft v1.0 Core is the PR #5 merge commit `a501ca73afbc72e71551f9cec35db3cca79b25b9`. Both post-merge Linux jobs succeeded. Phase 8–10 review covers manual locations, optional routing and forecasts, and Travel DNA. The next implementation milestone after review is Phase 11. [Core CI](https://github.com/moksh-hunter/TripCraft/actions/runs/48322368337)

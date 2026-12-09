@@ -92,3 +92,9 @@ Use Spring Security's session authentication, BCrypt via a password encoder, CSR
 Render HTML with shared navigation, form and feedback fragments. Load Chart.js for budget charts and provide equivalent tabular values. Introduce JSON endpoints only for a concrete client, with explicit DTOs, ownership rules and a Boot-compatible OpenAPI library when appropriate. Phase 8 uses Spring RestClient with configured HTTPS origins, encoded parameters and bounded timeouts. Label stale or unavailable weather. Honor attribution, caching and usage terms for the selected map service.
 
 Only the authenticated owner can create or revoke a share. Generate its opaque token with a cryptographically secure random source, store only the digest and check expiry and revocation on every read. The shared view contains the destination, dates and selected activity titles, times and locations. Omit email, profile data, costs, expenses and ticket or booking references. Redact share URLs from access logs, suppress referrers and avoid third-party resources on that page. Configure production session cookies with Secure, HttpOnly and an explicit SameSite policy appropriate to the login flow.
+
+## Geographic integrations and personalization
+
+The `map`, `weather` and `personalization` modules run only in persistence profiles. Map coordinates use owner-scoped JDBC projections and update the same optimistic version as JPA edits. The map and weather controllers complete database reads before optional remote calls. `integration` provides fixed-origin RestClient transport, bounded payloads, rate limiting and short-lived caching. Leaflet assets are served locally. Travel DNA is an account-owned entity, and recommendation application uses the existing itinerary transaction and mutation rules.
+
+[Map](MAP_EXPLORER_WALKTHROUGH.md) · [Weather](WEATHER_INTEGRATION_WALKTHROUGH.md) · [Personalization](PERSONALIZATION_WALKTHROUGH.md)

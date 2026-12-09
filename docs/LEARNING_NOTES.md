@@ -128,3 +128,7 @@ A transaction makes a change atomic. Overlap protection also requires the compet
 ### Notes for subsequent phases
 
 For each completed feature add its user-visible behavior and purpose, concrete classes and methods, annotations and lifecycle, transaction and SQL behavior, patterns and trade-offs, access controls, automated evidence, manual reproduction and interview questions. Record real commands and outcomes in [progress](PROGRESS.md).
+
+## Geography, forecasts and preferences
+
+Read the source through the request, validation, binding and persistence boundaries. The new walkthroughs cover geospatial estimates, Java HTTP clients, JSON and GeoJSON, caching, provider failures, timezone handling and deterministic ranking. [Map Explorer](MAP_EXPLORER_WALKTHROUGH.md) · [Weather integration](WEATHER_INTEGRATION_WALKTHROUGH.md) · [Travel DNA](PERSONALIZATION_WALKTHROUGH.md)

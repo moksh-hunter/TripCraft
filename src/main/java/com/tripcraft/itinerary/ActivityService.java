@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Profile({"mysql", "mysql-test"})
-class ActivityService {
+public class ActivityService {
     private final TripScope scope;
     private final ActivityRepository activities;
     private final BudgetLinks links;
@@ -105,6 +105,45 @@ class ActivityService {
 
     private long nextOrder(long trip, long actor, LocalDate day) {
         return ordered(trip, actor, day).stream().mapToLong(Activity::order).max().orElse(-1) + 1;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Suggestion> suggestions(long actor, long trip) {
+        scope.read(actor, trip);
+        var existing = activities.findByTripIdAndTripOwnerId(trip, actor, org.springframework.data.domain.Sort.unsorted())
+                .stream().map(ActivityService::suggestion).map(Suggestion::key).collect(java.util.stream.Collectors.toSet());
+        return sources(actor, trip).stream().map(ActivityService::suggestion).filter(item -> !existing.contains(item.key())).toList();
+    }
+
+    @Transactional
+    public void applySuggestion(long actor, long tripId, long source, LocalDate day) {
+        Trip trip = scope.write(actor, tripId);
+        var choice = sources(actor, tripId).stream().filter(entry -> entry.getId() == source).findFirst()
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND));
+        ActivityForm form = choice.form();
+        if (activities.duplicateSuggestions(actor, tripId, form.title(), form.category(), form.location()) > 0) {
+            throw new IllegalArgumentException("This activity is already in the itinerary.");
+        }
+        var draft = new ActivityForm(form.title(), day, form.start(), form.end(), form.category(), form.location(),
+                "", form.priority(), Activity.State.PLANNED, form.cost(), null);
+        activities.save(new Activity(trip, draft, nextOrder(tripId, actor, day)));
+    }
+
+    private List<Activity> sources(long actor, long trip) {
+        return activities.suggestionSources(actor, trip, Activity.State.SKIPPED, org.springframework.data.domain.PageRequest.of(0, 150));
+    }
+
+    private static Suggestion suggestion(Activity entry) {
+        var form = entry.form();
+        return new Suggestion(entry.getId(), form.title(), form.category().name(), form.location(), form.start(),
+                form.end(), form.priority().name(), form.cost());
+    }
+
+    public record Suggestion(long id, String title, String category, String location, java.time.LocalTime start,
+                             java.time.LocalTime end, String priority, BigDecimal cost) {
+        public String key() {
+            return String.join("\n", title, category, location).toLowerCase(java.util.Locale.ROOT);
+        }
     }
 
     private List<Activity> ordered(long trip, long actor, LocalDate day) {

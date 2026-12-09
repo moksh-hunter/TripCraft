@@ -46,3 +46,12 @@ Core screens deliver the private planner through Phase 7. The first release of e
 | Optional assistant | Inspect grounded sources, see unavailable and permission-denied states, keep core navigation available. | 20 |
 
 The existing landing page and sample itinerary preserve their Phase 1 designs. Later surfaces follow the [roadmap](ROADMAP.md).
+
+## Authenticated planning screens
+
+| Screen | Entry | Main workflow |
+| --- | --- | --- |
+| Map Explorer | Trip tabs | Filter an itinerary day, edit location coordinates, request an optional road route or place search |
+| Trip weather | Trip tabs | Check a forecast day, review current temperature, daily conditions and advisories |
+| Travel DNA | Account | Save or clear optional ranking preferences and private notes |
+| Activity recommendations | Trip tabs | Review the reasons for a suggestion and choose a date before adding it |

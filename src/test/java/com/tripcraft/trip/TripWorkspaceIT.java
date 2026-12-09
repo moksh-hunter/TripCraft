@@ -62,6 +62,7 @@ class TripWorkspaceIT {
                         + "(SELECT t.id FROM trip t JOIN app_user u ON u.id=t.owner_id WHERE u.normalized_email=?)", email);
             }
             database.update("DELETE FROM trip WHERE owner_id = (SELECT id FROM app_user WHERE normalized_email = ?)", email);
+            database.update("DELETE FROM travel_preference WHERE user_id = (SELECT id FROM app_user WHERE normalized_email = ?)", email);
             database.update("DELETE FROM app_user WHERE normalized_email = ?", email);
         }
     }
@@ -364,6 +365,69 @@ class TripWorkspaceIT {
         assertThat(owner.get(parent + "/budget").body()).contains("Private expense", "Archived trip");
         assertThat(owner.post(parent + "/budget/" + routes.get("budget") + "/remove",
                 csrf(owner.get(parent).body(), Map.of("version", "0"))).statusCode()).isEqualTo(409);
+    }
+
+    @Test
+    void mapCoordinatesAreVersionedOwnerScopedAndProvideOnlyLocalFallbackByDefault() throws Exception {
+        Browser owner = registeredBrowser();
+        Browser other = registeredBrowser();
+        String trip = coreTrip(owner, "Location test");
+        String another = coreTrip(owner, "Other location test");
+        String day = "2027-02-12";
+        save(owner, trip + "/itinerary", activity("Museum & garden", day, "09:00", "10:00", "0"));
+        save(owner, trip + "/itinerary", activity("Theatre", day, "11:00", "12:00", "0"));
+        long museum = entryId(trip, "activity", "title", "Museum & garden");
+        long theatre = entryId(trip, "activity", "title", "Theatre");
+        String map = trip + "/map";
+        String marker = map + "/ACTIVITY/" + museum;
+        String page = owner.get(map).body();
+        assertThat(page).contains("Map Explorer", "Museum &amp; garden", "Coordinates missing");
+        Map<String, String> point = Map.of("version", "0", "day", day, "latitude", "28.610001", "longitude", "77.230000");
+        assertThat(owner.post(marker, point).statusCode()).isEqualTo(403);
+        assertThat(other.get(map).statusCode()).isEqualTo(404);
+        assertThat(owner.post(another + "/map/ACTIVITY/" + museum, csrf(page, point)).statusCode()).isEqualTo(404);
+        assertThat(owner.post(marker, csrf(page, point)).statusCode()).isEqualTo(302);
+        assertThat(owner.post(marker, csrf(page, point)).statusCode()).isEqualTo(409);
+        assertThat(owner.post(map + "/ACTIVITY/" + theatre,
+                csrf(page, Map.of("version", "0", "day", day, "latitude", "28.7", "longitude", "77.2"))).statusCode()).isEqualTo(302);
+        assertThat(owner.get(map + "?route=true").body()).contains("28.610001", "straight-line distance", "DISABLED");
+        assertThat(owner.get(map + "?mode=PLANE").statusCode()).isEqualTo(400);
+        assertThat(owner.get(trip + "/weather?load=true").body()).contains("next six days");
+        assertThat(owner.post(marker, csrf(page, Map.of("version", "1", "day", day))).statusCode()).isEqualTo(302);
+        assertThat(database.queryForObject("SELECT latitude FROM activity WHERE id=?", java.math.BigDecimal.class, museum)).isNull();
+        assertThat(owner.post(trip + "/archive", csrf(page, Map.of("version", "0"))).statusCode()).isEqualTo(302);
+        assertThat(owner.post(marker, csrf(page, Map.of("version", "2", "day", day))).statusCode()).isEqualTo(409);
+    }
+
+    @Test
+    void preferencesRemainPrivateAndRecommendationsRequireAnExplicitOwnedAction() throws Exception {
+        Browser owner = registeredBrowser();
+        Browser other = registeredBrowser();
+        String preference = "/account/travel-dna";
+        String form = owner.get(preference).body();
+        assertThat(form).contains("Travel DNA");
+        var values = Map.of("pace", "RELAXED", "style", "CULTURE", "budget", "ECONOMY", "categories", "CULTURE",
+                "dietary", "JAIN", "accessibility", "Private stairs note");
+        assertThat(owner.post(preference, values).statusCode()).isEqualTo(403);
+        assertThat(owner.post(preference, csrf(form, values)).statusCode()).isEqualTo(302);
+        assertThat(owner.get(preference).body()).contains("Private stairs note");
+        assertThat(other.get(preference).body()).doesNotContain("Private stairs note");
+        String from = coreTrip(owner, "Previous visit");
+        String to = coreTrip(owner, "Next visit");
+        String day = "2027-02-12";
+        save(owner, from + "/itinerary", activity("City gallery", day, "09:00", "10:00", "40"));
+        long source = entryId(from, "activity", "title", "City gallery");
+        String recommendations = to + "/recommendations";
+        String ranked = owner.get(recommendations).body();
+        assertThat(ranked).contains("City gallery", "Add to itinerary").doesNotContain("Private stairs note");
+        assertThat(other.get(recommendations).statusCode()).isEqualTo(404);
+        assertThat(owner.get(to + "/itinerary").body()).doesNotContain("City gallery");
+        assertThat(owner.post(recommendations + "/" + source, Map.of("date", day)).statusCode()).isEqualTo(403);
+        assertThat(location(owner.post(recommendations + "/" + source, csrf(ranked, Map.of("date", day))))).contains("/itinerary");
+        assertThat(owner.get(to + "/itinerary").body()).contains("City gallery");
+        assertThat(owner.get(recommendations).body()).doesNotContain("City gallery");
+        assertThat(owner.post(preference + "/clear", csrf(form, Map.of("version", "0"))).statusCode()).isEqualTo(302);
+        assertThat(owner.get(preference).body()).doesNotContain("Private stairs note");
     }
 
     private String coreTrip(Browser owner, String name) throws Exception {

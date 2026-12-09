@@ -1,0 +1,16 @@
+@import url("workspace.css");
+@import url("../js/leaflet/leaflet.css");
+
+.map-layout { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: start; }
+#trip-map { min-height: 23rem; height: clamp(23rem, 47vw, 37rem); border: 1px solid currentColor; border-radius: .9rem; background: repeating-linear-gradient(0deg, transparent 0 39px, #78969630 40px), repeating-linear-gradient(90deg, transparent 0 39px, #78969630 40px); isolation: isolate; }
+#trip-map .leaflet-control-attribution { color: #171e25; background: #fff; }
+#trip-map .leaflet-control-attribution a { color: #094d67; }
+.map-pins { display: grid; gap: .55rem; }
+.map-pins details { padding: .7rem 0; border-bottom: 1px solid currentColor; overflow-wrap: anywhere; }
+.map-pins summary { cursor: pointer; }
+.map-pins summary small { display: block; padding-inline-start: 1em; }
+.map-pins details:focus-within summary { text-decoration: underline; }
+.map-pins label input { display: block; width: 100%; }
+@media (max-width: 880px) {
+  .map-layout { grid-template-columns: minmax(0, 1fr); }
+}

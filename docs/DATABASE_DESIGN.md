@@ -51,7 +51,34 @@ erDiagram
 
 Activities have positive same-day local durations and a stable display order per date. Adjacent activities are valid. Overlap is a warning. The service rejects changing the trip date range if it would exclude an existing schedule entry, and freezes the trip zone while scheduled records exist. Stays require occupied nights. Journeys store UTC datetimes and the named endpoint zones. [Itinerary](ITINERARY_WALKTHROUGH.md) · [Logistics](TRAVEL_LOGISTICS_WALKTHROUGH.md)
 
-## Planned data beyond Phase 7
+## Phases 8–10
+
+[V4](../src/main/resources/db/migration/V4__add_locations_and_travel_preferences.sql) adds optional latitude and longitude to the trip, activity and accommodation records and to each transportation endpoint. Each pair uses decimal columns at six fractional digits and a MySQL check for presence and bounds. Legacy rows retain null coordinates, their original text, costs and versions.
+
+```mermaid
+erDiagram
+    APP_USER ||--o| TRAVEL_PREFERENCE : defines
+    APP_USER ||--o{ TRIP : owns
+    TRIP ||--o{ ACTIVITY : schedules
+    TRIP ||--o{ ACCOMMODATION : includes
+    TRIP ||--o{ TRANSPORTATION : includes
+    TRIP ||--o{ EXPENSE : records
+    TRAVEL_PREFERENCE {
+      bigint user_id PK,FK
+      varchar pace
+      varchar travel_style
+      varchar budget_style
+      varchar categories
+      varchar dietary
+      varchar accessibility
+      bigint version
+      timestamp updated_at
+    }
+```
+
+Travel preferences are optional. The primary key is the owner's account ID and the foreign key restricts orphaned data. Clearing preferences erases the selected values and notes while preserving row version semantics. Geographic origin URLs and routing credentials are server configuration only. [Personalization](PERSONALIZATION_WALKTHROUGH.md)
+
+## Planned data beyond Phase 10
 
 Each future phase adds reviewed migrations as features need them.
 
@@ -86,9 +113,9 @@ Each table has a generated BIGINT primary key `id` and UTC `created_at` and `upd
 | accommodation | property_name, check_in, check_out, nightly_rate, booking_reference (optional) | Checkout after check-in, rate ≥ 0. Index (trip_id, check_in). |
 | transport | mode, origin_label, destination_label, departure_at, arrival_at, departure_zone, arrival_zone, estimated_fare, ticket_reference (optional) | Arrival after departure, fare ≥ 0. Index (trip_id, departure_at). |
 | expense | kind, category, description, amount, incurred_on, submission_id | Kind is PLANNED_EXTRA or ACTUAL. Amount > 0. Unique (trip_id, submission_id) enforces idempotent payment submission. Index (trip_id, kind, category). |
-| trip coordinates (8) | Nullable latitude and longitude, source and fetched instant | Coordinates are optional. Validate paired bounds and provenance. |
+| mapped location (8) | Nullable latitude and longitude or endpoint pair | Coordinates are optional. Pair checks enforce valid ranges. |
 | itinerary_day (future, if day-level state needs persistence) | trip_id, local_date, notes, ordering | Unique (trip_id, local_date). Preserve the trip date window. |
-| travel_preference (10) | user_id, pace, interests, dietary choices, consent | Unique user_id. Keep sensitive preferences opt-in and deletable. |
+| travel_preference (10) | user_id, pace, travel_style, categories, budget_style, dietary, accessibility, version, updated_at | One versioned record per owner. Users can clear voluntary preferences. |
 | budget_scenario (12) | trip_id, name, assumed amounts, reserve, version | Owner-scoped. Keep draft assumptions separate from the expense ledger. |
 | collaborator (15) | trip_id, user_id, role, status, version | Unique (trip_id, user_id). Review losing access and revocation. |
 | expense_participant and settlement (16) | expense/trip references, member refs, allocated/repaid amounts, idempotency key | Preserve ledger totals and ownership. Scope unique submission keys to the operation. |

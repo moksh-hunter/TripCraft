@@ -38,6 +38,14 @@
       </div>
     </section>
     <p id="copy-policy" class="field-hint spaced">A duplicate copies the trip details and budget. Start a new itinerary and ledger for the copy.</p>
+    <section class="panel spaced">
+      <h2>Plan your trip</h2>
+      <dl class="trip-facts">
+        <div><dt><a th:href="@{/trips/{id}/map(id=${trip.id})}">Map Explorer</a></dt><dd th:text="|${savedLocations} mapped locations on your first-day view|"></dd></div>
+        <div><dt><a th:href="@{/trips/{id}/weather(id=${trip.id})}">Weather</a></dt><dd th:text="${forecastLocation ? 'Forecast location set' : 'Coordinates needed for forecasts'}"></dd></div>
+        <div><dt><a th:href="@{/trips/{id}/recommendations(id=${trip.id})}">Recommendations</a></dt><dd>Activities from your trips to this destination</dd></div>
+      </dl>
+    </section>
     <section class="panel spaced" th:unless="${#strings.isEmpty(trip.notes)}"><h2>Notes</h2><p class="trip-notes" th:text="${trip.notes}"></p></section>
   </main>
 </div>

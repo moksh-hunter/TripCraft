@@ -146,3 +146,7 @@
 The shell defaults to JDK 17 and the explicit dependency-cache selection matters outside VS Code. Follow the [build preflight](TESTING.md) in Phase 1. The supplied cache had no top-level package directories during inspection. Plan for the first dependency download on D:.
 
 Next task, pending approval, is **Phase 1 · Spring Boot skeleton and foundational MVC**. Verify the selected stable Boot dependency set, pin the wrapper, render the landing page and run the first context and MVC tests. Database initialization belongs to Phase 2.
+
+## TripCraft v1.0 Core and Phases 8–10
+
+PR #5 merged into `main` via two-parent commit `a501ca73afbc72e71551f9cec35db3cca79b25b9`. Local `main` fast-forwarded to match the remote and both post-merge jobs passed. The branch adds a provider-off map, optional provider connections, forecasts and private explainable recommendations. The existing development database remains untouched and its connectivity is outside this milestone. [PR #5](https://github.com/moksh-hunter/TripCraft/pull/5) · [Core CI](https://github.com/moksh-hunter/TripCraft/actions/runs/48322368337)
