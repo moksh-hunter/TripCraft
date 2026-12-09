@@ -58,3 +58,7 @@ Spring publishes the toolchain requirements and the managed coordinates for each
 - Keep toolchain activation in a local PowerShell script. It makes process selection explicit for both VS Code and fresh automation shells while preserving the developer's other Java installation and global settings. Check the JVM cache property offline now, then verify artifact resolution with the first build.
 - Use a destination photograph, day timeline and budget summary as the recurring TripCraft identity. Customize semantic CSS tokens over Bootstrap layout utilities. Native HTML keeps core tasks available on a slow connection or with JavaScript disabled. Load HTMX, Lucide, Chart.js and Leaflet selectively as the relevant features arrive.
 - Use the deeper #0F766E for white-labeled primary actions in light mode. The suggested #0D9488 remains a brand accent. The design system records the measured contrast pairs and describes future rendered-state checks. [Design system](DESIGN_SYSTEM.md)
+
+## Use optional bounded external adapters
+
+Leaflet renders local locations independently of raster tiles. The shared public Nominatim, Overpass and OpenRouteService endpoints are excluded from the intended configuration. Weather is separately opt-in for permitted noncommercial use. Provider-off workflows require no remote credentials. Rate limits are process-local. Weather can serve bounded stale data visibly. No provider causes background retries or changes a user's itinerary. [Provider policy](API_STRATEGY.md#phase-810-provider-configuration)

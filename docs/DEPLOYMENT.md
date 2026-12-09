@@ -24,3 +24,7 @@ The `mysql` profile reads `TRIPCRAFT_DB_URL`, `TRIPCRAFT_DB_USERNAME` and `TRIPC
 4. Apply reviewed migrations, start the application with production credentials and verify readiness before routing traffic. Expose minimal Actuator health status, restrict detailed management endpoints and trust forwarded headers only from the configured proxy.
 5. Smoke-test login, ownership isolation, CSRF, secure cookies, itinerary reads and budget totals with synthetic data. Record image digest, migration version, health result and deployment URL after verification.
 6. On failure stop rollout. Reuse the previous image if it supports the migrated schema. Otherwise apply a reviewed forward fix or restore the verified backup under a recovery plan that accounts for writes since backup. Re-run health and data checks before resuming traffic.
+
+## Optional geographic configuration
+
+The authenticated workspace runs with every external service off. Review attribution, permitted retention, charging and privacy before enabling an optional service. Configure trusted private HTTPS origins and optional secrets through server environment settings and leave the hosted weather adapter disabled unless eligibility is confirmed. Plan quotas across all processes before increasing replica count. [Provider settings and limits](API_STRATEGY.md#phase-810-provider-configuration)

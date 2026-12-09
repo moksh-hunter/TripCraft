@@ -9,3 +9,7 @@ The following locally served images were recovered from the interrupted Phase 1 
 | `venice.jpg` | [Venice seen from Rialto Bridge](https://commons.wikimedia.org/wiki/File:Venice_seen_from_Rialto_Bridge.jpg), MarcusObal | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 
 The recovered stylesheet is Bootstrap Grid 5.3.8. The local Inter and Plus Jakarta Sans Latin subsets use the SIL Open Font License 1.1. The corresponding legal notices are bundled under `static/licenses`. Both footers link the photograph sources and licenses and note the resizing, recompression and display crops. Each Jaipur cover selects from the 700px and 1280px copies through `srcset`. The tablet size hint follows the actual gutter so a 768px viewport at 1× can use the 700px image. Both local fonts are preloaded, and the system fallback stack supplies glyphs absent from a local subset.
+
+## Leaflet assets
+
+Leaflet 1.9.4 JavaScript and CSS are vendored for authenticated map rendering. The [BSD 2-Clause license](../src/main/resources/static/licenses/leaflet-BSD-2-Clause.txt) accompanies the files. Base map raster tiles are remote and opt-in under the [provider policy](API_STRATEGY.md#phase-810-provider-configuration).

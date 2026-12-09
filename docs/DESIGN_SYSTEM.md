@@ -61,3 +61,7 @@ Keep teal `#0F766E`, navy `#0F172A`, sky `#38BDF8`, amber `#F59E0B` and cloud `#
 Use a compact sidebar, grouped itinerary rows, one budget summary and contextual action panels. In map/list layouts show a visible selection on both surfaces. Pair readiness and budget color with a text label. Keep warnings actionable and offer a quiet loading state that avoids layout jumps. Use a compact before/after comparison for simulations and suggestions. Preserve keyboard order, clear focus and reduced-motion behavior at each responsive composition.
 
 The sample workspace uses a compact destination cover and a section index with regular anchor links. Keep the section index in document flow so it cannot obscure keyboard focus. The budget rail sits alongside the itinerary at wider widths and leads the content at smaller widths. Each timeline row groups a local time, route dot, activity, location and cost. A native meter suits the two utilization values in this workspace, with a visible percentage and an accessible label. Use shared number formatting and preserve negative balances and the original percentage values in the text.
+
+## Geographic workspace
+
+Map Explorer and Travel DNA use the existing workspace typography, themes, forms and panels. Grid columns become a single flow on narrow screens. Preserve map/lists in document order and make the selected marker discoverable through the text alternative. Forecast icons supplement condition text.

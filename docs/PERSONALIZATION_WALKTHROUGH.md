@@ -1,0 +1,9 @@
+# Travel DNA walkthrough
+
+[TravelDnaController](../src/main/java/com/tripcraft/personalization/TravelDnaController.java) binds and validates an optional account preferences form. [TravelPreference](../src/main/java/com/tripcraft/personalization/TravelPreference.java) stores it with the authenticated account as the primary key and optimistic version. A database lock on the account serializes first saves. Clear resets category choices, preference values and free text while retaining the versioned record.
+
+[TravelDna](../src/main/java/com/tripcraft/personalization/TravelDna.java) ranks up to 150 non-skipped activities from the owner's other trips to the same destination and country. The current trip's existing matches are excluded. Category match adds four points, style adds three, duration compatible with the chosen pace adds two, and a positive same-currency estimate within 10% of the budget adds one for economy preferences. High priority adds one when another signal matched. Missing or zero cost contributes no score. Dietary preferences and accessibility notes are never used to infer a place's suitability.
+
+The recommendation list shows the matching reasons. Scores are internal and generic recommendations use the saved destination as the reason. Sort order is descending score, case-insensitive title, then source identifier. Equivalent title/category/location matches are collapsed and at most twelve suggestions are shown. New users and destinations can have an empty list.
+
+Applying a suggestion is a CSRF-protected form with an explicit itinerary date. [ActivityService](../src/main/java/com/tripcraft/itinerary/ActivityService.java) rechecks that the source is eligible and that no duplicate exists while holding the target trip lock. Normal activity constraints and ownership apply. TripCraft preserves the existing schedule until the traveler submits the action. Source private notes remain on the original activity.

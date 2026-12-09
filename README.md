@@ -6,7 +6,7 @@
 
 TripCraft is designed for a traveler who wants to answer two questions in one place. What is planned for each day, and how much of the trip budget is left? Its core workflow connects a private itinerary, accommodation and transportation estimates, and a record of actual payments.
 
-**Project status — Phases 5–7 core planner.** The public Jaipur showcase runs without MySQL by default. Activate the MySQL profile for private saved trips, a day-wise itinerary, accommodation, transportation, and a budget dashboard with an expense ledger. Both modes preserve INR for India, USD for other destinations, and system, light and dark themes.
+**Project status — TripCraft v1.0 Core and Phases 8–10.** The public Jaipur showcase runs without MySQL by default. The authenticated workspace supports private itineraries, accommodation, transportation, expenses, Map Explorer, optional forecasts and Travel DNA. Both modes preserve INR for India, USD for other destinations, and system, light and dark themes. [Core milestone](https://github.com/moksh-hunter/TripCraft/pull/5)
 
 ## Run locally
 
@@ -30,7 +30,7 @@ To run against a development database, activate the `mysql` Spring profile and s
 1. Register, create a trip, choose dates and set a budget in one currency.
 2. Arrange daily activities, see scheduling conflicts, and record stays and journeys.
 3. Compare estimated costs with actual spending by category. A hotel estimate contributes to the plan once, and each payment contributes to spending once.
-4. Later milestones add maps, conditions, readiness, simulations, replanning, collaboration, offline access and an optional local assistant.
+4. Map saved locations, review local distances, check optional weather forecasts and use Travel DNA to bring back relevant activities.
 
 ## Engineering guide
 
@@ -42,6 +42,7 @@ To run against a development database, activate the `mysql` Spring profile and s
 | [Database design](docs/DATABASE_DESIGN.md) | ER diagram, money calculations and scheduling invariants |
 | [Roadmap](docs/ROADMAP.md) · [Progress](docs/PROGRESS.md) | Phase gates, verification evidence and next task |
 | [Competitive analysis](docs/COMPETITIVE_ANALYSIS.md) · [API strategy](docs/API_STRATEGY.md) | Research and the zero-paid-API policy |
+| [Map Explorer](docs/MAP_EXPLORER_WALKTHROUGH.md) · [Weather](docs/WEATHER_INTEGRATION_WALKTHROUGH.md) · [Travel DNA](docs/PERSONALIZATION_WALKTHROUGH.md) | Location management, provider configuration and explainable recommendations |
 | [Testing](docs/TESTING.md) · [Deployment](docs/DEPLOYMENT.md) | Local toolchain, isolated tests and eventual release process |
 | [Learning notes](docs/LEARNING_NOTES.md) | Spring concepts, worked examples and interview prompts |
 | [Spring Boot walkthrough](docs/SPRING_BOOT_WALKTHROUGH.md) · [Persistence walkthrough](docs/PERSISTENCE_WALKTHROUGH.md) | Source-linked runtime and database internals |

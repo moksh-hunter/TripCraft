@@ -2,7 +2,16 @@
 
 ## Unreleased
 
-### Phases 5–7
+### Phases 8–10
+
+- Added Map Explorer with local Leaflet rendering, manual coordinates, straight-line distances and optional place discovery and road routing.
+- Added optional destination weather with a seven-day horizon, freshness labels and planning advisories.
+- Added private Travel DNA preferences and explainable recommendations drawn from a traveler's own previous plans.
+- Added Flyway V4 and walkthroughs for geographic services, weather and personalization.
+
+## TripCraft v1.0 Core · Phases 5–7 · 2026-12-09
+
+Core baseline `a501ca73afbc72e71551f9cec35db3cca79b25b9` passed both post-merge jobs. [PR #5](https://github.com/moksh-hunter/TripCraft/pull/5) · [CI](https://github.com/moksh-hunter/TripCraft/actions/runs/48322368337)
 
 - Added owner-scoped day-wise activities with priorities, status, reordering and overlap warnings.
 - Added stays with calendar-night costing and journeys with explicit endpoint time zones.
