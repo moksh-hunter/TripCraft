@@ -132,3 +132,7 @@ For each completed feature add its user-visible behavior and purpose, concrete c
 ## Geography, forecasts and preferences
 
 Read the source through the request, validation, binding and persistence boundaries. The new walkthroughs cover geospatial estimates, Java HTTP clients, JSON and GeoJSON, caching, provider failures, timezone handling and deterministic ranking. [Map Explorer](MAP_EXPLORER_WALKTHROUGH.md) · [Weather integration](WEATHER_INTEGRATION_WALKTHROUGH.md) · [Travel DNA](PERSONALIZATION_WALKTHROUGH.md)
+
+## Intelligent travel engines
+
+Follow the dependency order from the immutable trip snapshot to the four calculations, then review the transactional approval path. [Intelligence and scoring](INTELLIGENCE_ENGINE_WALKTHROUGH.md) · [SmartBudget](SMART_BUDGET_WALKTHROUGH.md) · [RouteIQ](ROUTE_OPTIMIZATION_WALKTHROUGH.md) · [Adaptive Plan B](ADAPTIVE_PLAN_B_WALKTHROUGH.md)

@@ -62,3 +62,7 @@ Spring publishes the toolchain requirements and the managed coordinates for each
 ## Use optional bounded external adapters
 
 Leaflet renders local locations independently of raster tiles. The shared public Nominatim, Overpass and OpenRouteService endpoints are excluded from the intended configuration. Weather is separately opt-in for permitted noncommercial use. Provider-off workflows require no remote credentials. Rate limits are process-local. Weather can serve bounded stale data visibly. No provider causes background retries or changes a user's itinerary. [Provider policy](API_STRATEGY.md#phase-810-provider-configuration)
+
+## Use immutable previews and explicit approval
+
+The trip lock is the shared serialization boundary for planning writes. Forecasts and comparison results are calculated from bounded immutable snapshots. A single session offer carries server-generated actions, expires after 15 minutes and is consumed before a write starts. Revalidation protects against another session's concurrent change. Keep proposals transient and persist only the fixed-stop flag and budget reserve.

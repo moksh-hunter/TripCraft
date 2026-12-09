@@ -145,3 +145,7 @@ Use one supported ISO currency per trip and DECIMAL(19,4) mapped to BigDecimal f
 The booking forms own their estimates. The extra-estimate form is for costs outside those bookings. Payment entry creates one actual row with an idempotency identifier retained across retries. On duplicate submission return the existing result for the same payload, and reject conflicting reuse. Compute each source aggregate separately before combining them. Joining raw child tables can multiply rows and inflate totals. Derive totals and balances from the ledger. Introduce a day row only when day-level state warrants it.
 
 In the Jaipur sample, two nights at ₹2,500 and a fare of ₹1,000 produce an estimate of ₹6,000. With ₹15,000 budgeted, a ₹4,500 lodging payment leaves ₹10,500 remaining. In future persistence, an idempotent retry must leave that amount unchanged.
+
+## Phases 11–14
+
+[V5](../src/main/resources/db/migration/V5__add_planning_constraints.sql) adds a fixed emergency reserve allocation to the trip and a route lock flag to activities. Existing values default to zero reserve and unlocked. Both are versioned by their parent row. The reserve follows the trip's currency, must be between zero and budget, and uses DECIMAL(19,4) with a two-decimal check. Reducing the budget or changing currency may require reducing the reserve first. Activities retain existing foreign keys and travel details. Scenarios and disruptions have no new tables. Their short-lived approval tokens reference the authenticated session and compare trip, child and ledger state before writing.

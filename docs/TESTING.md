@@ -111,3 +111,7 @@ Start with an empty isolated schema for migration tests. Seed synthetic users an
 ## Phases 8–10 verification
 
 The database-free suite uses deterministic RestClient stubs for search and forecasts. It checks response parsing, timeout and 429 handling, stale snapshots, disabled behavior, coordinate validation, fallback distances and preference evidence. `mysql-it` verifies the clean V4 schema and exercises account-scoped coordinate writes, versions, CSRF, personalization and explicit application. Use an isolated populated V3 schema to verify the V4 upgrade independently. Browser capture uses an isolated packaged app and fixture trip coordinates. Live provider validation is separate from required builds and consumes no quota in CI.
+
+## Intelligence verification
+
+The database-independent suite covers scoring and coverage, exact monetary projections, fixed-stop routing, tie-breaking, missing coordinates and bounded alternatives. The MySQL profile verifies owner scope, CSRF, application and replay, stale snapshots, route ordering and preservation of actual payments. A separate disposable populated V4 upgrade verifies the V5 defaults and financial and ownership preservation. Browser fixtures exercise provider-disabled workflows across the four supported widths and two themes.

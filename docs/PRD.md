@@ -41,3 +41,7 @@ Private operations require ownership or explicit role checks on the server. Erro
 ## Phases 8–10 delivered scope
 
 Authenticated travelers can manage and review mapped trip locations, get clearly labeled local distances and optionally ask configured private providers for places and road routes. Weather forecasts cover seven destination-local days when the noncommercial provider is enabled. Travel DNA uses voluntarily provided preferences and the traveler's own saved activities to explain and apply recommendations. A provider outage leaves core planning and the local map available. The existing public showcase is unchanged. [Provider policy](API_STRATEGY.md#phase-810-provider-configuration)
+
+## Phases 11–14 acceptance
+
+A traveler can inspect weighted readiness and its evidence coverage, compare a budget scenario against the saved ledger, preview a route around fixed appointments, and review alternatives for a disruption. An approved change revalidates the current trip in a transaction. Missing locations, opening hours and forecasts remain unknown. Forecast and route decisions continue to work with optional providers disabled. [Intelligence](INTELLIGENCE_ENGINE_WALKTHROUGH.md)

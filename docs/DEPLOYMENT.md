@@ -28,3 +28,7 @@ The `mysql` profile reads `TRIPCRAFT_DB_URL`, `TRIPCRAFT_DB_USERNAME` and `TRIPC
 ## Optional geographic configuration
 
 The authenticated workspace runs with every external service off. Review attribution, permitted retention, charging and privacy before enabling an optional service. Configure trusted private HTTPS origins and optional secrets through server environment settings and leave the hosted weather adapter disabled unless eligibility is confirmed. Plan quotas across all processes before increasing replica count. [Provider settings and limits](API_STRATEGY.md#phase-810-provider-configuration)
+
+## Decision-support operation
+
+Intelligence features require the existing persistence profile. Their local calculations need neither API credentials nor a provider. Proposal tokens follow the existing single-instance authenticated session requirement. A restart or expired session requires a fresh preview. Validate the V5 migration against a backed-up staging copy in future launch reviews.

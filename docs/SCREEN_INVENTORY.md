@@ -55,3 +55,12 @@ The existing landing page and sample itinerary preserve their Phase 1 designs. L
 | Trip weather | Trip tabs | Check a forecast day, review current temperature, daily conditions and advisories |
 | Travel DNA | Account | Save or clear optional ranking preferences and private notes |
 | Activity recommendations | Trip tabs | Review the reasons for a suggestion and choose a date before adding it |
+
+## Intelligent travel screens
+
+| Screen | Main action |
+| --- | --- |
+| TripCraft Intelligence | Review readiness, coverage, budget forecast, route opportunity and checks |
+| SmartBudget | Compare saved and hypothetical values, then optionally confirm the trip budget and reserve |
+| RouteIQ | Fix or unlock an activity, review a day’s distance and time order, then confirm a valid proposal |
+| Adaptive Plan B | Report or review a disruption, compare ranked alternatives, and accept or dismiss a preview |
