@@ -59,7 +59,7 @@ class MySqlPersistenceIT {
         }
     }
 
-    private static Map<String, String> connectionProperties() {
+    static Map<String, String> connectionProperties() {
         if (!TEST_URL.matches("jdbc:mysql://(?:localhost|127\\.0\\.0\\.1)(?::[0-9]+)?/tripcraft_test(?:_[a-z0-9_]+)?")
                 || !TEST_USER.matches("tripcraft_test(?:_[a-z0-9_]+)?")) {
             throw new IllegalArgumentException("Integration tests require a dedicated loopback tripcraft_test schema and test user");
@@ -90,7 +90,7 @@ class MySqlPersistenceIT {
         try (var connection = dataSource.getConnection()) {
             assertThat(connection.getMetaData().getDatabaseProductVersion()).startsWith("8.4.");
         }
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("2");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("3");
         assertThat(flyway.validateWithResult().validationSuccessful).isTrue();
         assertThat(flyway.migrate().migrationsExecuted).isZero();
     }

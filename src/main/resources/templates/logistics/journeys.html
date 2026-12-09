@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head('Transportation', 'Your private TripCraft workspace.', '/css/workspace.css')}"></head>
+<body>
+<header th:replace="~{fragments/workspace :: header}"></header>
+<div class="wrap workspace-layout">
+  <aside th:replace="~{fragments/workspace :: rail(${trip.archived ? 'archived' : 'active'})}"></aside>
+  <main id="main" class="workspace-content">
+    <nav th:replace="~{fragments/workspace :: tripTabs(${trip}, 'transportation')}"></nav>
+    <div class="workspace-title">
+      <div><h1>Transportation</h1><p class="secondary-copy">Review your departure and arrival times in their local time zones.</p></div>
+      <a class="button" th:unless="${trip.archived}" th:href="@{/trips/{tripId}/transportation/new(tripId=${trip.id})}">Add journey</a>
+    </div>
+    <p th:replace="~{fragments/workspace :: notice}"></p>
+    <p class="feedback" th:if="${trip.archived}">Archived trip. Restore it to make changes.</p>
+    <section class="panel empty-state" th:if="${journeys.isEmpty()}"><h2>No journeys planned</h2><p class="empty-copy">Add a flight, train, or another way to get around.</p></section>
+    <ol class="entry-list entry-timeline" th:unless="${journeys.isEmpty()}">
+      <li class="panel entry-row" th:each="row : ${journeys}">
+        <div class="entry-time"><svg th:replace="~{fragments/site :: icon('route')}"></svg><span th:text="${#strings.replace(#strings.capitalize(#strings.toLowerCase(row.form.mode.name())), '_', ' ')}"></span></div>
+        <div class="entry-main"><h2 th:text="|${row.form.origin} → ${row.form.destination}|"></h2>
+          <dl class="entry-facts">
+            <div><dt>Departure</dt><dd th:text="|${#temporals.format(row.form.departure,'dd MMM uuuu HH:mm')} · ${row.form.departureZone}|"></dd></div>
+            <div><dt>Arrival</dt><dd th:text="|${#temporals.format(row.form.arrival,'dd MMM uuuu HH:mm')} · ${row.form.arrivalZone}|"></dd></div>
+            <div th:unless="${#strings.isEmpty(row.form.carrier)}"><dt>Carrier</dt><dd th:text="${row.form.carrier}"></dd></div>
+            <div th:unless="${#strings.isEmpty(row.form.reference)}"><dt>Booking reference</dt><dd th:text="${row.form.reference}"></dd></div>
+          </dl>
+          <p class="trip-notes" th:unless="${#strings.isEmpty(row.form.notes)}" th:text="${row.form.notes}"></p>
+          <div class="actions" th:unless="${trip.archived}">
+          <a class="button subtle" th:href="@{/trips/{tripId}/transportation/{id}/edit(tripId=${trip.id},id=${row.id})}">Edit</a>
+          <a th:href="@{/trips/{tripId}/transportation/{id}/remove(tripId=${trip.id},id=${row.id})}">Remove</a>
+        </div>
+        </div>
+        <div class="trip-amount"><strong th:text="${trip.currency.format(row.form.cost)}"></strong><p class="pill" th:text="${row.form.state.label}"></p></div>
+      </li>
+    </ol>
+  </main>
+</div>
+</body>
+</html>

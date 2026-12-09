@@ -8,6 +8,8 @@ TripCraft's visual identity pairs a destination photograph with a compact itiner
 
 ## Journeys and navigation
 
+Overview, Itinerary, Accommodation, Transportation and Budget share one trip navigation. Timeline rows show dates and booking status alongside exact amounts. Budget separates the two balances and gives overruns a text warning. Links and forms support the main flows without JavaScript.
+
 The private workspace pairs a desktop sidebar with wrapping navigation on smaller screens. A trip overview presents destination, dates, status, exact budget and notes before contextual actions. Archived trips use a separate list with an explicit restore action. Login and registration use the existing destination photography and semantic theme tokens. Forms keep labeled native controls and show a summary for server validation. A stale version page directs users back to the latest record.
 
 | Traveler goal | Path through the interface | Return point |

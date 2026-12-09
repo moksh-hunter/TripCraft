@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head(${entryId == null ? 'Add activity' : 'Edit activity'}, 'Your private TripCraft workspace.', '/css/workspace.css')}"></head>
+<body>
+<header th:replace="~{fragments/workspace :: header}"></header>
+<div class="wrap workspace-layout">
+  <aside th:replace="~{fragments/workspace :: rail(${trip.archived ? 'archived' : 'active'})}"></aside>
+  <main id="main" class="workspace-content">
+    <nav th:replace="~{fragments/workspace :: tripTabs(${trip}, 'itinerary')}"></nav>
+    <h1 th:text="${entryId == null ? 'Add activity' : 'Edit activity'}"></h1>
+    <form class="panel narrow form-stack" method="post" th:object="${activityForm}"
+          th:action="${entryId == null} ? @{/trips/{tripId}/itinerary(tripId=${trip.id})} : @{/trips/{tripId}/itinerary/{id}/edit(tripId=${trip.id},id=${entryId})}">
+      <div th:replace="~{fragments/workspace :: errors}"></div>
+      <input type="hidden" th:if="${entryId != null}" th:field="*{version}">
+      <div class="entry-field"><label for="title">Activity title</label><input id="title" type="text" th:field="*{title}" maxlength="120" required></div>
+      <div class="entry-field"><label for="day">Activity day</label><input id="day" type="date" th:field="*{day}" th:min="${trip.start}" th:max="${trip.end}" required></div>
+      <div class="field-grid">
+        <div class="entry-field"><label for="start">Start time</label><input id="start" type="time" th:field="*{start}" required></div>
+        <div class="entry-field"><label for="end">End time</label><input id="end" type="time" th:field="*{end}" required></div>
+      </div>
+      <div class="field-grid">
+        <div class="entry-field"><label for="category">Category</label><select id="category" th:field="*{category}" required><option th:each="option : ${categories}" th:value="${option}" th:text="${option.label}"></option></select></div>
+        <div class="entry-field"><label for="priority">Priority</label><select id="priority" th:field="*{priority}" required><option th:each="option : ${priorities}" th:value="${option}" th:text="${option.label}"></option></select></div>
+      </div>
+      <div class="field-grid">
+        <div class="entry-field"><label for="state">Status</label><select id="state" th:field="*{state}" required><option th:each="option : ${states}" th:value="${option}" th:text="${option.label}"></option></select></div>
+        <div class="entry-field"><label for="cost">Estimated cost</label><input id="cost" type="number" th:field="*{cost}" min="0" max="999999999999999.99" step="0.01" inputmode="decimal" required></div>
+      </div>
+      <div class="entry-field"><label for="location">Location</label><input id="location" type="text" th:field="*{location}" maxlength="200"></div>
+      <div class="entry-field"><label for="notes">Notes</label><textarea id="notes" th:field="*{notes}" maxlength="2000" rows="4"></textarea></div>
+      <div class="actions"><button class="button" type="submit" th:text="${entryId == null ? 'Add activity' : 'Save changes'}"></button>
+        <a class="button subtle" th:href="@{/trips/{tripId}/itinerary(tripId=${trip.id})}">Cancel</a></div>
+    </form>
+  </main>
+</div>
+</body>
+</html>

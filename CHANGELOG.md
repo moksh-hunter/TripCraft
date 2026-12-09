@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Phases 5–7
+
+- Added owner-scoped day-wise activities with priorities, status, reordering and overlap warnings.
+- Added stays with calendar-night costing and journeys with explicit endpoint time zones.
+- Added an exact budget dashboard and filtered expense ledger, with planned totals separate from recorded payments.
+- Added Flyway V3 for the core records, a coordinated trip workspace, and source-linked walkthroughs.
+
 ### Phases 3 and 4 · 2026-12-08
 
 - Added Spring Security form login and registration, BCrypt, bounded login throttling, session rotation, CSRF, profile editing and password changes.

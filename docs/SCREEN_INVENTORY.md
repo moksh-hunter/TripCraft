@@ -1,6 +1,6 @@
 # Screen inventory
 
-The public showcase is available in every profile. Phases 3 and 4 deliver sign-in, registration, My trips, archived trips, create and edit forms, trip overview, account profile, password change, and the 403/404/409 views. The private workspace appears only with a MySQL profile. Other screens below remain planned.
+The public showcase is available in every profile. The private workspace appears only with a MySQL profile. Phases 3–7 deliver account management, saved trips, the day-wise itinerary, accommodation and transportation screens, budget dashboard, searchable expense ledger, and confirmation views. Provider and advanced planning screens remain planned.
 
 Core screens deliver the private planner through Phase 7. The first release of each screen shows only actions supported by that milestone. The visual acceptance gates in [testing](TESTING.md) apply to every row.
 

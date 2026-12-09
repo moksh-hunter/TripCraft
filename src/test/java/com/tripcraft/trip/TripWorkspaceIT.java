@@ -2,6 +2,7 @@ package com.tripcraft.trip;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.tripcraft.TripCraftApplication;
 import java.math.BigDecimal;
 import java.net.CookieManager;
 import java.net.CookiePolicy;
@@ -27,7 +28,10 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.WebApplicationType;
+import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.util.TestPropertyValues;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -53,6 +57,10 @@ class TripWorkspaceIT {
     @AfterEach
     void deleteFixtures() {
         for (String email : fixtures) {
+            for (String table : List.of("expense", "activity", "accommodation", "transportation")) {
+                database.update("DELETE FROM " + table + " WHERE trip_id IN "
+                        + "(SELECT t.id FROM trip t JOIN app_user u ON u.id=t.owner_id WHERE u.normalized_email=?)", email);
+            }
             database.update("DELETE FROM trip WHERE owner_id = (SELECT id FROM app_user WHERE normalized_email = ?)", email);
             database.update("DELETE FROM app_user WHERE normalized_email = ?", email);
         }
@@ -201,6 +209,194 @@ class TripWorkspaceIT {
         } catch (OptimisticLockingFailureException conflict) {
             return false;
         }
+    }
+
+    @Test
+    void itineraryOrdersMovesWarnsAndRejectsInvalidOrStaleChanges() throws Exception {
+        Browser owner = registeredBrowser();
+        String trip = coreTrip(owner, "Itinerary");
+        String itinerary = trip + "/itinerary";
+        var first = activity("Museum morning", "2027-02-12", "09:00", "10:30", "10.25");
+        var second = activity("Market walk", "2027-02-12", "10:00", "11:00", "20.50");
+        assertThat(save(owner, itinerary, first).statusCode()).isEqualTo(302);
+        assertThat(save(owner, itinerary, second).statusCode()).isEqualTo(302);
+        assertThat(save(owner, itinerary, activity("Out of range", "2027-02-11", "09:00", "10:00", "0")).body())
+                .contains("Choose a day within this trip");
+        assertThat(save(owner, itinerary, activity("Zero length", "2027-02-12", "09:00", "09:00", "0")).body())
+                .contains("must end later on the same day");
+        String list = owner.get(itinerary).body();
+        assertThat(list).contains("Some activities overlap", "30.75", "Museum morning", "Market walk");
+        long museum = entryId(trip, "activity", "title", "Museum morning");
+        long market = entryId(trip, "activity", "title", "Market walk");
+        assertThat(owner.post(itinerary + "/" + market + "/reorder", csrf(list, Map.of("version", "0", "direction", "UP"))).statusCode())
+                .isEqualTo(302);
+        String reordered = owner.get(itinerary).body();
+        assertThat(reordered.indexOf("Market walk")).isLessThan(reordered.indexOf("Museum morning"));
+        var moved = new LinkedHashMap<>(second);
+        moved.put("day", "2027-02-13");
+        moved.put("state", "SKIPPED");
+        moved.put("version", "0");
+        assertThat(owner.post(itinerary + "/" + market + "/edit", csrf(reordered, moved)).statusCode()).isEqualTo(409);
+        moved.put("version", "1");
+        assertThat(owner.post(itinerary + "/" + market + "/edit", csrf(reordered, moved)).statusCode()).isEqualTo(302);
+        assertThat(owner.get(itinerary).body()).doesNotContain("Some activities overlap", "Market walk");
+        assertThat(owner.get(itinerary + "?day=2027-02-13").body()).contains("Market walk", "Skipped");
+        String remove = itinerary + "/" + museum + "/remove";
+        String confirm = owner.get(remove).body();
+        assertThat(confirm).contains("Remove entry?");
+        assertThat(owner.post(remove, csrf(confirm, Map.of("version", "1"))).statusCode()).isEqualTo(302);
+        assertThat(owner.get(itinerary).body()).contains("No activities yet");
+    }
+
+    @Test
+    void logisticsUsesOccupiedNightsExactRatesAndEndpointTimeZones() throws Exception {
+        Browser owner = registeredBrowser();
+        String trip = coreTrip(owner, "Travel logistics");
+        String accommodation = trip + "/accommodation";
+        String transportation = trip + "/transportation";
+        var stay = stay("Palace stay", "2027-02-12", "2027-02-14", "100.25");
+        assertThat(save(owner, accommodation, stay).statusCode()).isEqualTo(302);
+        assertThat(save(owner, accommodation, stay("Second stay", "2027-02-14", "2027-02-15", "50")).statusCode()).isEqualTo(302);
+        assertThat(save(owner, accommodation, stay("No nights", "2027-02-12", "2027-02-12", "10")).body())
+                .contains("by at least one night");
+        assertThat(owner.get(accommodation).body()).contains("2 nights", "200.50", "Second stay");
+
+        var journey = journey("Jaipur", "Dubai", "2027-02-12T13:00", "2027-02-12T12:00", "Asia/Dubai", "25.75");
+        assertThat(save(owner, transportation, journey).statusCode()).isEqualTo(302);
+        assertThat(owner.get(transportation).body()).contains("Dubai", "12:00", "Asia/Dubai", "25.75");
+        assertThat(save(owner, transportation,
+                journey("Jaipur", "Dubai", "2027-02-12T13:00", "2027-02-12T11:00", "Asia/Dubai", "25.75")).body())
+                .contains("Arrival must occur after departure");
+        long stayId = entryId(trip, "accommodation", "title", "Palace stay");
+        long journeyId = entryId(trip, "transportation", "origin", "Jaipur");
+        var stayEdit = new LinkedHashMap<>(stay);
+        stayEdit.put("version", "998");
+        var journeyEdit = new LinkedHashMap<>(journey);
+        journeyEdit.put("version", "998");
+        assertThat(owner.post(accommodation + "/" + stayId + "/edit", csrf(owner.get(accommodation).body(), stayEdit)).statusCode()).isEqualTo(409);
+        assertThat(owner.post(transportation + "/" + journeyId + "/edit", csrf(owner.get(transportation).body(), journeyEdit)).statusCode()).isEqualTo(409);
+        var shorter = new LinkedHashMap<>(trip("No early travel", "IN", "1000"));
+        shorter.put("start", "2027-02-13");
+        shorter.put("version", "0");
+        shorter.put("status", "PLANNED");
+        assertThat(owner.post(trip + "/edit", csrf(owner.get(trip + "/edit").body(), shorter)).body())
+                .contains("The new dates would exclude");
+    }
+
+    @Test
+    void ledgerKeepsEstimatesSeparatePreservesLinkedPaymentsAndRecalculates() throws Exception {
+        Browser owner = registeredBrowser();
+        String trip = coreTrip(owner, "Budget reconciliation");
+        String budget = trip + "/budget";
+        String lodging = trip + "/accommodation";
+        assertThat(save(owner, lodging, stay("Riad", "2027-02-12", "2027-02-14", "300.25")).statusCode()).isEqualTo(302);
+        long stayId = entryId(trip, "accommodation", "title", "Riad");
+        assertThat(save(owner, trip + "/itinerary", activity("Admission", "2027-02-12", "09:00", "10:00", "20.25")).statusCode()).isEqualTo(302);
+        assertThat(save(owner, trip + "/transportation", journey("Jaipur", "Delhi", "2027-02-12T09:00", "2027-02-12T10:00",
+                "Asia/Kolkata", "25.75")).statusCode()).isEqualTo(302);
+        assertThat(save(owner, budget, expense("Reserve", "PLANNED_EXTRA", "EMERGENCY", "10.50", "", UUID.randomUUID())).statusCode()).isEqualTo(302);
+        UUID submission = UUID.randomUUID();
+        var payment = expense("Deposit", "ACTUAL", "ACCOMMODATION", "1100.50", "ACCOMMODATION:" + stayId, submission);
+        assertThat(save(owner, budget, payment).statusCode()).isEqualTo(302);
+        assertThat(save(owner, budget, payment).statusCode()).isEqualTo(302);
+        assertThat(owner.get(budget).body()).contains("657", "1,100.50", "343", "−₹100.50", "110.1% spent", "Actual spending exceeds");
+        long expenseId = entryId(trip, "expense", "title", "Deposit");
+        String removeStay = lodging + "/" + stayId + "/remove";
+        assertThat(owner.post(removeStay, csrf(owner.get(removeStay).body(), Map.of("version", "0"))).statusCode()).isEqualTo(302);
+        assertThat(owner.get(budget + "?kind=ACTUAL&category=ACCOMMODATION&q=Deposit").body())
+                .contains("56.50", "1,100.50", "Stay · Riad").doesNotContain(">Reserve</h3>");
+        try (var restarted = new SpringApplicationBuilder(TripCraftApplication.class)
+                .web(WebApplicationType.NONE).profiles("mysql-test")
+                .initializers(context -> TestPropertyValues.of(MySqlPersistenceIT.connectionProperties()).applyTo(context))
+                .run()) {
+            JdbcTemplate persisted = restarted.getBean(JdbcTemplate.class);
+            assertThat(persisted.queryForObject("SELECT amount FROM expense WHERE id=?", BigDecimal.class, expenseId))
+                    .isEqualByComparingTo("1100.50");
+            assertThat(persisted.queryForObject("SELECT source_label FROM expense WHERE id=? AND accommodation_id IS NULL",
+                    String.class, expenseId)).isEqualTo("Stay · Riad");
+        }
+        var edited = new LinkedHashMap<>(expense("Deposit", "ACTUAL", "ACCOMMODATION", "110.75", "", submission));
+        edited.put("version", "0");
+        String edit = budget + "/" + expenseId + "/edit";
+        String token = owner.get(edit).body();
+        assertThat(owner.post(edit, csrf(token, edited)).statusCode()).isEqualTo(409);
+        edited.put("version", "1");
+        assertThat(owner.post(edit, csrf(token, edited)).statusCode()).isEqualTo(302);
+        assertThat(owner.get(budget).body()).contains("889.25", "Stay · Riad");
+        String removeExpense = budget + "/" + expenseId + "/remove";
+        assertThat(owner.post(removeExpense, csrf(owner.get(removeExpense).body(), Map.of("version", "2"))).statusCode()).isEqualTo(302);
+        assertThat(owner.get(budget).body()).doesNotContain(">Deposit</h3>");
+        var currency = new LinkedHashMap<>(trip("Currency change", "JP", "1000"));
+        currency.put("status", "PLANNED");
+        currency.put("version", "0");
+        currency.put("currencyConfirmed", "true");
+        assertThat(owner.post(trip + "/edit", csrf(owner.get(trip + "/edit").body(), currency)).body())
+                .contains("dependent travel and ledger entries");
+    }
+
+    @Test
+    void coreNestedRoutesRejectForeignOrMismatchedEntriesAndArchivedWrites() throws Exception {
+        Browser owner = registeredBrowser();
+        Browser stranger = registeredBrowser();
+        String parent = coreTrip(owner, "Owner");
+        String other = coreTrip(owner, "Other owned trip");
+        String foreign = coreTrip(stranger, "Foreign trip");
+        assertThat(save(owner, parent + "/itinerary", activity("Private activity", "2027-02-12", "09:00", "10:00", "0")).statusCode()).isEqualTo(302);
+        assertThat(save(owner, parent + "/accommodation", stay("Private stay", "2027-02-12", "2027-02-13", "0")).statusCode()).isEqualTo(302);
+        assertThat(save(owner, parent + "/transportation",
+                journey("Private origin", "Delhi", "2027-02-12T09:00", "2027-02-12T10:00", "Asia/Kolkata", "0")).statusCode()).isEqualTo(302);
+        assertThat(save(owner, parent + "/budget", expense("Private expense", "ACTUAL", "FOOD", "1", "", UUID.randomUUID())).statusCode()).isEqualTo(302);
+        var routes = Map.of("itinerary", entryId(parent, "activity", "title", "Private activity"),
+                "accommodation", entryId(parent, "accommodation", "title", "Private stay"),
+                "transportation", entryId(parent, "transportation", "origin", "Private origin"),
+                "budget", entryId(parent, "expense", "title", "Private expense"));
+        for (var route : routes.entrySet()) {
+            String section = "/" + route.getKey();
+            String entry = "/" + route.getValue();
+            assertThat(stranger.get(parent + section).statusCode()).isEqualTo(404);
+            assertThat(owner.get(other + section + entry + "/edit").statusCode()).isEqualTo(404);
+            assertThat(stranger.get(foreign + section + entry + "/remove").statusCode()).isEqualTo(404);
+            assertThat(stranger.post(foreign + section + entry + "/remove",
+                    csrf(stranger.get(foreign).body(), Map.of("version", "0"))).statusCode()).isEqualTo(404);
+            assertThat(owner.post(parent + section + entry + "/remove", Map.of("version", "0")).statusCode()).isEqualTo(403);
+        }
+        assertThat(owner.post(parent + "/archive", csrf(owner.get(parent).body(), Map.of("version", "0"))).statusCode()).isEqualTo(302);
+        assertThat(owner.get(parent + "/budget").body()).contains("Private expense", "Archived trip");
+        assertThat(owner.post(parent + "/budget/" + routes.get("budget") + "/remove",
+                csrf(owner.get(parent).body(), Map.of("version", "0"))).statusCode()).isEqualTo(409);
+    }
+
+    private String coreTrip(Browser owner, String name) throws Exception {
+        return location(owner.post("/trips", csrf(owner.get("/trips/new").body(), trip(name, "IN", "1000"))));
+    }
+
+    private long entryId(String trip, String table, String column, String text) {
+        long tripId = Long.parseLong(trip.substring(trip.lastIndexOf('/') + 1));
+        return database.queryForObject("SELECT id FROM " + table + " WHERE trip_id=? AND " + column + "=?",
+                Long.class, tripId, text);
+    }
+
+    private static HttpResponse<String> save(Browser browser, String path, Map<String, String> form) throws Exception {
+        return browser.post(path, csrf(browser.get(path + "/new").body(), form));
+    }
+
+    private static Map<String, String> activity(String title, String day, String start, String end, String cost) {
+        return Map.of("title", title, "day", day, "start", start, "end", end, "category", "CULTURE",
+                "priority", "HIGH", "state", "PLANNED", "cost", cost);
+    }
+
+    private static Map<String, String> stay(String title, String checkIn, String checkOut, String rate) {
+        return Map.of("title", title, "checkIn", checkIn, "checkOut", checkOut, "rate", rate, "kind", "HOTEL", "state", "BOOKED");
+    }
+
+    private static Map<String, String> journey(String origin, String destination, String start, String end, String zone, String cost) {
+        return Map.of("origin", origin, "destination", destination, "departure", start, "arrival", end,
+                "departureZone", "Asia/Kolkata", "arrivalZone", zone, "mode", "TRAIN", "state", "BOOKED", "cost", cost);
+    }
+
+    private static Map<String, String> expense(String title, String kind, String category, String amount, String source, UUID submission) {
+        return Map.of("title", title, "kind", kind, "category", category, "amount", amount,
+                "date", "2027-02-11", "source", source, "submission", submission.toString());
     }
 
     private Browser registeredBrowser() throws Exception {

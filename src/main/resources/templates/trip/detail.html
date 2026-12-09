@@ -6,6 +6,7 @@
 <div class="wrap workspace-layout">
   <aside th:replace="~{fragments/workspace :: rail(${trip.archived ? 'archived' : 'active'})}"></aside>
   <main id="main" class="workspace-content">
+    <nav th:replace="~{fragments/workspace :: tripTabs(${trip}, 'overview')}"></nav>
     <p><a th:href="@{/trips(archived=${trip.archived})}">Back to trips</a></p>
     <p th:replace="~{fragments/workspace :: notice}"></p>
     <div class="trip-cover">
@@ -26,7 +27,7 @@
       <div class="actions">
         <a class="button" th:unless="${trip.archived}" th:href="@{/trips/{id}/edit(id=${trip.id})}">Edit trip</a>
         <form th:action="@{/trips/{id}/duplicate(id=${trip.id})}" method="post">
-          <input type="hidden" name="version" th:value="${trip.version}"><button class="button subtle" type="submit">Duplicate trip</button>
+          <input type="hidden" name="version" th:value="${trip.version}"><button class="button subtle" aria-describedby="copy-policy" type="submit">Duplicate trip</button>
         </form>
         <form th:unless="${trip.archived}" th:action="@{/trips/{id}/archive(id=${trip.id})}" method="post">
           <input type="hidden" name="version" th:value="${trip.version}"><button class="button subtle" type="submit">Archive trip</button>
@@ -36,6 +37,7 @@
         </form>
       </div>
     </section>
+    <p id="copy-policy" class="field-hint spaced">A duplicate copies the trip details and budget. Start a new itinerary and ledger for the copy.</p>
     <section class="panel spaced" th:unless="${#strings.isEmpty(trip.notes)}"><h2>Notes</h2><p class="trip-notes" th:text="${trip.notes}"></p></section>
   </main>
 </div>

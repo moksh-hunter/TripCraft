@@ -1,5 +1,11 @@
 # Learning notes
 
+## Phases 5–7 · Schedules and ledgers
+
+- Follow a child form from its browser fields through ownership, locking, and the repository. Compare trip-row serialization with child-row optimistic versions. [Itinerary walkthrough](ITINERARY_WALKTHROUGH.md)
+- Distinguish calendar nights from elapsed travel time, and compare journeys only after resolving their endpoint zones. [Travel logistics walkthrough](TRAVEL_LOGISTICS_WALKTHROUGH.md)
+- Compare changing an estimate with editing an actual payment. Follow a linked payment through reference removal and verify that its ledger amount survives. [Budget engine walkthrough](BUDGET_ENGINE_WALKTHROUGH.md)
+
 ## Phases 3 and 4 · Private MVC workflows
 
 - Follow the authentication token from the security filter into the provider and back as a saved security context. Observe the cookie rotation and CSRF token changes in an isolated browser session. [Security walkthrough](SECURITY_WALKTHROUGH.md)

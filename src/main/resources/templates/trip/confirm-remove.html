@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head('Confirm removal', 'Your private TripCraft workspace.', '/css/workspace.css')}"></head>
+<body>
+<header th:replace="~{fragments/workspace :: header}"></header>
+<div class="wrap workspace-layout">
+  <aside th:replace="~{fragments/workspace :: rail(${trip.archived ? 'archived' : 'active'})}"></aside>
+  <main id="main" class="workspace-content">
+    <nav th:replace="~{fragments/workspace :: tripTabs(${trip}, ${section})}"></nav>
+    <section class="panel narrow">
+      <h1>Remove entry?</h1><p th:text="|${entryTitle} will be removed from this view and any current totals.|"></p>
+      <p>Payments linked to a travel record stay in the ledger when that travel record is removed.</p>
+      <form class="actions" method="post" th:action="@{${removePath}}">
+        <input type="hidden" name="version" th:value="${version}">
+        <button type="submit" class="button">Remove entry</button>
+        <a class="button subtle" th:href="@{/trips/{id}/{section}(id=${trip.id},section=${section})}">Cancel</a>
+      </form>
+    </section>
+  </main>
+</div>
+</body>
+</html>

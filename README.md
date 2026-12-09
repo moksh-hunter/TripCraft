@@ -6,7 +6,7 @@
 
 TripCraft is designed for a traveler who wants to answer two questions in one place. What is planned for each day, and how much of the trip budget is left? Its core workflow connects a private itinerary, accommodation and transportation estimates, and a record of actual payments.
 
-**Project status — Phases 3–4 authentication and trip management.** The public Jaipur showcase runs without MySQL by default. Activate the MySQL profile for registration, session sign-in, profile management and private saved trips with search, filters, archiving and restoration. Both modes preserve INR for India, USD for other destinations, and system, light and dark themes.
+**Project status — Phases 5–7 core planner.** The public Jaipur showcase runs without MySQL by default. Activate the MySQL profile for private saved trips, a day-wise itinerary, accommodation, transportation, and a budget dashboard with an expense ledger. Both modes preserve INR for India, USD for other destinations, and system, light and dark themes.
 
 ## Run locally
 
@@ -46,6 +46,7 @@ To run against a development database, activate the `mysql` Spring profile and s
 | [Learning notes](docs/LEARNING_NOTES.md) | Spring concepts, worked examples and interview prompts |
 | [Spring Boot walkthrough](docs/SPRING_BOOT_WALKTHROUGH.md) · [Persistence walkthrough](docs/PERSISTENCE_WALKTHROUGH.md) | Source-linked runtime and database internals |
 | [Security walkthrough](docs/SECURITY_WALKTHROUGH.md) · [Trip management walkthrough](docs/TRIP_MANAGEMENT_WALKTHROUGH.md) | Filter chain, session security and private trip workflow |
+| [Itinerary](docs/ITINERARY_WALKTHROUGH.md) · [Travel logistics](docs/TRAVEL_LOGISTICS_WALKTHROUGH.md) · [Budget](docs/BUDGET_ENGINE_WALKTHROUGH.md) | Day order and conflicts, booking estimates, payments and exact totals |
 | [Contributor instructions](AGENTS.md) · [Changelog](CHANGELOG.md) | Working agreements and delivered changes |
 
 ## Technology plan

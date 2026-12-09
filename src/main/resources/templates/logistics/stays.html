@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head('Accommodation', 'Your private TripCraft workspace.', '/css/workspace.css')}"></head>
+<body>
+<header th:replace="~{fragments/workspace :: header}"></header>
+<div class="wrap workspace-layout">
+  <aside th:replace="~{fragments/workspace :: rail(${trip.archived ? 'archived' : 'active'})}"></aside>
+  <main id="main" class="workspace-content">
+    <nav th:replace="~{fragments/workspace :: tripTabs(${trip}, 'accommodation')}"></nav>
+    <div class="workspace-title">
+      <div><h1>Accommodation</h1><p class="secondary-copy">Plan occupied nights and estimated lodging costs.</p></div>
+      <a class="button" th:unless="${trip.archived}" th:href="@{/trips/{tripId}/accommodation/new(tripId=${trip.id})}">Add stay</a>
+    </div>
+    <p th:replace="~{fragments/workspace :: notice}"></p>
+    <p class="feedback" th:if="${trip.archived}">Archived trip. Restore it to make changes.</p>
+    <section class="panel empty-state" th:if="${stays.isEmpty()}"><h2>No stays planned</h2><p class="empty-copy">Add a hotel, apartment, or other place to stay.</p></section>
+    <ul class="entry-list" th:unless="${stays.isEmpty()}">
+      <li class="panel entry-row" th:each="row : ${stays}">
+        <div class="entry-time"><svg th:replace="~{fragments/site :: icon('bed')}"></svg><span th:text="|${row.nights} ${row.nights == 1 ? 'night' : 'nights'}|"></span></div>
+        <div class="entry-main"><h2 th:text="${row.form.title}"></h2>
+          <p class="card-meta" th:text="${#strings.capitalize(#strings.toLowerCase(row.form.kind.name()))}"></p>
+          <p th:if="${!#strings.isEmpty(row.form.location)}" th:text="${row.form.location}"></p>
+          <dl class="entry-facts">
+            <div><dt>Check-in</dt><dd th:text="${row.form.checkIn + (row.form.checkInTime == null ? '' : ' · ' + row.form.checkInTime)}"></dd></div>
+            <div><dt>Check-out</dt><dd th:text="${row.form.checkOut + (row.form.checkOutTime == null ? '' : ' · ' + row.form.checkOutTime)}"></dd></div>
+            <div><dt>Nightly rate</dt><dd th:text="${trip.currency.format(row.form.rate)}"></dd></div>
+            <div th:unless="${#strings.isEmpty(row.form.reference)}"><dt>Booking reference</dt><dd th:text="${row.form.reference}"></dd></div>
+          </dl>
+          <p class="trip-notes" th:unless="${#strings.isEmpty(row.form.notes)}" th:text="${row.form.notes}"></p>
+          <div class="actions" th:unless="${trip.archived}">
+          <a class="button subtle" th:href="@{/trips/{tripId}/accommodation/{id}/edit(tripId=${trip.id},id=${row.id})}">Edit</a>
+          <a th:href="@{/trips/{tripId}/accommodation/{id}/remove(tripId=${trip.id},id=${row.id})}">Remove</a>
+        </div>
+        </div>
+        <div class="trip-amount"><strong th:text="${trip.currency.format(row.estimate)}"></strong><p class="pill" th:text="${row.form.state.label}"></p></div>
+      </li>
+    </ul>
+  </main>
+</div>
+</body>
+</html>

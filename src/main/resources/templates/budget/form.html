@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head(${entryId == null ? 'Add expense' : 'Edit expense'}, 'Your private TripCraft workspace.', '/css/workspace.css')}"></head>
+<body>
+<header th:replace="~{fragments/workspace :: header}"></header>
+<div class="wrap workspace-layout">
+  <aside th:replace="~{fragments/workspace :: rail(${trip.archived ? 'archived' : 'active'})}"></aside>
+  <main id="main" class="workspace-content">
+    <nav th:replace="~{fragments/workspace :: tripTabs(${trip}, 'budget')}"></nav>
+    <h1 th:text="${entryId == null ? 'Add expense' : 'Edit expense'}"></h1>
+    <form class="panel narrow form-stack" method="post" th:object="${expenseForm}"
+          th:action="${entryId == null} ? @{/trips/{tripId}/budget(tripId=${trip.id})} : @{/trips/{tripId}/budget/{id}/edit(tripId=${trip.id},id=${entryId})}">
+      <div th:replace="~{fragments/workspace :: errors}"></div>
+      <input type="hidden" th:if="${entryId != null}" th:field="*{version}">
+      <input type="hidden" th:field="*{submission}">
+      <div class="entry-field"><label for="title">Expense title</label><input id="title" type="text" th:field="*{title}" maxlength="120" required></div>
+      <div class="field-grid">
+        <div class="entry-field"><label for="kind">Entry type</label><select id="kind" th:field="*{kind}" required><option th:each="option : ${kinds}" th:value="${option}" th:text="${option.label}"></option></select></div>
+        <div class="entry-field"><label for="category">Category</label><select id="category" th:field="*{category}" required><option th:each="option : ${categories}" th:value="${option}" th:text="${option.label}"></option></select></div>
+      </div>
+      <div class="field-grid">
+        <div class="entry-field"><label for="date">Expense date</label><input id="date" type="date" th:field="*{date}" required></div>
+        <div class="entry-field"><label for="amount">Amount</label><input id="amount" type="number" th:field="*{amount}" min="0.01" max="999999999999999.99" step="0.01" inputmode="decimal" required></div>
+      </div>
+      <div class="entry-field"><label for="source">Travel record (optional)</label>
+        <select id="source" th:field="*{source}"><option value="">None</option><option th:each="choice : ${sources}" th:value="${choice.value}" th:text="${choice.label}"></option></select>
+        <p class="field-hint">Link an actual payment to a stay, journey or activity. Its estimate is tracked separately.</p>
+      </div>
+      <div class="entry-field"><label for="notes">Notes</label><textarea id="notes" th:field="*{notes}" maxlength="2000" rows="4"></textarea></div>
+      <div class="actions"><button class="button" type="submit" th:text="${entryId == null ? 'Add expense' : 'Save changes'}"></button>
+        <a class="button subtle" th:href="@{/trips/{tripId}/budget(tripId=${trip.id})}">Cancel</a></div>
+    </form>
+  </main>
+</div>
+</body>
+</html>
