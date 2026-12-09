@@ -28,8 +28,18 @@ class PlaceSearch {
         public String getLabel() { return label; }
     }
 
-    private final RestClient search;
-    private final RestClient nearby;
+    @FunctionalInterface
+    interface GeocodingProvider {
+        List<Place> lookup(String query);
+    }
+
+    @FunctionalInterface
+    interface PlaceDiscoveryProvider {
+        List<Place> discover(Coordinates point, Category category);
+    }
+
+    private final GeocodingProvider search;
+    private final PlaceDiscoveryProvider nearby;
     private final ProviderCache<String, List<Place>> searches;
     private final ProviderCache<Nearby, List<Place>> places;
 
@@ -41,6 +51,16 @@ class PlaceSearch {
     }
 
     PlaceSearch(RestClient search, RestClient nearby, Clock clock) {
+        this(search == null ? null : query -> parseSearch(search.get()
+                        .uri("/search?format=jsonv2&limit=8&q={query}", query).retrieve().body(List.class)),
+                nearby == null ? null : (point, category) -> {
+                    String query = "[out:json][timeout:3];node(around:1500," + point.latitude() + "," + point.longitude()
+                            + ")" + category.filter + "[name];out 12;";
+                    return parseNearby(nearby.get().uri("/api/interpreter?data={query}", query).retrieve().body(Map.class));
+                }, clock);
+    }
+
+    private PlaceSearch(GeocodingProvider search, PlaceDiscoveryProvider nearby, Clock clock) {
         this.search = search;
         this.nearby = nearby;
         searches = new ProviderCache<>(clock, Duration.ofSeconds(1), Duration.ofHours(24), Duration.ofHours(24), 100);
@@ -70,8 +90,7 @@ class PlaceSearch {
         if (search == null) {
             return ProviderCache.Result.disabled();
         }
-        return searches.fetch(term.toLowerCase(Locale.ROOT), () -> parseSearch(search.get()
-                .uri("/search?format=jsonv2&limit=8&q={query}", term).retrieve().body(List.class)));
+        return searches.fetch(term.toLowerCase(Locale.ROOT), () -> search.lookup(term));
     }
 
     ProviderCache.Result<List<Place>> nearby(Coordinates point, Category category) {
@@ -81,11 +100,7 @@ class PlaceSearch {
         if (point == null || category == null) {
             return ProviderCache.Result.unavailable();
         }
-        return places.fetch(new Nearby(point, category), () -> {
-            String query = "[out:json][timeout:3];node(around:1500," + point.latitude() + "," + point.longitude()
-                    + ")" + category.filter + "[name];out 12;";
-            return parseNearby(nearby.get().uri("/api/interpreter?data={query}", query).retrieve().body(Map.class));
-        });
+        return places.fetch(new Nearby(point, category), () -> nearby.discover(point, category));
     }
 
     static List<Place> parseSearch(Object payload) {

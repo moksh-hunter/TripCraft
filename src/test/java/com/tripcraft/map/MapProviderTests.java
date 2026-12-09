@@ -7,10 +7,12 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import com.tripcraft.integration.ProviderCache.State;
 import java.math.BigDecimal;
 import java.time.Clock;
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
@@ -58,5 +60,47 @@ class MapProviderTests {
         assertThat(route.minutes()).isEqualTo(5.5);
         assertThat(TripRoutes.parse(Map.of("features", List.of()))).isNull();
         assertThatIllegalArgumentException().isThrownBy(() -> TripRoutes.parse(Map.of("features", List.of(Map.of("geometry", Map.of())))));
+    }
+
+    @Test
+    void sendsOnlyRequestedModeAndOrderedCoordinates() {
+        var builder = RestClient.builder().baseUrl("https://routing.example.test");
+        var server = MockRestServiceServer.bindTo(builder).build();
+        server.expect(requestTo("https://routing.example.test/v2/directions/cycling-regular/geojson"))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(content().json("{\"coordinates\":[[77.2,28.6],[77.21,28.61]]}"))
+                .andRespond(withSuccess("""
+                        {"features":[{"geometry":{"type":"LineString","coordinates":[[77.2,28.6],[77.21,28.61]]},
+                        "properties":{"summary":{"distance":1020,"duration":330}}}]}
+                        """, MediaType.APPLICATION_JSON));
+        var planner = new MapLocations.Day(LocalDate.of(2026, 12, 9), List.of(
+                new MapLocations.Pin(MapLocations.Kind.ACTIVITY, 1, 0, "First", new Coordinates(28.6, 77.2)),
+                new MapLocations.Pin(MapLocations.Kind.ACTIVITY, 2, 0, "Second", new Coordinates(28.61, 77.21))));
+        var service = new TripRoutes(builder.build());
+        assertThat(service.calculate(planner, TripRoutes.Mode.CYCLING, false).route()).isNull();
+        var routed = service.calculate(planner, TripRoutes.Mode.CYCLING, true);
+        assertThat(routed.state()).isEqualTo(State.AVAILABLE);
+        assertThat(routed.route().kilometers()).isEqualTo(1.02);
+        server.verify();
+    }
+
+    @Test
+    void nearbyShowsActualNamedNodesAndTreatsMissingDataAsUnavailable() {
+        var builder = RestClient.builder().baseUrl("https://nearby.example.test");
+        var server = MockRestServiceServer.bindTo(builder).build();
+        server.expect(request -> {
+                    assertThat(request.getURI().getPath()).isEqualTo("/api/interpreter");
+                    assertThat(request.getURI().getQuery())
+                            .isEqualTo("data=[out:json][timeout:3];node(around:1500,28.6,77.2)[amenity=restaurant][name];out 12;");
+                })
+                .andRespond(withSuccess("""
+                        {"elements":[{"type":"node","lat":28.6,"lon":77.2,"tags":{"name":"Fixture cafe"}}]}
+                        """, MediaType.APPLICATION_JSON));
+        var discovery = new PlaceSearch(null, builder.build(), Clock.systemUTC());
+        assertThat(discovery.nearby(null, PlaceSearch.Category.FOOD).state()).isEqualTo(State.UNAVAILABLE);
+        assertThat(discovery.nearby(new Coordinates(28.6, 77.2), PlaceSearch.Category.FOOD).value())
+                .containsExactly(new PlaceSearch.Place("Fixture cafe", new Coordinates(28.6, 77.2)));
+        assertThatIllegalArgumentException().isThrownBy(() -> PlaceSearch.parseNearby(Map.of()));
+        server.verify();
     }
 }
