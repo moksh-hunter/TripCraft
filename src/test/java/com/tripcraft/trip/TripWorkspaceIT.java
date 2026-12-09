@@ -493,12 +493,12 @@ class TripWorkspaceIT {
         assertThat(owner.post(route + "/lock/" + fixed, csrf(page, Map.of("day", day, "version", "1", "locked", "true")))
                 .statusCode()).isEqualTo(302);
         String preview = owner.post(route, csrf(page, Map.of("day", day))).body();
-        assertThat(preview).contains("Apply route changes", "straight-line");
-        assertThat(database.queryForObject("SELECT starts_at FROM activity WHERE id=?", String.class, second)).startsWith("09:00");
+        assertThat(preview).contains("Apply route changes", "straight-line", "07:00–07:45", "08:00–08:45", "09:00–09:45");
+        assertThat(activityTime(second)).isEqualTo(java.time.LocalTime.of(9, 0));
         String apply = trip + "/intelligence/apply";
         assertThat(owner.post(apply, csrf(preview, Map.of("ticket", planningTicket(preview)))).statusCode()).isEqualTo(302);
-        assertThat(database.queryForObject("SELECT starts_at FROM activity WHERE id=?", String.class, second)).startsWith("08:00");
-        assertThat(database.queryForObject("SELECT starts_at FROM activity WHERE id=?", String.class, fixed)).startsWith("07:00");
+        assertThat(activityTime(second)).isEqualTo(java.time.LocalTime.of(8, 0));
+        assertThat(activityTime(fixed)).isEqualTo(java.time.LocalTime.of(7, 0));
         assertThat(save(owner, trip + "/budget", expense("Actual payment", "ACTUAL", "ACTIVITIES", "5.50", "", UUID.randomUUID()))
                 .statusCode()).isEqualTo(302);
         String plan = trip + "/plan-b";
@@ -518,6 +518,12 @@ class TripWorkspaceIT {
         var matcher = Pattern.compile("name=\"ticket\" value=\"([^\"]+)\"").matcher(html);
         assertThat(matcher.find()).as("preview contains a server-issued ticket").isTrue();
         return matcher.group(1);
+    }
+
+    private java.time.LocalTime activityTime(long activity) {
+        var calendar = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"));
+        return database.queryForObject("SELECT starts_at FROM activity WHERE id=?",
+                (row, index) -> row.getTime(1, calendar).toLocalTime(), activity);
     }
 
     private String coreTrip(Browser owner, String name) throws Exception {

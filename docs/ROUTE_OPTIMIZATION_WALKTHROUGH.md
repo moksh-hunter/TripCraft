@@ -5,3 +5,5 @@
 Each proposed block keeps the original time window, existing positional gaps and each activity's duration. Fixed activities retain their day, order and time. Real journey commitments are preserved and local time must map unambiguously to the trip zone. Missing coordinates, overlapping slots, manually out-of-order schedules, or inability to find a shorter feasible sequence yield an unchanged itinerary and an explanation. Before-and-after Leaflet views use dashed straight-line segments. The workspace links to Map Explorer for ordinary place and route inspection. TripCraft does not infer travel duration from these distances.
 
 Confirming a preview rechecks the owned snapshot under a trip lock, computes the same proposal and applies versioned itinerary changes in one transaction.
+
+JDBC projections use Hibernate's configured UTC JDBC calendar. The reader converts activities and stays to the same local time values the itinerary forms display. Journeys keep their UTC timeline for overlap checks against activities in the trip zone. This keeps preview and application times consistent on Windows and Linux.
