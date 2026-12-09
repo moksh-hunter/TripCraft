@@ -56,7 +56,7 @@ public class BudgetLedger {
                 ), paid AS (
                     SELECT source_kind, source_id, SUM(amount) AS amount FROM payment_rows
                     WHERE source_id IS NOT NULL GROUP BY source_kind, source_id
-                ), lines AS (
+                ), ledger_rows AS (
                     SELECT p.category, p.amount AS planned_amount, 0 AS spent,
                            LEAST(p.amount,COALESCE(paid.amount,0)) AS credit
                     FROM planned p LEFT JOIN paid ON paid.source_kind=p.source_kind AND paid.source_id=p.id
@@ -64,7 +64,7 @@ public class BudgetLedger {
                     SELECT category, 0, amount, 0 FROM payment_rows
                 )
                 SELECT category, SUM(planned_amount) AS estimate, SUM(spent) AS actual, SUM(credit) AS credited
-                FROM lines GROUP BY category
+                FROM ledger_rows GROUP BY category
                 """, (row) -> {
                     groups.put(Category.valueOf(row.getString("category")),
                             new Line(row.getBigDecimal("estimate"), row.getBigDecimal("actual"), row.getBigDecimal("credited")));
