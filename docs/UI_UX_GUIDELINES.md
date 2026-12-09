@@ -69,3 +69,7 @@ Serve responsive AVIF/WebP with an appropriate fallback, intrinsic dimensions an
 ## Working with maps, forecasts and preferences
 
 Map Explorer pairs the visual view with a location list and visible coordinates. Selecting an activity location focuses the map. Marker popups use plain text and support the companion list. Separate provider road distances from local straight-line estimates. Identify forecast availability and freshness next to the conditions. Recommendation cards show plain-language evidence and an explicit itinerary date and action. Preserve labels, keyboard focus and light, dark and system themes.
+
+## Intelligent travel workspace
+
+Readiness and evidence coverage use separate labels. Unknowns appear with explanatory text and accessible links. Budget comparisons pair exact amounts with their forecast assumptions. RouteIQ shows original and proposed activity order with dashed straight-line previews when coordinates exist. Plan B identifies the evidence source and presents a clear confirmation or dismissal. Every workflow follows the existing trip theme and navigation.

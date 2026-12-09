@@ -65,3 +65,7 @@ The sample workspace uses a compact destination cover and a section index with r
 ## Geographic workspace
 
 Map Explorer and Travel DNA use the existing workspace typography, themes, forms and panels. Grid columns become a single flow on narrow screens. Preserve map/lists in document order and make the selected marker discoverable through the text alternative. Forecast icons supplement condition text.
+
+## Decision-support components
+
+Use text-labeled evidence meters, tabular financial values, explicit confirmation buttons and activity timelines. Place descriptive status labels next to warning and conflict evidence. The existing workspace tokens and light, dark and system themes apply throughout.

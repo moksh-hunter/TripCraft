@@ -71,6 +71,8 @@ public class Trip {
     private LocalDate endDate;
     @Column(nullable = false, precision = 19, scale = 4)
     private BigDecimal budget;
+    @Column(nullable = false, precision = 19, scale = 4)
+    private BigDecimal emergencyReserve = BigDecimal.ZERO;
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(nullable = false, length = 16, columnDefinition = "VARCHAR(16)")
@@ -122,6 +124,10 @@ public class Trip {
         }
         if (currencyCode != details.currency() && !currencyConfirmed) {
             throw new IllegalArgumentException("Review the budget and confirm the new currency. Amounts are never converted.");
+        }
+        if (emergencyReserve.compareTo(details.budget()) > 0
+                || emergencyReserve.signum() > 0 && currencyCode != details.currency()) {
+            throw new IllegalArgumentException("Adjust the emergency reserve in SmartBudget before changing the budget or currency.");
         }
         apply(details);
         status = next;
@@ -195,6 +201,20 @@ public class Trip {
     public LocalDate getEndDate() { return endDate; }
 
     public BigDecimal getBudget() { return budget; }
+
+    public BigDecimal getEmergencyReserve() { return emergencyReserve; }
+
+    public long getVersion() { return version; }
+
+    public void applyBudget(BigDecimal amount, BigDecimal reserve) {
+        BigDecimal next = TripInputs.amount(amount);
+        BigDecimal allocation = TripInputs.amount(reserve);
+        if (allocation.compareTo(next) > 0) {
+            throw new IllegalArgumentException("The emergency reserve must fit within the trip budget.");
+        }
+        budget = next;
+        emergencyReserve = allocation;
+    }
 
     public Instant getCreatedAt() { return createdAt; }
 

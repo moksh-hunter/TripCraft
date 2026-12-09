@@ -58,6 +58,7 @@ class Activity extends TripEntry {
     @Column(precision = 19, scale = 4)
     private BigDecimal estimatedCost;
     private long displayOrder;
+    private boolean routeLocked;
 
     protected Activity() {
     }
@@ -102,6 +103,8 @@ class Activity extends TripEntry {
     LocalTime start() { return startsAt; }
     LocalTime end() { return endsAt; }
     State state() { return state; }
+    boolean routeLocked() { return routeLocked; }
+    void lockRoute(boolean locked) { routeLocked = locked; }
     long order() { return displayOrder; }
     void reorder(long order) { displayOrder = order; }
 }

@@ -98,3 +98,7 @@ Only the authenticated owner can create or revoke a share. Generate its opaque t
 The `map`, `weather` and `personalization` modules run only in persistence profiles. Map coordinates use owner-scoped JDBC projections and update the same optimistic version as JPA edits. The map and weather controllers complete database reads before optional remote calls. `integration` provides fixed-origin RestClient transport, bounded payloads, rate limiting and short-lived caching. Leaflet assets are served locally. Travel DNA is an account-owned entity, and recommendation application uses the existing itinerary transaction and mutation rules.
 
 [Map](MAP_EXPLORER_WALKTHROUGH.md) · [Weather](WEATHER_INTEGRATION_WALKTHROUGH.md) · [Personalization](PERSONALIZATION_WALKTHROUGH.md)
+
+## Intelligent travel engines
+
+Owner-scoped JDBC projections and the existing budget aggregate produce an immutable trip snapshot. Intelligence runs independently of mutation, SmartBudget uses BigDecimal and source-linked payment credits, and RouteIQ uses a bounded local distance matrix. Plan B coordinates their results and Travel DNA. The planning coordinator holds no database transaction while rendering or waiting for external services. Authenticated previews use short-lived server-side proposals. Applying one locks the trip and checks scope, snapshot, and individual activity versions before committing. [Adaptive Plan B](ADAPTIVE_PLAN_B_WALKTHROUGH.md)

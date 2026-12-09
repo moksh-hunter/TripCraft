@@ -1,0 +1,30 @@
+@import url("maps.css");
+
+.planning h1 { margin-top: .55em; }
+.planning-nav { display: flex; gap: .45rem .8rem; flex-wrap: wrap; margin-block: 1rem 1.5rem; }
+.planning-nav a { padding: .45rem .7rem; border-radius: .6rem; }
+.planning-nav a[aria-current] { font-weight: 700; border: 1px solid currentColor; }
+.planning-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 1rem; }
+.planning-grid .panel { min-width: 0; }
+.planning .metric { font-size: clamp(1.35rem, 3vw, 2.4rem); font-weight: 700; }
+.planning-form label { display: grid; gap: .25rem; min-width: 0; }
+.planning-form select, .planning-form input { width: 100%; }
+.planning .table-wrap { overflow-x: auto; }
+.analysis-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.analysis-table :is(th, td) { text-align: start; padding: .65rem .45rem; border-bottom: 1px solid color-mix(in srgb, currentColor 25%, transparent); }
+.analysis-table td { text-align: end; }
+.readiness-bars, .plan-findings { display: grid; gap: .8rem; list-style: none; padding: 0; }
+.readiness-bars li { display: grid; grid-template-columns: 6.8rem minmax(3rem, 1fr) minmax(7rem, 1fr); align-items: center; gap: .55rem; font-size: .9rem; }
+.readiness-bars meter { width: 100%; accent-color: #0f766e; }
+.plan-findings li { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: .75rem; align-items: start; padding: .5rem 0; }
+.plan-status { width: fit-content; padding: .18rem .45rem; border: 1px solid currentColor; border-radius: .4rem; font-weight: 700; font-size: .82rem; }
+.plan-findings li[data-status=CONFLICT] .plan-status { border-width: 2px; }
+.plan-timeline { display: grid; gap: .7rem; padding-inline-start: 1.4rem; }
+.plan-timeline li span { display: block; }
+.plan-map { height: 18rem; margin-block: .7rem; border-radius: .7rem; border: 1px solid currentColor; isolation: isolate; background: repeating-linear-gradient(0deg, transparent 0 39px, #78969630 40px), repeating-linear-gradient(90deg, transparent 0 39px, #78969630 40px); }
+@media (max-width: 950px) { .planning-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 460px) {
+  .readiness-bars li { grid-template-columns: minmax(4rem, 1fr) minmax(0, 1fr); }
+  .readiness-bars li span:last-child { grid-column: 1 / -1; }
+  .plan-findings li { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
+}

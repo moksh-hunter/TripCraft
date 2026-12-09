@@ -430,6 +430,102 @@ class TripWorkspaceIT {
         assertThat(owner.get(preference).body()).doesNotContain("Private stairs note");
     }
 
+    @Test
+    void planningPreviewsAreOwnerScopedNonDestructiveAndSingleUse() throws Exception {
+        Browser owner = registeredBrowser();
+        Browser outsider = registeredBrowser();
+        String trip = coreTrip(owner, "Planning security");
+        String smart = trip + "/smart-budget";
+        String apply = trip + "/intelligence/apply";
+        String initial = owner.get(smart).body();
+        assertThat(initial).contains("SmartBudget");
+        assertThat(owner.get(trip + "/intelligence").body()).contains("Assessment coverage", "Insufficient evidence");
+        assertThat(outsider.get(trip + "/plan-b").statusCode()).isEqualTo(404);
+        assertThat(owner.post(smart, Map.of("budget", "1200")).statusCode()).isEqualTo(403);
+        var form = Map.of("budget", "1200", "percentReserve", "10");
+        var preview = owner.post(smart, csrf(initial, form));
+        assertThat(preview.statusCode()).isEqualTo(200);
+        assertThat(preview.body()).contains("Current and scenario", "120.00");
+        long tripId = Long.parseLong(trip.substring(trip.lastIndexOf('/') + 1));
+        assertThat(database.queryForObject("SELECT budget FROM trip WHERE id=?", java.math.BigDecimal.class, tripId))
+                .isEqualByComparingTo("1000");
+        var submission = csrf(preview.body(), Map.of("ticket", planningTicket(preview.body())));
+        assertThat(outsider.post(apply, csrf(outsider.get("/trips").body(), Map.of("ticket", planningTicket(preview.body()))))
+                .statusCode()).isEqualTo(404);
+        try (var pool = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            var first = pool.submit(() -> owner.post(apply, submission).statusCode());
+            var second = pool.submit(() -> owner.post(apply, submission).statusCode());
+            assertThat(List.of(first.get(), second.get())).containsExactlyInAnyOrder(302, 409);
+        }
+        assertThat(database.queryForObject("SELECT budget FROM trip WHERE id=?", java.math.BigDecimal.class, tripId))
+                .isEqualByComparingTo("1200");
+        assertThat(database.queryForObject("SELECT emergency_reserve FROM trip WHERE id=?", java.math.BigDecimal.class, tripId))
+                .isEqualByComparingTo("120");
+        var stale = owner.post(smart, csrf(owner.get(smart).body(), Map.of("budget", "1300")));
+        assertThat(save(owner, trip + "/itinerary", activity("New schedule", "2027-02-12", "09:00", "10:00", "25"))
+                .statusCode()).isEqualTo(302);
+        assertThat(owner.post(apply, csrf(stale.body(), Map.of("ticket", planningTicket(stale.body()))))
+                .statusCode()).isEqualTo(409);
+        assertThat(database.queryForObject("SELECT budget FROM trip WHERE id=?", java.math.BigDecimal.class, tripId))
+                .isEqualByComparingTo("1200");
+    }
+
+    @Test
+    void routeAndPlanBApplyAtomicallyWithoutChangingFixedSlotsOrRecordedPayments() throws Exception {
+        Browser owner = registeredBrowser();
+        String trip = coreTrip(owner, "Route and disruption");
+        String day = "2027-02-12";
+        for (int index = 0; index < 3; index++) {
+            assertThat(save(owner, trip + "/itinerary", activity("Stop " + index, day,
+                    "0" + (7 + index) + ":00", "0" + (7 + index) + ":45", "20")).statusCode()).isEqualTo(302);
+        }
+        String map = trip + "/map";
+        long fixed = entryId(trip, "activity", "title", "Stop 0");
+        long first = entryId(trip, "activity", "title", "Stop 1");
+        long second = entryId(trip, "activity", "title", "Stop 2");
+        for (var point : Map.of(fixed, ".25", first, ".02", second, ".22").entrySet()) {
+            assertThat(owner.post(map + "/ACTIVITY/" + point.getKey(), csrf(owner.get(map).body(),
+                    Map.of("day", day, "version", "0", "latitude", "0", "longitude", point.getValue()))).statusCode()).isEqualTo(302);
+        }
+        String route = trip + "/route-iq";
+        String page = owner.get(route).body();
+        assertThat(page).contains("RouteIQ");
+        assertThat(owner.post(route + "/lock/" + fixed, csrf(page, Map.of("day", day, "version", "1", "locked", "true")))
+                .statusCode()).isEqualTo(302);
+        String preview = owner.post(route, csrf(page, Map.of("day", day))).body();
+        assertThat(preview).contains("Apply route changes", "straight-line", "07:00–07:45", "08:00–08:45", "09:00–09:45");
+        assertThat(activityTime(second)).isEqualTo(java.time.LocalTime.of(9, 0));
+        String apply = trip + "/intelligence/apply";
+        assertThat(owner.post(apply, csrf(preview, Map.of("ticket", planningTicket(preview)))).statusCode()).isEqualTo(302);
+        assertThat(activityTime(second)).isEqualTo(java.time.LocalTime.of(8, 0));
+        assertThat(activityTime(fixed)).isEqualTo(java.time.LocalTime.of(7, 0));
+        assertThat(save(owner, trip + "/budget", expense("Actual payment", "ACTUAL", "ACTIVITIES", "5.50", "", UUID.randomUUID()))
+                .statusCode()).isEqualTo(302);
+        String plan = trip + "/plan-b";
+        var options = owner.post(plan, csrf(owner.get(plan).body(), Map.of("issue", "CANCELLATION", "activity", String.valueOf(second))));
+        assertThat(options.statusCode()).isEqualTo(200);
+        assertThat(options.body()).contains("Traveler report", "Skip Stop 2");
+        String ticket = planningTicket(options.body());
+        assertThat(owner.post(apply, csrf(options.body(), Map.of("ticket", ticket))).statusCode()).isEqualTo(302);
+        assertThat(owner.post(apply, csrf(options.body(), Map.of("ticket", ticket))).statusCode()).isEqualTo(409);
+        assertThat(database.queryForObject("SELECT state FROM activity WHERE id=?", String.class, second)).isEqualTo("SKIPPED");
+        long paid = entryId(trip, "expense", "title", "Actual payment");
+        assertThat(database.queryForObject("SELECT amount FROM expense WHERE id=?", java.math.BigDecimal.class, paid))
+                .isEqualByComparingTo("5.50");
+    }
+
+    private static String planningTicket(String html) {
+        var matcher = Pattern.compile("name=\"ticket\" value=\"([^\"]+)\"").matcher(html);
+        assertThat(matcher.find()).as("preview contains a server-issued ticket").isTrue();
+        return matcher.group(1);
+    }
+
+    private java.time.LocalTime activityTime(long activity) {
+        var calendar = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"));
+        return database.queryForObject("SELECT starts_at FROM activity WHERE id=?",
+                (row, index) -> row.getTime(1, calendar).toLocalTime(), activity);
+    }
+
     private String coreTrip(Browser owner, String name) throws Exception {
         return location(owner.post("/trips", csrf(owner.get("/trips/new").body(), trip(name, "IN", "1000"))));
     }

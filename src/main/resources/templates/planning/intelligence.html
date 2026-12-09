@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head('TripCraft Intelligence', 'Plan your trip with TripCraft.', '/css/planning.css')}"></head>
+<body>
+<header th:replace="~{fragments/workspace :: header}"></header>
+<div class="wrap workspace-layout">
+  <aside th:replace="~{fragments/workspace :: rail(${trip.archived ? 'archived' : 'active'})}"></aside>
+  <main id="main" class="workspace-content planning">
+    <nav th:replace="~{fragments/workspace :: tripTabs(${trip}, 'intelligence')}"></nav>
+    <nav th:replace="~{fragments/planning :: navigation(${trip}, 'intelligence')}"></nav>
+    <p th:replace="~{fragments/workspace :: notice}"></p>
+    <h1>TripCraft Intelligence</h1>
+    <p th:text="${trip.name}"></p>
+    <div class="planning-grid">
+      <section class="panel">
+        <h2>Trip readiness</h2>
+        <dl class="trip-facts">
+          <div><dt>Readiness</dt><dd class="metric" th:text="${assessment.readiness == null ? 'Insufficient evidence' : assessment.readiness + '%'}"></dd></div>
+          <div><dt>Assessment coverage</dt><dd class="metric" th:text="|${assessment.coverage}%|"></dd></div>
+        </dl>
+        <p>A planning estimate based on your saved trip and any fresh cached forecasts.</p>
+      </section>
+      <section class="panel">
+        <h2>Budget and route</h2>
+        <dl class="trip-facts">
+          <div><dt>Projected total</dt><dd th:text="|${trip.currency} ${#numbers.formatDecimal(forecast.projected, 1, 'COMMA', 2, 'POINT')}|"></dd></div>
+          <div><dt>Route opportunity</dt><dd th:text="${route.improved ? #numbers.formatDecimal(route.savingsKm,1,2) + ' km shorter straight-line route' : 'No verified improvement'}"></dd></div>
+        </dl>
+        <p th:if="${disruption.name() != 'DETECTED'}"><a th:href="@{/trips/{id}/plan-b(id=${trip.id})}" th:text="|Review Plan B · ${disruption.label}|"></a></p>
+      </section>
+    </div>
+    <section class="panel spaced">
+      <h2>Readiness by area</h2>
+      <ul class="readiness-bars">
+        <li th:each="item : ${assessment.dimensions}">
+          <span th:text="${item.dimension.label}"></span>
+          <meter min="0" max="100" th:value="${item.coverage}" th:attr="aria-label=|${item.dimension.label} evidence coverage|"></meter>
+          <span th:text="|${item.coverage}% coverage · ${item.readiness == null ? 'Unknown readiness' : item.readiness + '% observed readiness'}|"></span>
+        </li>
+      </ul>
+    </section>
+    <section class="panel spaced">
+      <h2>Planning checks</h2>
+      <ul class="plan-findings">
+        <li th:each="finding : ${assessment.findings}" th:attr="data-status=${finding.status.name()}">
+          <span class="plan-status" th:text="${#strings.capitalize(#strings.replace(#strings.toLowerCase(finding.status.name()), '_', ' '))}"></span>
+          <div>
+            <strong th:text="${finding.explanation}"></strong>
+            <p th:if="${finding.day != null}" th:text="${finding.day}"></p>
+            <a th:if="${finding.status.name() != 'PASS' and finding.status.name() != 'NOT_APPLICABLE'}"
+               th:href="@{/trips/{id}/{section}(id=${trip.id},section=${finding.target},day=${finding.day})}" th:text="${finding.recommendation}"></a>
+            <a th:if="${finding.record != null and !trip.archived and (finding.target == 'itinerary' or finding.target == 'accommodation' or finding.target == 'transportation')}"
+               th:href="@{/trips/{id}/{section}/{record}/edit(id=${trip.id},section=${finding.target},record=${finding.record})}">Open affected record</a>
+          </div>
+        </li>
+      </ul>
+    </section>
+  </main>
+</div>
+
+</body>
+</html>

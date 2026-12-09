@@ -9,6 +9,8 @@ import java.util.List;
 interface WeatherProvider {
     ProviderCache.Result<Forecast> forecast(Coordinates point, ZoneId zone);
 
+    default Forecast freshForecast(Coordinates point, ZoneId zone) { return null; }
+
     record Forecast(Double currentTemperature, List<Day> days, String source) { }
 
     record Day(LocalDate date, Double low, Double high, Double rain, Double wind, Integer code) {

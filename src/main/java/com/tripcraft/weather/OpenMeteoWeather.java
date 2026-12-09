@@ -37,10 +37,19 @@ class OpenMeteoWeather implements WeatherProvider {
     @Override
     public ProviderCache.Result<Forecast> forecast(Coordinates point, ZoneId zone) {
         if (client == null) return ProviderCache.Result.disabled();
-        var key = new Key(Math.round(point.latitude() * 100) / 100.0, Math.round(point.longitude() * 100) / 100.0, zone);
+        var key = key(point, zone);
         return cache.fetch(key, () -> parse(client.get().uri("""
                 /v1/forecast?latitude={lat}&longitude={lng}&timezone={zone}&current=temperature_2m&daily={daily}&forecast_days=7
                 """.strip(), key.latitude, key.longitude, key.zone.getId(), VARIABLES).retrieve().body(Map.class)));
+    }
+
+    @Override
+    public Forecast freshForecast(Coordinates point, ZoneId zone) {
+        return cache.freshValue(key(point, zone));
+    }
+
+    private static Key key(Coordinates point, ZoneId zone) {
+        return new Key(Math.round(point.latitude() * 100) / 100.0, Math.round(point.longitude() * 100) / 100.0, zone);
     }
 
     static Forecast parse(Object payload) {

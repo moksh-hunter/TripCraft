@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.jdbc.core.JdbcTemplate;
+import java.util.Comparator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,39 +17,27 @@ class BudgetService {
     private final TripScope scope;
     private final ExpenseRepository expenses;
     private final BudgetLinks links;
-    private final JdbcTemplate sql;
+    private final BudgetLedger ledger;
 
-    BudgetService(TripScope scope, ExpenseRepository expenses, BudgetLinks links, JdbcTemplate sql) {
+    BudgetService(TripScope scope, ExpenseRepository expenses, BudgetLinks links, BudgetLedger ledger) {
         this.scope = scope;
         this.expenses = expenses;
         this.links = links;
-        this.sql = sql;
+        this.ledger = ledger;
     }
 
     @Transactional(readOnly = true)
     Dashboard dashboard(long actor, long tripId, Expense.Kind kind, Expense.Category category, String query, int page) {
         var trip = scope.read(actor, tripId);
-        // Aggregate each independent estimate source without multiplying rows through joins.
-        BigDecimal estimate = sql.queryForObject("""
-                SELECT COALESCE((SELECT SUM(estimated_cost) FROM activity
-                                  WHERE trip_id=? AND state <> 'SKIPPED'),0)
-                     + COALESCE((SELECT SUM(DATEDIFF(check_out,check_in)*nightly_rate) FROM accommodation
-                                  WHERE trip_id=? AND state <> 'CANCELLED'),0)
-                     + COALESCE((SELECT SUM(estimated_cost) FROM transportation
-                                  WHERE trip_id=? AND state <> 'CANCELLED'),0)
-                     + COALESCE((SELECT SUM(amount) FROM expense
-                                  WHERE trip_id=? AND kind='PLANNED_EXTRA' AND voided_at IS NULL),0)
-                """, BigDecimal.class, tripId, tripId, tripId, tripId);
-        var categories = sql.query("""
-                SELECT category, SUM(amount) AS spent FROM expense
-                WHERE trip_id=? AND kind='ACTUAL' AND voided_at IS NULL
-                GROUP BY category ORDER BY spent DESC, category
-                """, (row, index) -> new Spending(Expense.Category.valueOf(row.getString(1)), row.getBigDecimal(2)), tripId);
-        BigDecimal actual = categories.stream().map(Spending::amount).reduce(BigDecimal.ZERO, BigDecimal::add);
+        var summary = ledger.summarize(tripId, trip.getBudget());
+        var categories = summary.categories().entrySet().stream().filter(row -> row.getValue().actual().signum() > 0)
+                .map(row -> new Spending(Expense.Category.valueOf(row.getKey().name()), row.getValue().actual()))
+                .sorted(Comparator.comparing(Spending::amount).reversed().thenComparing(row -> row.category().name()))
+                .toList();
         var entries = expenses.ledger(tripId, actor, kind, category, query,
                 PageRequest.of(Math.max(0, Math.min(page, 10000)), 12))
                 .map(entry -> new Row(entry.getId(), entry.form(), entry.sourceLabel()));
-        return new Dashboard(new BudgetTotals(trip.getBudget(), estimate, actual), categories, entries);
+        return new Dashboard(summary.totals(), categories, entries);
     }
 
     @Transactional(readOnly = true)

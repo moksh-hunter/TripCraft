@@ -38,3 +38,7 @@ Phases 5–7 share the core planner review gate. The checklist covers day orderi
 ## Core and Phase 8–10 gates
 
 TripCraft v1.0 Core is the PR #5 merge commit `a501ca73afbc72e71551f9cec35db3cca79b25b9`. Both post-merge Linux jobs succeeded. Phase 8–10 review covers manual locations, optional routing and forecasts, and Travel DNA. The next implementation milestone after review is Phase 11. [Core CI](https://github.com/moksh-hunter/TripCraft/actions/runs/48322368337)
+
+## Intelligent travel review gate
+
+Phases 11–14 deliver offline-capable readiness, budget simulation, route optimization and adaptive replanning. This is the v2.0 Intelligence feature milestone. Release and later phases have separate gates. [Phase 8–10 merge](https://github.com/moksh-hunter/TripCraft/pull/6)

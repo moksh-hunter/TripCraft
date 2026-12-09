@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="navigation(trip, current)" class="planning-nav" aria-label="Planning tools">
+  <a th:href="@{/trips/{id}/intelligence(id=${trip.id})}" th:attr="aria-current=${current == 'intelligence' ? 'page' : null}">Readiness</a>
+  <a th:href="@{/trips/{id}/smart-budget(id=${trip.id})}" th:attr="aria-current=${current == 'budget' ? 'page' : null}">SmartBudget</a>
+  <a th:href="@{/trips/{id}/route-iq(id=${trip.id})}" th:attr="aria-current=${current == 'route' ? 'page' : null}">RouteIQ</a>
+  <a th:href="@{/trips/{id}/plan-b(id=${trip.id})}" th:attr="aria-current=${current == 'plan-b' ? 'page' : null}">Adaptive Plan B</a>
+</nav>
+<form th:fragment="apply(ticket, label)" th:action="@{/trips/{id}/intelligence/apply(id=${trip.id})}" method="post">
+  <input type="hidden" name="ticket" th:value="${ticket}">
+  <button class="button" type="submit" th:text="${label}"></button>
+</form>
+</body>
+</html>

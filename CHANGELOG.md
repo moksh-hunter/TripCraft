@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Phases 11–14
+
+- Added evidence-weighted trip readiness and a dedicated decision-support workspace.
+- Added exact SmartBudget forecasts, linked payment credit and an optional emergency reserve.
+- Added RouteIQ comparison with fixed activities, bounded nearest-neighbor and 2-opt optimization.
+- Added Adaptive Plan B alternatives and transactional, session-bound previews.
+- Added Flyway V5 plus four source-linked walkthroughs.
+
+
 ### Phases 8–10
 
 - Added Map Explorer with local Leaflet rendering, manual coordinates, straight-line distances and optional place discovery and road routing.

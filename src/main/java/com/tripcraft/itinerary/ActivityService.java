@@ -38,7 +38,7 @@ public class ActivityService {
                 .sorted(java.util.Comparator.comparing(Activity::start)).toList();
         Activity latest = null;
         for (Activity activity : chronological) {
-            if (latest != null && activity.start().isBefore(latest.end())) {
+            if (latest != null && ScheduleIntervals.overlap(activity.start(), activity.end(), latest.start(), latest.end())) {
                 conflicts.add(latest.getId());
                 conflicts.add(activity.getId());
             }
@@ -118,13 +118,33 @@ public class ActivityService {
     @Transactional
     public void applySuggestion(long actor, long tripId, long source, LocalDate day) {
         Trip trip = scope.write(actor, tripId);
-        var choice = sources(actor, tripId).stream().filter(entry -> entry.getId() == source).findFirst()
+        var choice = suggestionSource(actor, tripId, source);
+        addSuggestion(actor, trip, choice.form(), day, choice.start(), choice.end());
+    }
+
+    @Transactional
+    public void applyAlternative(long actor, long tripId, Suggestion expected, LocalDate date,
+                                 java.time.LocalTime start, java.time.LocalTime end) {
+        Trip trip = scope.write(actor, tripId);
+        var choice = suggestionSource(actor, tripId, expected.id());
+        if (!suggestion(choice).equals(expected)) {
+            throw new org.springframework.dao.OptimisticLockingFailureException("The saved alternative has changed.");
+        }
+        addSuggestion(actor, trip, choice.form(), date, start, end);
+    }
+
+    private Activity suggestionSource(long actor, long trip, long source) {
+        return sources(actor, trip).stream().filter(entry -> entry.getId() == source).findFirst()
                 .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND));
-        ActivityForm form = choice.form();
+    }
+
+    private void addSuggestion(long actor, Trip trip, ActivityForm form, LocalDate day,
+                               java.time.LocalTime start, java.time.LocalTime end) {
+        long tripId = trip.getId();
         if (activities.duplicateSuggestions(actor, tripId, form.title(), form.category(), form.location()) > 0) {
             throw new IllegalArgumentException("This activity is already in the itinerary.");
         }
-        var draft = new ActivityForm(form.title(), day, form.start(), form.end(), form.category(), form.location(),
+        var draft = new ActivityForm(form.title(), day, start, end, form.category(), form.location(),
                 "", form.priority(), Activity.State.PLANNED, form.cost(), null);
         activities.save(new Activity(trip, draft, nextOrder(tripId, actor, day)));
     }
@@ -145,6 +165,35 @@ public class ActivityService {
             return String.join("\n", title, category, location).toLowerCase(java.util.Locale.ROOT);
         }
     }
+
+    @Transactional
+    public void lockRoute(long actor, long tripId, long id, long version, boolean locked) {
+        scope.write(actor, tripId);
+        var entry = activities.requireOwned(actor, tripId, id);
+        entry.requireVersion(version);
+        entry.lockRoute(locked);
+    }
+
+    @Transactional
+    public void applySchedule(long actor, long tripId, List<ScheduleEdit> edits) {
+        var trip = scope.write(actor, tripId);
+        for (var edit : edits) {
+            var entry = activities.requireOwned(actor, tripId, edit.id());
+            entry.requireVersion(edit.version());
+            if (entry.state() != Activity.State.PLANNED || entry.routeLocked()) {
+                throw new IllegalArgumentException("This activity is locked or already resolved.");
+            }
+            var form = entry.form();
+            var status = edit.skip() ? Activity.State.SKIPPED : form.state();
+            long order = edit.order() != null ? edit.order()
+                    : entry.day().equals(edit.day()) ? entry.order() : nextOrder(tripId, actor, edit.day());
+            entry.apply(trip, new ActivityForm(form.title(), edit.day(), edit.start(), edit.end(), form.category(),
+                    form.location(), form.notes(), form.priority(), status, form.cost(), entry.getVersion()), order);
+        }
+    }
+
+    public record ScheduleEdit(long id, long version, LocalDate day, java.time.LocalTime start, java.time.LocalTime end,
+                               Long order, boolean skip) { }
 
     private List<Activity> ordered(long trip, long actor, LocalDate day) {
         return activities.findByTripIdAndTripOwnerIdAndActivityDayOrderByDisplayOrderAscIdAsc(trip, actor, day);

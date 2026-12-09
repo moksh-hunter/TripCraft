@@ -150,3 +150,7 @@ Next task, pending approval, is **Phase 1 · Spring Boot skeleton and foundation
 ## TripCraft v1.0 Core and Phases 8–10
 
 PR #5 merged into `main` via two-parent commit `a501ca73afbc72e71551f9cec35db3cca79b25b9`. Local `main` fast-forwarded to match the remote and both post-merge jobs passed. The branch adds a provider-off map, optional provider connections, forecasts and private explainable recommendations. The existing development database remains untouched and its connectivity is outside this milestone. [PR #5](https://github.com/moksh-hunter/TripCraft/pull/5) · [Core CI](https://github.com/moksh-hunter/TripCraft/actions/runs/48322368337)
+
+## TripCraft v2.0 Intelligence milestone
+
+PR #6 merged via the two-parent commit `29fecd28787e1adc7231f401a9a0eca2582b9167`. Local and remote main were synchronized, and post-merge CI passed. This milestone introduces Phase 11 assessment, Phase 12 SmartBudget, Phase 13 RouteIQ and Phase 14 Adaptive Plan B. [PR #6](https://github.com/moksh-hunter/TripCraft/pull/6) · [Post-merge CI](https://github.com/moksh-hunter/TripCraft/actions/runs/48334713837)
