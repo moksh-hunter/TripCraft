@@ -10,11 +10,13 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.Calendar;
 import java.util.List;
 import java.util.Map;
+import java.util.TimeZone;
 import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -55,26 +57,28 @@ class TravelReports {
         boolean schedule = type == Type.ITINERARY || type == Type.SUMMARY;
         boolean finance = type == Type.BUDGET || type == Type.SUMMARY;
         boolean group = type == Type.SETTLEMENTS || type == Type.SUMMARY;
+        // Decode schedule columns with the same JDBC calendar as Hibernate and the planning snapshot.
+        Calendar utc = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
         var info = sql.queryForObject("""
                 SELECT name,destination_label,CASE WHEN ? THEN notes ELSE '' END FROM trip WHERE id=?
                 """, (r, i) -> new Info(r.getString(1), r.getString(2), r.getString(3)), owner && schedule, id);
         var activities = schedule ? sql.query("""
                 SELECT activity_day,starts_at,ends_at,title,location,CASE WHEN ? THEN notes ELSE '' END,state
                 FROM activity WHERE trip_id=? ORDER BY activity_day,starts_at,id LIMIT ?
-                """, (r, i) -> new Entry(r.getString(1) + "  " + r.getString(2) + "–" + r.getString(3),
-                r.getString(4), r.getString(5) + " · " + r.getString(7), "", r.getString(6)), owner, id, MAX_ROWS) : List.<Entry>of();
+                """, (r, i) -> new Entry(r.getObject(1, LocalDate.class) + "  " + localTime(r, 2, utc) + "–" + localTime(r, 3, utc),
+                r.getString(4), withState(r.getString(5), r.getString(7)), "", r.getString(6)), owner, id, MAX_ROWS) : List.<Entry>of();
         var stays = schedule ? sql.query("""
                 SELECT check_in,check_out,title,location,CASE WHEN ? THEN booking_reference ELSE '' END,
                        CASE WHEN ? THEN notes ELSE '' END,state,check_in_time,check_out_time
                 FROM accommodation WHERE trip_id=? ORDER BY check_in,id LIMIT ?
-                """, (r, i) -> new Entry(dateTime(r, 1, 8) + " to " + dateTime(r, 2, 9), r.getString(3),
-                r.getString(4) + " · " + r.getString(7), r.getString(5), r.getString(6)), owner, owner, id, MAX_ROWS) : List.<Entry>of();
+                """, (r, i) -> new Entry(dateTime(r, 1, 8, utc) + " to " + dateTime(r, 2, 9, utc), r.getString(3),
+                withState(r.getString(4), r.getString(7)), r.getString(5), r.getString(6)), owner, owner, id, MAX_ROWS) : List.<Entry>of();
         var journeys = schedule ? sql.query("""
                 SELECT departure_utc,arrival_utc,departure_zone,arrival_zone,origin,destination,mode,carrier,
                        CASE WHEN ? THEN booking_reference ELSE '' END,CASE WHEN ? THEN notes ELSE '' END,state
                 FROM transportation WHERE trip_id=? ORDER BY departure_utc,id LIMIT ?
-                """, (r, i) -> new Entry(endpoint(r, 1, 3) + " to " + endpoint(r, 2, 4),
-                r.getString(5) + " to " + r.getString(6), r.getString(7) + " · " + r.getString(8) + " · " + r.getString(11),
+                """, (r, i) -> new Entry(endpoint(r, 1, 3, utc) + " to " + endpoint(r, 2, 4, utc),
+                r.getString(5) + " to " + r.getString(6), r.getString(7) + " · " + withState(r.getString(8), r.getString(11)),
                 r.getString(9), r.getString(10)), owner, owner, id, MAX_ROWS) : List.<Entry>of();
         var expenses = finance || group ? sql.query("""
                 SELECT incurred_on,title,category,amount,kind
@@ -88,13 +92,22 @@ class TravelReports {
                 type == Type.SUMMARY ? intelligence.assess(snapshots.read(actor, id), Map.of()) : null);
     }
 
-    private static String dateTime(ResultSet row, int date, int time) throws SQLException {
-        String value = row.getString(time);
-        return row.getString(date) + (value == null ? "" : " " + value);
+    private static String withState(String detail, String state) {
+        return detail.isBlank() ? state : detail + " · " + state;
     }
 
-    private static String endpoint(ResultSet row, int time, int zone) throws SQLException {
-        var local = row.getObject(time, LocalDateTime.class).atOffset(ZoneOffset.UTC)
+    private static LocalTime localTime(ResultSet row, int time, Calendar utc) throws SQLException {
+        var value = row.getTime(time, utc);
+        return value == null ? null : value.toLocalTime();
+    }
+
+    private static String dateTime(ResultSet row, int date, int time, Calendar utc) throws SQLException {
+        var value = localTime(row, time, utc);
+        return row.getObject(date, LocalDate.class) + (value == null ? "" : " " + value);
+    }
+
+    private static String endpoint(ResultSet row, int time, int zone, Calendar utc) throws SQLException {
+        var local = row.getTimestamp(time, utc).toLocalDateTime().atOffset(ZoneOffset.UTC)
                 .atZoneSameInstant(ZoneId.of(row.getString(zone)));
         return local.toLocalDate() + " " + local.toLocalTime() + " " + local.getZone().getId();
     }

@@ -718,7 +718,12 @@ class TripWorkspaceIT {
         var stay = new LinkedHashMap<>(stay("Quiet courtyard", "2027-02-12", "2027-02-13", "300"));
         stay.put("reference", "PRIVATE-REFERENCE");
         stay.put("notes", "OWNER-ONLY-STAY-NOTE");
+        stay.put("checkInTime", "13:15");
         assertThat(save(browser, trip + "/accommodation", stay).statusCode()).isEqualTo(302);
+        assertThat(save(browser, trip + "/itinerary", activity("Local activity", "2027-02-12", "10:00", "11:00", "0"))
+                .statusCode()).isEqualTo(302);
+        assertThat(save(browser, trip + "/transportation", journey("Jaipur", "Delhi", "2027-02-13T09:30",
+                "2027-02-13T13:45", "Asia/Kolkata", "0")).statusCode()).isEqualTo(302);
         assertThat(save(browser, trip + "/budget", expense("Private expense label", "ACTUAL", "FOOD", "24.53", "", UUID.randomUUID()))
                 .statusCode()).isEqualTo(302);
         assertThat(save(browser, abroad + "/budget", expense("Tokyo meal", "ACTUAL", "FOOD", "12.54", "", UUID.randomUUID()))
@@ -737,7 +742,8 @@ class TripWorkspaceIT {
         assertThat(pdf.headers().firstValue("Content-Disposition")).hasValue("attachment; filename=\"tripcraft-" + groupTripId(trip) + "-summary.pdf\"");
         assertThat(pdf.headers().firstValue("Cache-Control").orElseThrow()).contains("no-store");
         assertThat(pdfText(pdf.body())).contains("Private Jaipur report", "Quiet courtyard", "PRIVATE-REFERENCE",
-                "OWNER-ONLY-STAY-NOTE", "Private expense label", "₹24.53");
+                "OWNER-ONLY-STAY-NOTE", "Private expense label", "₹24.53", "10:00–11:00", "13:15 to 2027-02-13",
+                "09:30 Asia/Kolkata to 2027-02-13 13:45 Asia/Kolkata");
         assertThat(pdfText(viewer.browser().download(trip + "/reports/summary").body()))
                 .contains("Quiet courtyard", "₹24.53").doesNotContain("PRIVATE-REFERENCE", "OWNER-ONLY-STAY-NOTE", "Private expense label");
         assertThat(pdfText(browser.download(abroad + "/reports/budget").body())).contains("$12.54");
