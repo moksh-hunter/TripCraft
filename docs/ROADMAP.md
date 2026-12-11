@@ -42,3 +42,7 @@ TripCraft v1.0 Core is the PR #5 merge commit `a501ca73afbc72e71551f9cec35db3cca
 ## Intelligent travel review gate
 
 Phases 11–14 deliver offline-capable readiness, budget simulation, route optimization and adaptive replanning. This is the v2.0 Intelligence feature milestone. Release and later phases have separate gates. [Phase 8–10 merge](https://github.com/moksh-hunter/TripCraft/pull/6)
+
+## Group travel review gate
+
+Phases 15–17 cover registered-account collaboration, local expense obligations and in-app notifications. Phase 18 analytics, Phase 19 offline access, and Phase 20 grounded assistance are separate milestones.

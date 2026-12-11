@@ -52,16 +52,22 @@ class TripWorkspaceIT {
     @Autowired JdbcTemplate database;
     @Autowired TripRepository trips;
     @Autowired TransactionTemplate transaction;
+    @Autowired org.springframework.context.ApplicationEventPublisher events;
+    @Autowired com.tripcraft.notifications.Notifications inbox;
     private final List<String> fixtures = new ArrayList<>();
 
     @AfterEach
     void deleteFixtures() {
         for (String email : fixtures) {
-            for (String table : List.of("expense", "activity", "accommodation", "transportation")) {
+            for (String table : List.of("notification", "expense_share", "settlement", "trip_invitation", "trip_member",
+                    "expense", "activity", "accommodation", "transportation")) {
                 database.update("DELETE FROM " + table + " WHERE trip_id IN "
                         + "(SELECT t.id FROM trip t JOIN app_user u ON u.id=t.owner_id WHERE u.normalized_email=?)", email);
             }
             database.update("DELETE FROM trip WHERE owner_id = (SELECT id FROM app_user WHERE normalized_email = ?)", email);
+        }
+        for (String email : fixtures) {
+            database.update("DELETE FROM notification WHERE user_id = (SELECT id FROM app_user WHERE normalized_email = ?)", email);
             database.update("DELETE FROM travel_preference WHERE user_id = (SELECT id FROM app_user WHERE normalized_email = ?)", email);
             database.update("DELETE FROM app_user WHERE normalized_email = ?", email);
         }
@@ -525,6 +531,180 @@ class TripWorkspaceIT {
         return database.queryForObject("SELECT starts_at FROM activity WHERE id=?",
                 (row, index) -> row.getTime(1, calendar).toLocalTime(), activity);
     }
+
+    @Test
+    void invitationScopeExpiryReplayAndRoleChangesProtectSharedWorkspaces() throws Exception {
+        Browser owner = registeredBrowser();
+        var editor = groupAccount();
+        var viewer = groupAccount();
+        var outsider = groupAccount();
+        String trip = coreTrip(owner, "Shared coast trip");
+        assertThat(editor.browser().get(trip).statusCode()).isEqualTo(404);
+        long invitation = invite(owner, trip, editor, "EDITOR");
+        String inboxPath = "/group-invitations/" + invitation + "/respond";
+        assertThat(outsider.browser().post(inboxPath, csrf(outsider.browser().get("/group-invitations").body(),
+                Map.of("accept", "true"))).statusCode()).isEqualTo(404);
+        assertThat(editor.browser().post(inboxPath, Map.of("accept", "true")).statusCode()).isEqualTo(403);
+        assertThat(respond(editor, invitation, true)).isEqualTo(302);
+        assertThat(respond(editor, invitation, true)).isEqualTo(409);
+        assertThat(editor.browser().get("/trips/shared").body()).contains("Shared coast trip");
+        assertThat(editor.browser().get("/notifications").body()).contains("Trip invitation");
+        assertThat(editor.browser().get(trip).body()).contains("Shared coast trip").doesNotContain("&lt;script&gt;");
+        String smart = trip + "/smart-budget";
+        var preview = owner.post(smart, csrf(owner.get(smart).body(), Map.of("budget", "1200")));
+        var ticket = planningTicket(preview.body());
+        assertThat(respond(viewer, invite(owner, trip, viewer, "VIEWER"), true)).isEqualTo(302);
+        assertThat(owner.post(trip + "/intelligence/apply", csrf(preview.body(), Map.of("ticket", ticket))).statusCode()).isEqualTo(409);
+        for (String section : List.of("itinerary", "accommodation", "transportation", "budget", "map", "weather", "recommendations",
+                "intelligence", "smart-budget", "route-iq", "plan-b", "settlements")) {
+            assertThat(viewer.browser().get(trip + "/" + section).statusCode()).as(section).isEqualTo(200);
+        }
+        var edit = activity("Editor planning", "2027-02-12", "11:00", "12:00", "0");
+        assertThat(save(editor.browser(), trip + "/itinerary", edit).statusCode()).isEqualTo(302);
+        String viewerPage = viewer.browser().get(trip + "/itinerary").body();
+        assertThat(viewerPage).contains("Editor planning").doesNotContain(">Add activity</a>");
+        assertThat(viewer.browser().post(trip + "/itinerary", csrf(viewerPage, edit)).statusCode()).isEqualTo(403);
+        assertThat(viewer.browser().post(trip + "/route-iq", csrf(viewerPage, Map.of("day", "2027-02-12"))).statusCode()).isEqualTo(403);
+        assertThat(viewer.browser().post(trip + "/archive", csrf(viewerPage, Map.of("version", "2"))).statusCode()).isEqualTo(403);
+        assertThat(editor.browser().get(trip + "/budget/new").statusCode()).isEqualTo(403);
+        String group = trip + "/group";
+        String membership = group + "/members/" + editor.id();
+        assertThat(editor.browser().post(membership, csrf(editor.browser().get(group).body(),
+                Map.of("version", "0", "role", "OWNER"))).statusCode()).isEqualTo(403);
+        assertThat(owner.post(membership, csrf(owner.get(group).body(),
+                Map.of("version", "0", "role", "VIEWER"))).statusCode()).isEqualTo(302);
+        assertThat(editor.browser().post(trip + "/itinerary", csrf(editor.browser().get(group).body(), edit)).statusCode()).isEqualTo(403);
+        assertThat(owner.post(membership, csrf(owner.get(group).body(),
+                Map.of("version", "1", "remove", "true"))).statusCode()).isEqualTo(302);
+        assertThat(editor.browser().get(trip + "/map").statusCode()).isEqualTo(404);
+        assertThat(editor.browser().get("/trips/shared").body()).doesNotContain("Shared coast trip");
+        long expired = invite(owner, trip, outsider, "EDITOR");
+        database.update("UPDATE trip_invitation SET expires_at=DATE_SUB(UTC_TIMESTAMP(6),INTERVAL 1 DAY) WHERE id=?", expired);
+        assertThat(respond(outsider, expired, true)).isEqualTo(409);
+        long revoked = invite(owner, trip, outsider, "EDITOR");
+        assertThat(owner.post(group + "/invitations/" + revoked + "/revoke", csrf(owner.get(group).body(), Map.of())).statusCode())
+                .isEqualTo(302);
+        assertThat(respond(outsider, revoked, true)).isEqualTo(409);
+        assertThat(respond(outsider, invite(owner, trip, outsider, "VIEWER"), false)).isEqualTo(302);
+        assertThat(outsider.browser().get(trip).statusCode()).isEqualTo(404);
+    }
+
+    @Test
+    void sharesReimbursementsAndRevocationsConserveTheExistingLedger() throws Exception {
+        Browser owner = registeredBrowser();
+        var contributor = groupAccount();
+        var viewer = groupAccount();
+        String trip = coreTrip(owner, "Shared rail trip");
+        assertThat(respond(contributor, invite(owner, trip, contributor, "EDITOR"), true)).isEqualTo(302);
+        assertThat(respond(viewer, invite(owner, trip, viewer, "VIEWER"), true)).isEqualTo(302);
+        String ledger = trip + "/settlements";
+        long tripId = groupTripId(trip);
+        long ownerId = database.queryForObject("SELECT owner_id FROM trip WHERE id=?", Long.class, tripId);
+        var draft = new LinkedHashMap<>(Map.of("title", "Rail tickets", "date", "2027-02-12", "category", "TRANSPORTATION",
+                "amount", "100.00", "payer", Long.toString(ownerId), "method", "SELECTED",
+                "participants", ownerId + "," + contributor.id(), "submission", UUID.randomUUID().toString()));
+        assertThat(viewer.browser().post(ledger + "/expense", csrf(viewer.browser().get(ledger).body(), draft)).statusCode()).isEqualTo(403);
+        var form = csrf(owner.get(ledger + "/expense").body(), draft);
+        assertThat(owner.post(ledger + "/expense", form).statusCode()).isEqualTo(302);
+        assertThat(owner.post(ledger + "/expense", form).statusCode()).isEqualTo(302);
+        var page = contributor.browser().get(ledger);
+        assertThat(page.statusCode()).isEqualTo(200);
+        var half = TripCurrency.INR.format(new BigDecimal("50.00"));
+        assertThat(page.body()).contains("Rail tickets", half, "Record reimbursement");
+        assertThat(database.queryForObject("SELECT COUNT(*) FROM expense WHERE trip_id=?", Long.class, tripId)).isEqualTo(1);
+        assertThat(database.queryForObject("SELECT SUM(amount) FROM expense_share WHERE trip_id=?", BigDecimal.class, tripId))
+                .isEqualByComparingTo("100");
+        var suggested = Pattern.compile("name=\"amount\"[^>]*value=\"([^\"]+)\"").matcher(page.body());
+        assertThat(suggested.find()).as("reimbursement form provides an amount").isTrue();
+        assertThat(suggested.group(1)).isEqualTo("50.00");
+        var first = csrf(page.body(), Map.of("payer", Long.toString(contributor.id()), "recipient", Long.toString(ownerId),
+                "amount", suggested.group(1), "submission", UUID.randomUUID().toString()));
+        var second = new LinkedHashMap<>(first);
+        second.put("submission", UUID.randomUUID().toString());
+        final var editorBrowser = contributor.browser();
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var a = pool.submit(() -> editorBrowser.post(ledger, first).statusCode());
+            var b = pool.submit(() -> editorBrowser.post(ledger, second).statusCode());
+            assertThat(List.of(a.get(), b.get())).containsOnly(302);
+        }
+        assertThat(database.queryForObject("SELECT COUNT(*) FROM settlement WHERE trip_id=?", Long.class, tripId)).isEqualTo(1);
+        String savedSubmission = database.queryForObject("SELECT submission_id FROM settlement WHERE trip_id=?", String.class, tripId);
+        var replay = savedSubmission.equals(first.get("submission")) ? first : second;
+        assertThat(editorBrowser.post(ledger, replay).statusCode()).isEqualTo(302);
+        assertThat(database.queryForObject("SELECT COUNT(*) FROM settlement WHERE trip_id=?", Long.class, tripId)).isEqualTo(1);
+        assertThat(editorBrowser.get(ledger).body()).contains("Self-reported", "no outstanding group repayments");
+        assertThat(database.queryForObject("SELECT SUM(amount) FROM expense WHERE trip_id=?", BigDecimal.class, tripId))
+                .isEqualByComparingTo("100");
+        assertThat(viewer.browser().get("/notifications").body()).contains("Shared expense", "Reimbursement recorded");
+        long payment = database.queryForObject("SELECT id FROM settlement WHERE trip_id=?", Long.class, tripId);
+        assertThat(owner.post(ledger + "/" + payment + "/reverse", csrf(owner.get(ledger).body(), Map.of())).statusCode()).isEqualTo(302);
+        assertThat(owner.get(ledger).body()).contains("Reversed", half);
+        assertThat(contributor.browser().post(trip + "/group/leave", csrf(contributor.browser().get(trip + "/group").body(),
+                Map.of("version", "0"))).statusCode()).isEqualTo(302);
+        assertThat(contributor.browser().get(ledger).statusCode()).isEqualTo(404);
+        assertThat(owner.get(ledger).body()).contains(half, "Rail tickets");
+    }
+
+    @Test
+    void inboxRemindersAreRecipientScopedIdempotentAndTransactional() throws Exception {
+        var owner = groupAccount();
+        var outsider = groupAccount();
+        String trip = coreTrip(owner.browser(), "Local time reminder");
+        long tripId = groupTripId(trip);
+        var kind = com.tripcraft.notifications.TravelEvent.Kind.TRIP_START;
+        transaction.executeWithoutResult(status -> {
+            events.publishEvent(new com.tripcraft.notifications.TravelEvent(kind, "rollback-probe", tripId, 0, null));
+            status.setRollbackOnly();
+        });
+        assertThat(database.queryForObject("SELECT COUNT(*) FROM notification WHERE event_key='rollback-probe'", Long.class)).isZero();
+        java.time.Instant localTomorrow = java.time.Instant.parse("2027-02-10T20:00:00Z");
+        inbox.generateReminders(0, localTomorrow);
+        inbox.generateReminders(0, localTomorrow);
+        long notice = database.queryForObject("SELECT id FROM notification WHERE trip_id=? AND user_id=?", Long.class, tripId, owner.id());
+        assertThat(inbox.unread(owner.id())).isEqualTo(1);
+        assertThat(outsider.browser().post("/notifications/" + notice + "/read",
+                csrf(outsider.browser().get("/notifications").body(), Map.of())).statusCode()).isEqualTo(404);
+        assertThat(owner.browser().get("/notifications?filter=UNREAD").body()).contains("Trip reminder", "Local time reminder");
+        assertThat(owner.browser().post("/notifications/read-all", csrf(owner.browser().get("/notifications").body(), Map.of()))
+                .statusCode()).isEqualTo(302);
+        assertThat(inbox.unread(owner.id())).isZero();
+        assertThat(owner.browser().get("/notifications?filter=READ").body()).contains("Trip reminder");
+        String archived = coreTrip(owner.browser(), "Archived reminder");
+        assertThat(owner.browser().post(archived + "/archive", csrf(owner.browser().get(archived).body(), Map.of("version", "0")))
+                .statusCode()).isEqualTo(302);
+        inbox.generateReminders(0, localTomorrow);
+        assertThat(database.queryForObject("SELECT COUNT(*) FROM notification WHERE trip_id=?", Long.class, groupTripId(archived))).isZero();
+    }
+
+    private long invite(Browser owner, String trip, GroupAccount receiver, String role) throws Exception {
+        String group = trip + "/group";
+        assertThat(owner.post(group + "/invitations", csrf(owner.get(group).body(), Map.of("email", receiver.email(), "role", role)))
+                .statusCode()).isEqualTo(302);
+        return database.queryForObject("SELECT MAX(id) FROM trip_invitation WHERE trip_id=? AND recipient=?",
+                Long.class, groupTripId(trip), receiver.email());
+    }
+
+    private int respond(GroupAccount account, long invitation, boolean accept) throws Exception {
+        String path = "/group-invitations";
+        return account.browser().post(path + "/" + invitation + "/respond",
+                csrf(account.browser().get(path).body(), Map.of("accept", Boolean.toString(accept)))).statusCode();
+    }
+
+    private GroupAccount groupAccount() throws Exception {
+        var browser = new Browser();
+        String email = email();
+        String password = password();
+        assertThat(browser.post("/register", csrf(browser.get("/register").body(), registration(email, password))).statusCode()).isEqualTo(302);
+        signIn(browser, email, password);
+        return new GroupAccount(browser, email,
+                database.queryForObject("SELECT id FROM app_user WHERE normalized_email=?", Long.class, email));
+    }
+
+    private static long groupTripId(String path) {
+        return Long.parseLong(URI.create(path).getPath().substring(path.lastIndexOf('/') + 1));
+    }
+
+    private record GroupAccount(Browser browser, String email, long id) { }
 
     private String coreTrip(Browser owner, String name) throws Exception {
         return location(owner.post("/trips", csrf(owner.get("/trips/new").body(), trip(name, "IN", "1000"))));

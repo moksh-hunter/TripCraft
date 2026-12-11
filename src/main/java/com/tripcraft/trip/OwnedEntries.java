@@ -14,12 +14,13 @@ public interface OwnedEntries<T extends TripEntry> extends Repository<T, Long> {
 
     void delete(T entry);
 
-    Optional<T> findByIdAndTripIdAndTripOwnerId(long id, long trip, long actor);
+    Optional<T> findByIdAndTripId(long id, long trip);
 
-    List<T> findByTripIdAndTripOwnerId(long trip, long actor, Sort sort);
+    List<T> findByTripId(long trip, Sort sort);
 
-    default T requireOwned(long actor, long trip, long id) {
-        return findByIdAndTripIdAndTripOwnerId(id, trip, actor)
+    // Services authorize the trip before accessing a nested record.
+    default T requireTrip(long trip, long id) {
+        return findByIdAndTripId(id, trip)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 }

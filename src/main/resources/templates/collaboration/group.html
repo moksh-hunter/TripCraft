@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head('Trip group', 'Plan and travel together in TripCraft.', '/css/collaboration.css')}"></head>
+<body>
+<header th:replace="~{fragments/workspace :: header}"></header>
+<div class="wrap workspace-layout">
+  <aside th:replace="~{fragments/workspace :: rail('active')}"></aside>
+  <main id="main" class="workspace-content collaboration">
+    <nav th:replace="~{fragments/workspace :: tripTabs(${trip}, 'group')}"></nav>
+    <p th:replace="~{fragments/workspace :: notice}"></p>
+    <div class="group-heading"><div><h1>Trip group</h1><p th:text="${trip.name}"></p></div>
+      <span class="pill" th:text="${#strings.capitalize(#strings.toLowerCase(trip.role.name()))}"></span>
+    </div>
+    <div class="group-columns">
+      <section class="panel">
+        <h2>Members</h2>
+        <p th:if="${members.size() == 1}">This trip has one member. Invite a traveler to share it.</p>
+        <ul class="group-list">
+          <li th:each="member : ${members}">
+            <div><strong th:text="${member.name}"></strong>
+              <p th:text="|${#strings.capitalize(#strings.toLowerCase(member.role.name()))}${member.active ? '' : ' · Former member'}|"></p>
+            </div>
+            <form th:if="${!trip.archived and trip.isOwner() and member.active and member.role.name() != 'OWNER'}" class="actions"
+                  th:action="@{/trips/{trip}/group/members/{id}(trip=${trip.id},id=${member.id})}" method="post">
+              <input type="hidden" name="version" th:value="${member.version}">
+              <label>Role <select name="role" th:attr="aria-label=|Role for ${member.name}|">
+                <option value="EDITOR" th:selected="${member.role.name() == 'EDITOR'}">Editor</option>
+                <option value="VIEWER" th:selected="${member.role.name() == 'VIEWER'}">Viewer</option>
+              </select></label>
+              <button class="button subtle" type="submit">Save role</button>
+              <button class="quiet" type="submit" name="remove" value="true" th:attr="aria-label=|Remove ${member.name}|">Remove</button>
+            </form>
+            <form th:if="${!trip.archived and !trip.isOwner() and member.id == actorId}"
+                  th:action="@{/trips/{id}/group/leave(id=${trip.id})}" method="post">
+              <input type="hidden" name="version" th:value="${member.version}">
+              <button class="button subtle" type="submit">Leave trip</button>
+            </form>
+          </li>
+        </ul>
+      </section>
+      <section class="panel" th:if="${trip.isOwner()}">
+        <h2>Invitations</h2>
+        <p>Recipients can respond from their TripCraft inbox. Editor access permits planning and individual group expense changes. Viewer access permits reading.</p>
+        <form th:unless="${trip.archived}" class="form-stack" th:action="@{/trips/{id}/group/invitations(id=${trip.id})}" method="post">
+          <label>Email address<input type="email" name="email" required maxlength="254" autocomplete="off"></label>
+          <label>Access level<select name="role"><option value="VIEWER">Viewer</option><option value="EDITOR">Editor</option></select></label>
+          <button class="button" type="submit">Create invitation</button>
+        </form>
+        <div th:if="${inviteToken != null}" class="group-link">
+          <label>Shareable invitation link<input readonly data-invite-link th:value="@{/group-invitations} + '#' + ${inviteToken}"></label>
+          <p class="field-hint">Only the intended account can accept. The link expires in seven days.</p>
+        </div>
+        <p th:if="${invitations.isEmpty()}">No invitations yet.</p>
+        <ul class="group-list">
+          <li th:each="invite : ${invitations}">
+            <div><strong th:text="${invite.recipient}"></strong><p th:text="|${invite.role} · ${invite.pending ? invite.state : invite.state == 'PENDING' ? 'EXPIRED' : invite.state}|"></p></div>
+            <form th:if="${invite.pending and !trip.archived}" th:action="@{/trips/{trip}/group/invitations/{id}/revoke(trip=${trip.id},id=${invite.id})}" method="post">
+              <button class="quiet" type="submit">Revoke invitation</button>
+            </form>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </main>
+</div>
+<script defer th:src="@{/js/invitations.js}"></script>
+</body>
+</html>

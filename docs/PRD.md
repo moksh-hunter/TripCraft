@@ -45,3 +45,7 @@ Authenticated travelers can manage and review mapped trip locations, get clearly
 ## Phases 11–14 acceptance
 
 A traveler can inspect weighted readiness and its evidence coverage, compare a budget scenario against the saved ledger, preview a route around fixed appointments, and review alternatives for a disruption. An approved change revalidates the current trip in a transaction. Missing locations, opening hours and forecasts remain unknown. Forecast and route decisions continue to work with optional providers disabled. [Intelligence](INTELLIGENCE_ENGINE_WALKTHROUGH.md)
+
+## Group travel delivery
+
+An owner can invite editors and viewers. Accepted members find shared trips through their own dashboard and see permitted planning information. Editors can make planning changes and record eligible shared payments. The group ledger computes exact shares and outstanding repayments. The notification center shows committed group events and upcoming trip reminders. Shared workspaces function with all external providers disabled. [Permissions](GROUP_COLLABORATION_WALKTHROUGH.md)

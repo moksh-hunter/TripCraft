@@ -21,4 +21,9 @@ record StayForm(@NotBlank @Size(max = 120) String title, @Size(max = 200) String
         return new StayForm("", "", Accommodation.Kind.HOTEL, start, null, null, null, BigDecimal.ZERO,
                 "", "", BookingState.PLANNED, null);
     }
+
+    StayForm privateDetails(String retainedReference, String retainedNotes) {
+        return new StayForm(title, location, kind, checkIn, checkOut, checkInTime, checkOutTime,
+                rate, retainedReference, retainedNotes, state, version);
+    }
 }

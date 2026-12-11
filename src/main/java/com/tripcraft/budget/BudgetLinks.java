@@ -2,6 +2,7 @@ package com.tripcraft.budget;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.tripcraft.trip.TripScope;
 import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -28,23 +29,26 @@ public class BudgetLinks {
     }
 
     private final JdbcTemplate sql;
+    private final TripScope scope;
 
-    public BudgetLinks(JdbcTemplate sql) {
+    public BudgetLinks(JdbcTemplate sql, TripScope scope) {
         this.sql = sql;
+        this.scope = scope;
     }
 
     public List<Option> options(long trip, long actor) {
+        scope.role(actor, trip);
         List<Option> options = new ArrayList<>();
         for (Source source : Source.values()) {
             String query = "SELECT r.id, " + source.titleSql
-                    + " FROM " + source.table + " r JOIN trip t ON t.id=r.trip_id"
-                    + " WHERE r.trip_id=? AND t.owner_id=? ORDER BY r.id";
-            options.addAll(sql.query(query, (row, index) -> option(source, row.getLong(1), row.getString(2)), trip, actor));
+                    + " FROM " + source.table + " r WHERE r.trip_id=? ORDER BY r.id LIMIT 250";
+            options.addAll(sql.query(query, (row, index) -> option(source, row.getLong(1), row.getString(2)), trip));
         }
         return List.copyOf(options);
     }
 
     Link resolve(long trip, long actor, String value) {
+        scope.role(actor, trip);
         if (value == null || value.isBlank()) {
             return new Link(null, null, "");
         }
@@ -56,9 +60,9 @@ public class BudgetLinks {
             Source source = Source.valueOf(parts[0]);
             long id = Long.parseLong(parts[1]);
             String query = "SELECT " + source.titleSql + " FROM " + source.table
-                    + " r JOIN trip t ON t.id=r.trip_id WHERE r.id=? AND r.trip_id=? AND t.owner_id=?";
+                    + " r WHERE r.id=? AND r.trip_id=?";
             return sql.query(query, (row, index) -> new Link(source, id, option(source, id, row.getString(1)).label()),
-                    id, trip, actor).stream().findFirst()
+                    id, trip).stream().findFirst()
                     .orElseThrow(() -> new IllegalArgumentException("Select a source from this trip."));
         } catch (IllegalArgumentException invalid) {
             throw new IllegalArgumentException("Select a source from this trip.");

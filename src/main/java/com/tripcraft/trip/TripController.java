@@ -19,7 +19,6 @@ import java.time.ZoneId;
 import java.util.Arrays;
 import org.springframework.context.annotation.Profile;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -30,7 +29,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -105,9 +103,7 @@ class TripController {
     @GetMapping("/{id}/edit")
     String edit(@AuthenticationPrincipal AccountPrincipal actor, @PathVariable long id, Model model) {
         var trip = trips.detail(actor.accountId(), id);
-        if (trip.archived()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT);
-        }
+        EntryPages.ownerEditable(trip);
         model.addAttribute("tripForm", new TripForm(trip.name(), trip.destination(), trip.country(), trip.zone(),
                 trip.start(), trip.end(), trip.budget().setScale(2), trip.notes(), trip.status(), trip.version(), false));
         return form(model, trip);
@@ -117,6 +113,7 @@ class TripController {
     String update(@AuthenticationPrincipal AccountPrincipal actor, @PathVariable long id,
                   @Valid @ModelAttribute TripForm tripForm, BindingResult issues, Model model, RedirectAttributes feedback) {
         var trip = trips.detail(actor.accountId(), id);
+        EntryPages.ownerEditable(trip);
         Trip.Details details = validate(tripForm, issues);
         if (!issues.hasErrors()) {
             try {

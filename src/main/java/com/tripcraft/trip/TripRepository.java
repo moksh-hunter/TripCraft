@@ -13,9 +13,15 @@ public interface TripRepository extends Repository<Trip, Long> {
 
     Optional<Trip> findByIdAndOwnerId(long id, long ownerId);
 
+    Optional<Trip> findById(long id);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select t from Trip t where t.id = :id and t.owner.id = :actor")
     Optional<Trip> lockOwned(long id, long actor);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select t from Trip t where t.id = :id")
+    Optional<Trip> lockTrip(long id);
 
     @Query("""
             select t from Trip t

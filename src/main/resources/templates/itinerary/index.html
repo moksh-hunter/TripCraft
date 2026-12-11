@@ -9,7 +9,7 @@
     <nav th:replace="~{fragments/workspace :: tripTabs(${trip}, 'itinerary')}"></nav>
     <div class="workspace-title">
       <div><h1>Itinerary</h1><p class="secondary-copy" th:text="|${trip.name} · ${trip.start} to ${trip.end}|"></p></div>
-      <a class="button" th:unless="${trip.archived}" th:href="@{/trips/{tripId}/itinerary/new(tripId=${trip.id},day=${day.date})}">Add activity</a>
+      <a class="button" th:if="${trip.canEdit()}" th:href="@{/trips/{tripId}/itinerary/new(tripId=${trip.id},day=${day.date})}">Add activity</a>
     </div>
     <p th:replace="~{fragments/workspace :: notice}"></p>
     <p class="feedback" th:if="${trip.archived}">Archived trip. Restore it to make changes.</p>
@@ -38,9 +38,9 @@
           <p th:unless="${#strings.isEmpty(row.form.location)}" th:text="${row.form.location}"></p>
           <p class="trip-notes" th:unless="${#strings.isEmpty(row.form.notes)}" th:text="${row.form.notes}"></p>
           <p th:if="${row.conflict}" class="warning-text">Overlapping activity</p>
-          <div class="actions" th:unless="${trip.archived}">
+          <div class="actions" th:if="${trip.canEdit()}">
             <a class="button subtle" th:href="@{/trips/{tripId}/itinerary/{id}/edit(tripId=${trip.id},id=${row.id})}">Edit</a>
-            <a th:href="@{/trips/{tripId}/itinerary/{id}/remove(tripId=${trip.id},id=${row.id})}">Remove</a>
+            <a th:if="${trip.isOwner()}" th:href="@{/trips/{tripId}/itinerary/{id}/remove(tripId=${trip.id},id=${row.id})}">Remove</a>
             <form method="post" th:action="@{/trips/{tripId}/itinerary/{id}/reorder(tripId=${trip.id},id=${row.id})}" th:if="${row.canMoveUp or row.canMoveDown}">
               <input type="hidden" name="version" th:value="${row.form.version}">
               <button class="quiet" type="submit" name="direction" value="UP" th:if="${row.canMoveUp}">Move up</button>

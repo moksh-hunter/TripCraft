@@ -34,37 +34,41 @@ class BudgetService {
                 .map(row -> new Spending(Expense.Category.valueOf(row.getKey().name()), row.getValue().actual()))
                 .sorted(Comparator.comparing(Spending::amount).reversed().thenComparing(row -> row.category().name()))
                 .toList();
-        var entries = expenses.ledger(tripId, actor, kind, category, query,
+        var entries = expenses.ledger(tripId, kind, category, query,
                 PageRequest.of(Math.max(0, Math.min(page, 10000)), 12))
-                .map(entry -> new Row(entry.getId(), entry.form(), entry.sourceLabel()));
+                .map(entry -> new Row(entry.getId(), trip.ownerId() == actor ? entry.form() : entry.form().withoutNotes(),
+                        entry.sourceLabel(), entry.shared()));
         return new Dashboard(summary.totals(), categories, entries);
     }
 
     @Transactional(readOnly = true)
     ExpenseForm form(long actor, long trip, long id) {
-        var entry = expenses.requireOwned(actor, trip, id);
+        scope.requireOwner(actor, trip);
+        var entry = expenses.requireTrip(trip, id);
         entry.requireVisible();
+        entry.requireIndividual();
         return entry.form();
     }
 
     @Transactional
     void save(long actor, long tripId, Long id, ExpenseForm form) {
-        var trip = scope.write(actor, tripId);
+        var trip = scope.manage(actor, tripId);
         if (id == null) {
             if (form.submission() == null) {
                 throw new IllegalArgumentException("Reload the expense form and try again.");
             }
             var link = links.resolve(tripId, actor, form.source());
             var proposed = new Expense(trip, form, link);
-            var retry = expenses.findByTripIdAndTripOwnerIdAndSubmissionId(tripId, actor, form.submission().toString());
+            var retry = expenses.findByTripIdAndSubmissionId(tripId, form.submission().toString());
             if (retry.isEmpty()) {
                 expenses.save(proposed);
             } else if (!retry.get().sameSubmission(proposed)) {
                 throw new OptimisticLockingFailureException("Expense submission was already used");
             }
         } else {
-            var entry = expenses.requireOwned(actor, tripId, id);
+            var entry = expenses.requireTrip(tripId, id);
             entry.requireVisible();
+            entry.requireIndividual();
             entry.requireVersion(form.version());
             entry.apply(form, links.resolve(tripId, actor, form.source()));
         }
@@ -72,14 +76,15 @@ class BudgetService {
 
     @Transactional
     void remove(long actor, long trip, long id, long version) {
-        scope.write(actor, trip);
-        var entry = expenses.requireOwned(actor, trip, id);
+        scope.manage(actor, trip);
+        var entry = expenses.requireTrip(trip, id);
         entry.requireVisible();
+        entry.requireIndividual();
         entry.requireVersion(version);
         entry.remove();
     }
 
     record Dashboard(BudgetTotals totals, List<Spending> categories, Page<Row> entries) { }
     record Spending(Expense.Category category, BigDecimal amount) { }
-    record Row(long id, ExpenseForm form, String sourceLabel) { }
+    record Row(long id, ExpenseForm form, String sourceLabel, boolean shared) { }
 }

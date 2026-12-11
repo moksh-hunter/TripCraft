@@ -49,7 +49,7 @@
             <p th:if="${finding.day != null}" th:text="${finding.day}"></p>
             <a th:if="${finding.status.name() != 'PASS' and finding.status.name() != 'NOT_APPLICABLE'}"
                th:href="@{/trips/{id}/{section}(id=${trip.id},section=${finding.target},day=${finding.day})}" th:text="${finding.recommendation}"></a>
-            <a th:if="${finding.record != null and !trip.archived and (finding.target == 'itinerary' or finding.target == 'accommodation' or finding.target == 'transportation')}"
+            <a th:if="${finding.record != null and trip.canEdit() and (finding.target == 'itinerary' or finding.target == 'accommodation' or finding.target == 'transportation')}"
                th:href="@{/trips/{id}/{section}/{record}/edit(id=${trip.id},section=${finding.target},record=${finding.record})}">Open affected record</a>
           </div>
         </li>

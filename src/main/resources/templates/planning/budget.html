@@ -14,7 +14,7 @@
     <div class="planning-grid">
       <section class="panel">
         <h2>Scenario assumptions</h2>
-        <form th:action="@{/trips/{id}/smart-budget(id=${trip.id})}" th:object="${assumptions}" method="post" class="form-stack planning-form">
+        <form th:if="${trip.canEdit()}" th:action="@{/trips/{id}/smart-budget(id=${trip.id})}" th:object="${assumptions}" method="post" class="form-stack planning-form">
           <div th:replace="~{fragments/workspace :: errors}"></div>
           <p class="field-hint">Leave a field blank to keep the corresponding baseline amount. Enter a rate and night count together.</p>
         <label>Trip budget<input type="number" th:field="*{budget}" min="0" max="999999999999999.99" step="0.01"></label>
@@ -49,7 +49,7 @@
         </div>
         <p th:if="${simulation != null}" th:text="|Projected cost change · ${trip.currency} ${#numbers.formatDecimal(simulation.difference,1,'COMMA',2,'POINT')}|"></p>
         <p class="field-hint">The forecast subtracts linked payments from their estimates and adds recorded spending once. Unlinked payments may relate to costs already in your plan.</p>
-        <div th:if="${ticket != null and !trip.archived}">
+        <div th:if="${ticket != null and trip.isOwner() and !trip.archived}">
           <p>Apply saves the trip budget and reserve. Scenario estimates stay in the preview.</p>
           <form th:replace="~{fragments/planning :: apply(${ticket}, 'Apply budget and reserve')}"></form>
         </div>

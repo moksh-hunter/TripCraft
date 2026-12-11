@@ -24,7 +24,7 @@
         <div><dt>Time zone</dt><dd th:text="${trip.zone}"></dd></div>
         <div><dt>Budget</dt><dd th:text="|${trip.formattedBudget()} · ${trip.currency}|"></dd></div>
       </dl>
-      <div class="actions">
+      <div class="actions" th:if="${trip.isOwner()}">
         <a class="button" th:unless="${trip.archived}" th:href="@{/trips/{id}/edit(id=${trip.id})}">Edit trip</a>
         <form th:action="@{/trips/{id}/duplicate(id=${trip.id})}" method="post">
           <input type="hidden" name="version" th:value="${trip.version}"><button class="button subtle" aria-describedby="copy-policy" type="submit">Duplicate trip</button>

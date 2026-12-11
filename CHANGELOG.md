@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Phases 15–17
+
+- Added account-targeted invitations, editor and viewer roles, and shared-trip access.
+- Added exact group splits, deterministic repayment suggestions and auditable reimbursements.
+- Added in-app notifications, local-time reminders and Flyway V6.
+
+
 ### Phases 11–14
 
 - Added evidence-weighted trip readiness and a dedicated decision-support workspace.

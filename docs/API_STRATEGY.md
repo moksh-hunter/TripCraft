@@ -36,3 +36,7 @@ Private service operators must configure dataset attribution, retention permissi
 ## Intelligence and provider budgets
 
 Phases 11–14 use local decision algorithms. Readiness can read a fresh snapshot already in the optional weather cache. It issues no forecast request. RouteIQ builds its own Haversine matrix using saved locations. Budget scenarios and Plan B make no provider calls. Existing trip-provider opt-ins and restrictions continue to govern explicit map and weather actions.
+
+## Group travel provider policy
+
+Group collaboration uses manually shareable account-targeted invitation links. Notifications stay in the app, and reimbursement records describe payments made outside the application. No payment gateway, email delivery, SMS or push provider is required. Existing optional map and weather policy governs unrelated explicit provider requests.

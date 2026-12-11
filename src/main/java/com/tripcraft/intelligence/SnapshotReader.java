@@ -41,8 +41,8 @@ public class SnapshotReader {
         long id = trip.getId();
         // Match Hibernate's UTC JDBC calendar before converting to its Java local time types.
         Calendar jdbcCalendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
-        var destination = sql.queryForObject("SELECT latitude, longitude FROM trip WHERE id=? AND owner_id=?",
-                (row, index) -> Coordinates.optional(row.getBigDecimal(1), row.getBigDecimal(2)), id, owner);
+        var destination = sql.queryForObject("SELECT latitude, longitude FROM trip WHERE id=?",
+                (row, index) -> Coordinates.optional(row.getBigDecimal(1), row.getBigDecimal(2)), id);
         var stops = sql.query("""
                 SELECT id,version,activity_day,starts_at,ends_at,title,state,category,priority,route_locked,
                        display_order,latitude,longitude,estimated_cost

@@ -18,7 +18,7 @@
       <h2 th:text="${item.activity.title}"></h2>
       <p th:text="${item.activity.location}"></p>
       <ul><li th:each="reason : ${item.reasons}" th:text="${reason}"></li></ul>
-      <form th:unless="${trip.archived}" class="actions" method="post" th:action="@{/trips/{id}/recommendations/{source}(id=${trip.id},source=${item.activity.id})}">
+      <form th:if="${trip.canEdit()}" class="actions" method="post" th:action="@{/trips/{id}/recommendations/{source}(id=${trip.id},source=${item.activity.id})}">
         <label>Itinerary date <input type="date" name="date" required th:value="${trip.start}" th:min="${trip.start}" th:max="${trip.end}"></label>
         <button class="button subtle" type="submit">Add to itinerary</button>
       </form>

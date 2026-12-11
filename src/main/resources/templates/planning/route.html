@@ -13,7 +13,7 @@
     <p>Compare an activity order using saved locations. Road distance and travel duration require separate evidence.</p>
     <section class="panel">
       <h2>Itinerary day</h2>
-      <form class="actions" th:action="@{/trips/{id}/route-iq(id=${trip.id})}" method="post">
+      <form class="actions" th:if="${trip.canEdit()}" th:action="@{/trips/{id}/route-iq(id=${trip.id})}" method="post">
         <label>Day <input type="date" name="day" required th:value="${day}" th:min="${trip.start}" th:max="${trip.end}"></label>
         <button type="submit" class="button">Preview optimization</button>
         <a th:href="@{/trips/{id}/map(id=${trip.id},day=${day})}">Open Map Explorer</a>
@@ -30,7 +30,7 @@
             <strong th:text="${stop.title}"></strong>
             <span th:text="|${stop.start}–${stop.end}${stop.fixed() ? ' · Fixed' : ''}|"></span>
             <span th:if="${stop.point == null}">Coordinates missing</span>
-            <form th:if="${!trip.archived and stop.state == 'PLANNED'}" th:action="@{/trips/{id}/route-iq/lock/{stop}(id=${trip.id},stop=${stop.id})}" method="post">
+            <form th:if="${trip.canEdit() and stop.state == 'PLANNED'}" th:action="@{/trips/{id}/route-iq/lock/{stop}(id=${trip.id},stop=${stop.id})}" method="post">
               <input type="hidden" name="version" th:value="${stop.version}"><input type="hidden" name="day" th:value="${day}">
               <input type="hidden" name="locked" th:value="${!stop.locked}">
               <button type="submit" class="quiet" th:text="${stop.locked ? 'Unlock activity' : 'Fix activity'}" th:attr="aria-label=|${stop.locked ? 'Unlock' : 'Fix'} ${stop.title}|"></button>
@@ -50,7 +50,7 @@
             </li>
           </ol>
           <p class="field-hint">Nearest-neighbor ordering and 2-opt keep fixed activities in place.</p>
-          <div th:if="${ticket != null and !trip.archived}">
+          <div th:if="${ticket != null and trip.canEdit()}">
             <form th:replace="~{fragments/planning :: apply(${ticket}, 'Apply route changes')}"></form>
           </div>
         </div>

@@ -154,3 +154,7 @@ PR #5 merged into `main` via two-parent commit `a501ca73afbc72e71551f9cec35db3cc
 ## TripCraft v2.0 Intelligence milestone
 
 PR #6 merged via the two-parent commit `29fecd28787e1adc7231f401a9a0eca2582b9167`. Local and remote main were synchronized, and post-merge CI passed. This milestone introduces Phase 11 assessment, Phase 12 SmartBudget, Phase 13 RouteIQ and Phase 14 Adaptive Plan B. [PR #6](https://github.com/moksh-hunter/TripCraft/pull/6) · [Post-merge CI](https://github.com/moksh-hunter/TripCraft/actions/runs/48334713837)
+
+## v2.0 Intelligence baseline and Phases 15–17
+
+PR #7 merged into main with the two-parent commit `d478dba2b173f1923f49f1627b6b75a849e3f006`. Both post-merge jobs passed. The group milestone adds collaboration, exact shared allocations and self-reported reimbursements, plus an in-app notification center and trip-start reminders. [PR #7](https://github.com/moksh-hunter/TripCraft/pull/7) · [Post-merge CI](https://github.com/moksh-hunter/TripCraft/actions/runs/48346260542)

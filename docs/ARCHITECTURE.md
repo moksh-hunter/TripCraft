@@ -102,3 +102,7 @@ The `map`, `weather` and `personalization` modules run only in persistence profi
 ## Intelligent travel engines
 
 Owner-scoped JDBC projections and the existing budget aggregate produce an immutable trip snapshot. Intelligence runs independently of mutation, SmartBudget uses BigDecimal and source-linked payment credits, and RouteIQ uses a bounded local distance matrix. Plan B coordinates their results and Travel DNA. The planning coordinator holds no database transaction while rendering or waiting for external services. Authenticated previews use short-lived server-side proposals. Applying one locks the trip and checks scope, snapshot, and individual activity versions before committing. [Adaptive Plan B](ADAPTIVE_PLAN_B_WALKTHROUGH.md)
+
+## Group workspace authorization and finance
+
+TripScope resolves the immutable trip owner or active membership. Mutations serialize on the parent trip and recheck current role. Nested services use the authorized trip ID for child lookups. Read projections omit private notes and references for other members. Membership versions and trip version increments invalidate stale forms and planning snapshots. The budget package attaches group shares to the existing expense row. The settlement package computes balances independently of travel spending. Spring application events project into durable inbox rows in the same transaction. [Group collaboration](GROUP_COLLABORATION_WALKTHROUGH.md) · [Events](NOTIFICATIONS_WALKTHROUGH.md)

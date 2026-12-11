@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head('Trip invitations', 'Plan and travel together in TripCraft.', '/css/collaboration.css')}"></head>
+<body>
+<header th:replace="~{fragments/workspace :: header}"></header>
+<div class="wrap workspace-layout">
+  <aside th:replace="~{fragments/workspace :: rail('active')}"></aside>
+  <main id="main" class="workspace-content collaboration">
+
+    <p th:replace="~{fragments/workspace :: notice}"></p>
+    <h1>Trip invitations</h1>
+    <section class="panel">
+      <h2>Received invitations</h2>
+      <p th:if="${invitations.isEmpty()}">You have no pending invitations.</p>
+      <ul class="group-list">
+        <li th:each="invite : ${invitations}">
+          <div><strong th:text="${invite.tripName}"></strong><p th:text="|${#strings.capitalize(#strings.toLowerCase(invite.role.name()))} · expires ${#temporals.format(invite.expires,'dd MMM yyyy HH:mm')} UTC|"></p></div>
+          <form class="actions" th:action="@{/group-invitations/{id}/respond(id=${invite.id})}" method="post">
+            <button class="button" type="submit" name="accept" value="true">Accept invitation</button>
+            <button class="button subtle" type="submit" name="accept" value="false">Decline</button>
+          </form>
+        </li>
+      </ul>
+      <form class="form-stack" th:action="@{/group-invitations/link}" method="post" id="invite-claim" hidden>
+        <input type="hidden" name="token">
+        <p>A shared link is available. Accept it using the account the owner invited.</p>
+        <button class="button" type="submit" name="accept" value="true">Accept from link</button>
+      </form>
+    </section>
+  </main>
+</div>
+<script defer th:src="@{/js/invitations.js}"></script>
+</body>
+</html>

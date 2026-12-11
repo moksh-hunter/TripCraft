@@ -9,6 +9,7 @@
     <nav class="workspace-nav" aria-label="Workspace">
       <a th:if="${workspaceSignedIn}" th:href="@{/trips}">My trips</a>
       <a th:if="${workspaceSignedIn}" th:href="@{/account}">Account</a>
+      <a th:if="${workspaceSignedIn}" th:href="@{/notifications}" th:attr="aria-label=|Notifications, ${unreadNotifications} unread|"><span aria-hidden="true">🔔</span> Notifications <span class="pill" th:if="${unreadNotifications > 0}" th:text="${unreadNotifications}"></span></a>
       <a th:unless="${workspaceSignedIn}" th:href="@{/sample-itinerary}">Sample itinerary</a>
       <form th:if="${workspaceSignedIn}" th:action="@{/logout}" method="post"><button class="quiet" type="submit">Sign out</button></form>
     </nav>
@@ -23,6 +24,7 @@
     <a th:href="@{/trips}" th:attr="aria-current=${current == 'active' ? 'page' : null}"><svg th:replace="~{fragments/site :: icon('compass')}"></svg> My trips</a>
     <a th:href="@{/trips(archived=true)}" th:attr="aria-current=${current == 'archived' ? 'page' : null}"><svg th:replace="~{fragments/site :: icon('calendar')}"></svg> Archived trips</a>
     <a th:href="@{/account}" th:attr="aria-current=${current == 'account' ? 'page' : null}"><svg th:replace="~{fragments/site :: icon('map')}"></svg> Account</a>
+    <a th:if="${workspaceSignedIn}" th:href="@{/trips/shared}"><svg th:replace="~{fragments/site :: icon('compass')}"></svg> Shared trips</a>
   </nav>
 </aside>
 <div th:fragment="errors" th:if="${#fields.hasAnyErrors()}" class="feedback feedback-error" role="alert">
@@ -40,6 +42,8 @@
   <a th:href="@{/trips/{id}/weather(id=${trip.id})}" th:attr="aria-current=${current == 'weather' ? 'page' : null}">Weather</a>
   <a th:href="@{/trips/{id}/recommendations(id=${trip.id})}" th:attr="aria-current=${current == 'recommendations' ? 'page' : null}">Recommendations</a>
   <a th:href="@{/trips/{id}/intelligence(id=${trip.id})}" th:attr="aria-current=${current == 'intelligence' ? 'page' : null}">Intelligence</a>
+  <a th:href="@{/trips/{id}/group(id=${trip.id})}" th:attr="aria-current=${current == 'group' ? 'page' : null}">Group</a>
+  <a th:href="@{/trips/{id}/settlements(id=${trip.id})}" th:attr="aria-current=${current == 'settlements' ? 'page' : null}">Settlements</a>
 </nav>
 </body>
 </html>
