@@ -176,7 +176,8 @@
           await store.remove('operations', [current, operation]);
           localStorage.setItem(store.key + '-sync-' + current, new Date().toISOString());
           applied++;
-        } else if ([400, 403, 404, 409, 422].includes(response.status) && payload?.status) {
+        } else if ([400, 403, 404, 409, 422].includes(response.status)
+            && ['INVALID', 'CONFLICT', 'REJECTED'].includes(payload?.status)) {
           if (payload.status === 'REJECTED' && [403, 404].includes(response.status)) {
             await store.remove('snapshots', [current, entry.trip]);
           }
@@ -202,7 +203,7 @@
     try {
       const fields = Object.fromEntries(new FormData(draft));
       fields.title = fields.title.trim();
-      if (!fields.title || !/^[0-9]{1,13}(\.[0-9]{1,2})?$/.test(fields.amount)
+      if (!fields.title || !/^[0-9]{1,15}(\.[0-9]{1,2})?$/.test(fields.amount)
           || !/[1-9]/.test(fields.amount)) {
         notice('Enter a title and a positive amount with up to two decimal places.');
         return;

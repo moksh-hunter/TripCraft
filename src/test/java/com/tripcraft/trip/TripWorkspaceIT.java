@@ -54,6 +54,7 @@ class TripWorkspaceIT {
     @Autowired TransactionTemplate transaction;
     @Autowired org.springframework.context.ApplicationEventPublisher events;
     @Autowired com.tripcraft.notifications.Notifications inbox;
+    @Autowired com.tripcraft.budget.OfflineExpenses offlineExpenses;
     private final List<String> fixtures = new ArrayList<>();
 
     @AfterEach
@@ -635,6 +636,8 @@ class TripWorkspaceIT {
         assertThat(editorBrowser.get(ledger).body()).contains("Self-reported", "no outstanding group repayments");
         assertThat(database.queryForObject("SELECT SUM(amount) FROM expense WHERE trip_id=?", BigDecimal.class, tripId))
                 .isEqualByComparingTo("100");
+        assertThat(contributor.browser().get("/trips/analytics?from=2027-02-10&to=2027-02-16&trip=" + tripId).body())
+                .contains("<dt>Actual</dt><dd>100.00</dd>", "Shared expenses: INR 100.00");
         assertThat(viewer.browser().get("/notifications").body()).contains("Shared expense", "Reimbursement recorded");
         long payment = database.queryForObject("SELECT id FROM settlement WHERE trip_id=?", Long.class, tripId);
         assertThat(owner.post(ledger + "/" + payment + "/reverse", csrf(owner.get(ledger).body(), Map.of())).statusCode()).isEqualTo(302);
@@ -713,7 +716,7 @@ class TripWorkspaceIT {
         String trip = coreTrip(browser, "Private Jaipur report");
         String abroad = location(browser.post("/trips", csrf(browser.get("/trips/new").body(), trip("Tokyo report", "JP", "700"))));
         var stay = new LinkedHashMap<>(stay("Quiet courtyard", "2027-02-12", "2027-02-13", "300"));
-        stay.put("bookingReference", "PRIVATE-REFERENCE");
+        stay.put("reference", "PRIVATE-REFERENCE");
         stay.put("notes", "OWNER-ONLY-STAY-NOTE");
         assertThat(save(browser, trip + "/accommodation", stay).statusCode()).isEqualTo(302);
         assertThat(save(browser, trip + "/budget", expense("Private expense label", "ACTUAL", "FOOD", "24.53", "", UUID.randomUUID()))
@@ -796,6 +799,17 @@ class TripWorkspaceIT {
         assertThat(database.queryForObject("SELECT COUNT(*) FROM offline_expense_operation WHERE trip_id=?", Long.class, groupTripId(trip))).isEqualTo(1);
         assertThat(database.queryForObject("SELECT SUM(amount) FROM expense WHERE trip_id=?", BigDecimal.class, groupTripId(trip)))
                 .isEqualByComparingTo("18.73");
+        var rollback = UUID.randomUUID();
+        transaction.executeWithoutResult(status -> {
+            offlineExpenses.apply(owner.id(), groupTripId(trip), new com.tripcraft.budget.OfflineExpenses.Draft(
+                    rollback, "Rolled back expense", com.tripcraft.budget.BudgetLedger.Category.FOOD,
+                    LocalDate.of(2027, 2, 12), new BigDecimal("2.25"), TripCurrency.INR, Long.parseLong(version)));
+            status.setRollbackOnly();
+        });
+        assertThat(database.queryForObject("SELECT COUNT(*) FROM offline_expense_operation WHERE operation_id=?",
+                Long.class, rollback.toString())).isZero();
+        assertThat(database.queryForObject("SELECT COUNT(*) FROM expense WHERE submission_id=?",
+                Long.class, rollback.toString())).isZero();
         fields.put("amount", "19.00");
         assertThat(browser.post(path, csrf(tripForm, fields)).statusCode()).isEqualTo(409);
         assertThat(editor.browser().post(trip + "/group/leave", csrf(editor.browser().get(trip + "/group").body(), Map.of("version", "0")))

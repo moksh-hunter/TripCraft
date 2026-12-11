@@ -4,6 +4,7 @@ import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.Semaphore;
 import org.springframework.ai.chat.messages.SystemMessage;
@@ -74,7 +75,8 @@ final class OllamaAssistantModel implements AssistantModel {
     static class LocalConfiguration {
         @Bean
         AssistantModel assistantModel(@Value("${tripcraft.assistant.ollama.model:}") String model) {
-            if (!model.matches("[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}") || model.endsWith(":cloud")) {
+            if (!model.matches("[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}")
+                    || model.toLowerCase(Locale.ROOT).matches(".*(?:[:-]cloud)(?:[:-].*)?$")) {
                 return question -> Optional.empty();
             }
             var http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2))

@@ -101,12 +101,20 @@ class AssistantTools {
 
     private Answer scenario(TripSnapshot data) {
         var forecast = budget.baseline(data.ledger(), data.reserve());
-        return new Answer("SmartBudget baseline projection", List.of(
+        var accommodation = data.ledger().line(BudgetLedger.Category.ACCOMMODATION).estimate();
+        List<String> facts = new ArrayList<>(List.of(
                 "Already recorded " + money(data, forecast.actual()) + " · Projected trip cost " + money(data, forecast.projected()),
-                "Saved accommodation estimate " + money(data, data.ledger().line(BudgetLedger.Category.ACCOMMODATION).estimate()),
-                "Change the nightly rate and nights in SmartBudget to compare accommodation assumptions. "
-                        + "Its calculation credits recorded payments already linked to the plan."),
-                "smart-budget", "Compare a scenario");
+                "Saved accommodation estimate " + money(data, accommodation)));
+        var increased = accommodation.multiply(new BigDecimal("1.10")).setScale(2, RoundingMode.HALF_UP);
+        if (accommodation.signum() > 0 && increased.precision() - increased.scale() <= 15) {
+            // Supply the category total as one pricing unit to the existing replacement calculation.
+            var example = budget.preview(data.ledger(), data.reserve(),
+                    new SmartBudget.Assumptions(null, increased, 1, null, null, null, null, null, null, null));
+            facts.add("Example with accommodation estimates 10% higher: projected trip cost "
+                    + money(data, example.projected()) + " · Discretionary budget " + money(data, example.discretionary()));
+        }
+        facts.add("Open SmartBudget to compare your own assumptions. It credits recorded payments already linked to the plan.");
+        return new Answer("SmartBudget scenario", List.copyOf(facts), "smart-budget", "Compare a scenario");
     }
 
     private Answer route(TripSnapshot data, LocalDate day) {

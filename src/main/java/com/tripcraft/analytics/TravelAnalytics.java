@@ -50,13 +50,20 @@ class TravelAnalytics {
     record Money(String currency, BigDecimal budget, BigDecimal estimated, BigDecimal actual) {
         public BudgetTotals totals() { return new BudgetTotals(budget, estimated, actual); }
         public BigDecimal variance() { return estimated.subtract(actual); }
+        public BigDecimal comparisonMaximum() { return actual.max(estimated).max(BigDecimal.ONE); }
+        public BigDecimal utilizationMeter() { return totals().actualUtilization().min(BigDecimal.valueOf(100)); }
     }
     record Spending(String currency, String label, BigDecimal amount) { }
     record Destination(String name, long trips) { }
     record TripOption(long id, String name, LocalDate start, LocalDate end) { }
     record Dashboard(Counts counts, List<Money> money, List<Spending> categories, List<Spending> daily,
                      List<Destination> destinations, List<TripOption> trips, Intelligence.Assessment readiness,
-                     Settlements.Dashboard group, String selectedCurrency) { }
+                     Settlements.Dashboard group, String selectedCurrency) {
+        public BigDecimal dailyPeak(String currency) {
+            return daily.stream().filter(row -> row.currency().equals(currency)).map(Spending::amount)
+                    .max(BigDecimal::compareTo).orElse(BigDecimal.ONE);
+        }
+    }
 
     @Transactional(readOnly = true)
     Dashboard dashboard(long actor, LocalDate from, LocalDate to, Long trip, int page) {
