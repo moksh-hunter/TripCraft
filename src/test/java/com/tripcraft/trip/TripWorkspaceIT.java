@@ -614,8 +614,11 @@ class TripWorkspaceIT {
         assertThat(database.queryForObject("SELECT COUNT(*) FROM expense WHERE trip_id=?", Long.class, tripId)).isEqualTo(1);
         assertThat(database.queryForObject("SELECT SUM(amount) FROM expense_share WHERE trip_id=?", BigDecimal.class, tripId))
                 .isEqualByComparingTo("100");
+        var suggested = Pattern.compile("name=\"amount\"[^>]*value=\"([^\"]+)\"").matcher(page.body());
+        assertThat(suggested.find()).as("reimbursement form provides an amount").isTrue();
+        assertThat(suggested.group(1)).isEqualTo("50.00");
         var first = csrf(page.body(), Map.of("payer", Long.toString(contributor.id()), "recipient", Long.toString(ownerId),
-                "amount", "50.00", "submission", UUID.randomUUID().toString()));
+                "amount", suggested.group(1), "submission", UUID.randomUUID().toString()));
         var second = new LinkedHashMap<>(first);
         second.put("submission", UUID.randomUUID().toString());
         final var editorBrowser = contributor.browser();

@@ -38,7 +38,7 @@
               <input type="hidden" name="recipient" th:value="${suggestion.recipient}">
               <input type="hidden" name="submission" th:value="${submission}">
               <label>Amount paid <input name="amount" type="number" step=".01" min=".01"
-                     th:value="${suggestion.amount}" th:max="${suggestion.amount}" required></label>
+                     th:value="${suggestion.amount.setScale(2).toPlainString()}" th:max="${suggestion.amount.setScale(2).toPlainString()}" required></label>
               <button class="button subtle" type="submit">Record reimbursement</button>
             </form>
           </li>
