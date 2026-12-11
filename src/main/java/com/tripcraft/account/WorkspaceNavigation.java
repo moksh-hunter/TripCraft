@@ -21,6 +21,11 @@ class WorkspaceNavigation {
     @ModelAttribute("workspaceSignedIn")
     boolean signedIn(@AuthenticationPrincipal AccountPrincipal actor) { return actor != null; }
 
+    @ModelAttribute("offlineAccount")
+    String offlineAccount(@AuthenticationPrincipal AccountPrincipal actor) {
+        return actor == null ? "" : Long.toString(actor.accountId());
+    }
+
     @ModelAttribute("unreadNotifications")
     long unread(@AuthenticationPrincipal AccountPrincipal actor) {
         return actor == null ? 0 : notifications.unread(actor.accountId());
