@@ -64,3 +64,13 @@ The existing landing page and sample itinerary preserve their Phase 1 designs. L
 | SmartBudget | Compare saved and hypothetical values, then optionally confirm the trip budget and reserve |
 | RouteIQ | Fix or unlock an activity, review a day’s distance and time order, then confirm a valid proposal |
 | Adaptive Plan B | Report or review a disruption, compare ranked alternatives, and accept or dismiss a preview |
+
+## Group travel screens
+
+| Screen | Main action |
+| --- | --- |
+| Shared trips | Open a trip granted to the authenticated account |
+| Trip group | Review roles, manage invitations and membership, or leave |
+| Trip invitations | Accept or decline an account-targeted invitation |
+| Group settlements | Review exact shares, repayments and history |
+| Notifications | Filter the recipient's inbox and update read status |

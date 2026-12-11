@@ -69,3 +69,7 @@ Map Explorer and Travel DNA use the existing workspace typography, themes, forms
 ## Decision-support components
 
 Use text-labeled evidence meters, tabular financial values, explicit confirmation buttons and activity timelines. Place descriptive status labels next to warning and conflict evidence. The existing workspace tokens and light, dark and system themes apply throughout.
+
+## Collaboration components
+
+Member and notification lists use the shared panels and accessible form controls. Pair balance color or emphasis with the words Owes, Receives or Settled. Show former member status and reimbursement reversals in text. The same layout adapts to the existing system, light and dark themes.

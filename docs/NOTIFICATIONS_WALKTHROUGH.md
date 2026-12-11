@@ -1,0 +1,9 @@
+# Notifications walkthrough
+
+[TravelEvent](../src/main/java/com/tripcraft/notifications/TravelEvent.java) carries a local event type, trip, actor and duplicate key. Invitation notices target the intended registered account. Membership, itinerary, shared-expense and reimbursement events fan out to currently authorized trip members. Event rows omit invitation links, email addresses, private notes and financial details.
+
+[Notifications](../src/main/java/com/tripcraft/notifications/Notifications.java) uses a BEFORE_COMMIT Spring transactional event listener. The inbox insert joins the triggering database transaction. Its row becomes visible when that transaction commits, and nothing becomes visible after rollback. Durable inbox rows and unique recipient/event keys protect against duplicate delivery. This deliberately avoids a post-commit process-memory delivery gap. There is no separate broker, queue or asynchronous task executor. Notification insert failures roll back the triggering change.
+
+[ReminderScheduler](../src/main/java/com/tripcraft/notifications/ReminderScheduler.java) uses Spring scheduling on a configurable fixed delay with a default of five minutes. Each sweep considers up to 40 planned, unarchived trips and uses the trip's named time zone to identify departures tomorrow. A process-local keyset cursor only controls batch progress. Restarting from the beginning is safe because duplicate keys persist in the database. The app may miss a reminder window while offline. The current reminder covers trip start.
+
+The workspace bell counts unread items. The notification center offers filters, pagination and individual or bulk read controls. It scopes every read and mutation to the authenticated recipient and rechecks trip access for trip-linked entries. The displayed history uses UTC timestamps. Unread counts update with ordinary page navigation. There is no email, SMS or external push delivery.

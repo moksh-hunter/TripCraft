@@ -66,3 +66,7 @@ Leaflet renders local locations independently of raster tiles. The shared public
 ## Use immutable previews and explicit approval
 
 The trip lock is the shared serialization boundary for planning writes. Forecasts and comparison results are calculated from bounded immutable snapshots. A single session offer carries server-generated actions, expires after 15 minutes and is consumed before a write starts. Revalidation protects against another session's concurrent change. Keep proposals transient and persist only the fixed-stop flag and budget reserve.
+
+## Keep one expense ledger and commit inbox entries atomically
+
+An actual travel expense has one authoritative row whether it is individual or allocated. Allocations conserve currency minor units and reimbursements are separate. Parent locks and optimistic versions coordinate collaborator mutations without distributed locking. Notifications join the triggering transaction. Persistent uniqueness makes reminder sweeps safe to repeat. [Settlements](EXPENSE_SETTLEMENT_WALKTHROUGH.md) · [Notifications](NOTIFICATIONS_WALKTHROUGH.md)

@@ -149,3 +149,21 @@ In the Jaipur sample, two nights at ₹2,500 and a fare of ₹1,000 produce an e
 ## Phases 11–14
 
 [V5](../src/main/resources/db/migration/V5__add_planning_constraints.sql) adds a fixed emergency reserve allocation to the trip and a route lock flag to activities. Existing values default to zero reserve and unlocked. Both are versioned by their parent row. The reserve follows the trip's currency, must be between zero and budget, and uses DECIMAL(19,4) with a two-decimal check. Reducing the budget or changing currency may require reducing the reserve first. Activities retain existing foreign keys and travel details. Scenarios and disruptions have no new tables. Their short-lived approval tokens reference the authenticated session and compare trip, child and ledger state before writing.
+
+## V6 group relationships
+
+[V6](../src/main/resources/db/migration/V6__add_collaboration_settlements_and_notifications.sql) retains the owner on trip, adds one versioned active or former membership per trip and account, and stores hashed, account-targeted invitations. It adds nullable payer and split-method fields to actual expenses. The composite foreign key on each share binds it to the expense's trip. Settlement rows hold distinct parties, recorder, amount, submission ID and optional reversal marker. Notification rows hold an optional trip and a unique recipient/event key. UTC audit instants and restrictive foreign keys retain history, including former members' obligations. The existing trip currency governs every amount. V1–V5 records remain valid with null allocation metadata.
+
+```mermaid
+erDiagram
+    APP_USER ||--o{ TRIP : owns
+    TRIP ||--o{ TRIP_MEMBER : grants
+    APP_USER ||--o{ TRIP_MEMBER : joins
+    TRIP ||--o{ TRIP_INVITATION : offers
+    TRIP ||--o{ EXPENSE : records
+    EXPENSE ||--o{ EXPENSE_SHARE : allocates
+    APP_USER ||--o{ EXPENSE_SHARE : participates
+    TRIP ||--o{ SETTLEMENT : reconciles
+    APP_USER ||--o{ NOTIFICATION : receives
+    TRIP o|--o{ NOTIFICATION : concerns
+```

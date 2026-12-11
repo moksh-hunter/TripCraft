@@ -6,7 +6,7 @@
 
 TripCraft is designed for a traveler who wants to answer two questions in one place. What is planned for each day, and how much of the trip budget is left? Its core workflow connects a private itinerary, accommodation and transportation estimates, and a record of actual payments.
 
-**Project status — TripCraft v1.0 Core and the v2.0 Intelligence milestone.** The public Jaipur showcase runs without MySQL by default. The authenticated workspace supports private itineraries, accommodation, transportation, expenses, Map Explorer, optional forecasts and Travel DNA. The intelligent workspace adds readiness, scenario forecasting, route optimization and adaptive alternatives. Both modes preserve INR for India, USD for other destinations, and system, light and dark themes. [Core milestone](https://github.com/moksh-hunter/TripCraft/pull/5)
+**Project status — TripCraft v1.0 Core and the v2.0 Intelligence milestone.** The public Jaipur showcase runs without MySQL by default. The authenticated workspace supports private itineraries, accommodation, transportation, expenses, Map Explorer, optional forecasts and Travel DNA. The intelligent workspace adds readiness, scenario forecasting, route optimization and adaptive alternatives. Authenticated groups can share trips, allocate expenses, track reimbursements and receive in-app notifications. Both modes preserve INR for India, USD for other destinations, and system, light and dark themes. [Core milestone](https://github.com/moksh-hunter/TripCraft/pull/5)
 
 ## Run locally
 

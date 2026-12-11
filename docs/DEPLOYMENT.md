@@ -32,3 +32,7 @@ The authenticated workspace runs with every external service off. Review attribu
 ## Decision-support operation
 
 Intelligence features require the existing persistence profile. Their local calculations need neither API credentials nor a provider. Proposal tokens follow the existing single-instance authenticated session requirement. A restart or expired session requires a fresh preview. Validate the V5 migration against a backed-up staging copy in future launch reviews.
+
+## In-app reminders
+
+Set `TRIPCRAFT_NOTIFICATIONS_REMINDER_DELAY_MS` to change the default five-minute scheduler delay. Each sweep is bounded and uses a persistent deduplication key. A deployment that is down throughout a trip's reminder day can miss that reminder. Deliveries, invitations and repayments require no external service. [Notification architecture](NOTIFICATIONS_WALKTHROUGH.md)

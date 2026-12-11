@@ -73,3 +73,7 @@ Map Explorer pairs the visual view with a location list and visible coordinates.
 ## Intelligent travel workspace
 
 Readiness and evidence coverage use separate labels. Unknowns appear with explanatory text and accessible links. Budget comparisons pair exact amounts with their forecast assumptions. RouteIQ shows original and proposed activity order with dashed straight-line previews when coordinates exist. Plan B identifies the evidence source and presents a clear confirmation or dismissal. Every workflow follows the existing trip theme and navigation.
+
+## Shared travel workspace
+
+Show the current role and hide actions outside its capabilities. Keep invitation states distinct from membership. The group ledger distinguishes contribution, share, outstanding repayment and recorded reimbursement. Pair the notification badge with a text label, support keyboard access to status and read controls, and keep financial overflow inside the table container.

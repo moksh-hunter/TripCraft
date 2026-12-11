@@ -115,3 +115,7 @@ The database-free suite uses deterministic RestClient stubs for search and forec
 ## Intelligence verification
 
 The database-independent suite covers scoring and coverage, exact monetary projections, fixed-stop routing, tie-breaking, missing coordinates and bounded alternatives. The MySQL profile verifies owner scope, CSRF, application and replay, stale snapshots, route ordering and preservation of actual payments. A separate disposable populated V4 upgrade verifies the V5 defaults and financial and ownership preservation. Browser fixtures exercise provider-disabled workflows across the four supported widths and two themes.
+
+## Phases 15–17 verification
+
+The database-free suite tests split arithmetic and greedy settlement conservation. The MySQL profile verifies invitation state, recipient matching, session-based CSRF, role boundaries, stale approvals, concurrent reimbursements, historical obligations, recipient-only notification actions, rollback and idempotent local-time reminders. Test V6 clean and with populated V5 fixtures. Use the packaged app and disposable accounts for the four-width browser matrix.
