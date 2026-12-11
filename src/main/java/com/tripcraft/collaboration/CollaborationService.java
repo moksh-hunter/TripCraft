@@ -179,7 +179,11 @@ public class CollaborationService {
                 UPDATE trip_member SET active=TRUE,role=?,joined_at=UTC_TIMESTAMP(6),updated_at=UTC_TIMESTAMP(6),version=version+1
                 WHERE trip_id=? AND user_id=? AND NOT active
                 """, invite.role().name(), trip, actor);
-        if (reused == 0) sql.update("INSERT INTO trip_member(trip_id,user_id,role) VALUES(?,?,?)", trip, actor, invite.role().name());
+        if (reused == 0) {
+            int historical = sql.queryForObject("SELECT COUNT(*) FROM trip_member WHERE trip_id=?", Integer.class, trip);
+            if (historical >= 249) throw new IllegalArgumentException("This trip has reached its lifetime membership limit.");
+            sql.update("INSERT INTO trip_member(trip_id,user_id,role) VALUES(?,?,?)", trip, actor, invite.role().name());
+        }
         touch(trip);
         events.publishEvent(new TravelEvent(TravelEvent.Kind.MEMBER_JOINED, "join:" + invite.id(), trip, actor, null));
     }

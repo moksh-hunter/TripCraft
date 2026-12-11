@@ -1,6 +1,7 @@
 package com.tripcraft.itinerary;
 
 import com.tripcraft.budget.BudgetLinks;
+import com.tripcraft.notifications.TravelEvent;
 import com.tripcraft.trip.Trip;
 import com.tripcraft.trip.TripScope;
 import java.math.BigDecimal;
@@ -8,6 +9,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,11 +21,13 @@ public class ActivityService {
     private final TripScope scope;
     private final ActivityRepository activities;
     private final BudgetLinks links;
+    private final ApplicationEventPublisher events;
 
-    ActivityService(TripScope scope, ActivityRepository activities, BudgetLinks links) {
+    ActivityService(TripScope scope, ActivityRepository activities, BudgetLinks links, ApplicationEventPublisher events) {
         this.scope = scope;
         this.activities = activities;
         this.links = links;
+        this.events = events;
     }
 
     @Transactional(readOnly = true)
@@ -73,12 +78,15 @@ public class ActivityService {
         Trip trip = scope.write(actor, tripId);
         if (id == null) {
             var editable = trip.ownerId() == actor ? form : form.privateNotes("");
-            activities.save(new Activity(trip, editable, nextOrder(tripId, form.day())));
+            var created = activities.save(new Activity(trip, editable, nextOrder(tripId, form.day())));
+            changed(actor, tripId, "activity-add:" + created.getId());
         } else {
             Activity activity = activities.requireTrip(tripId, id);
             activity.requireVersion(form.version());
+            var before = activity.form();
             long order = activity.day().equals(form.day()) ? activity.order() : nextOrder(tripId, form.day());
-            activity.apply(trip, trip.ownerId() == actor ? form : form.privateNotes(activity.form().notes()), order);
+            activity.apply(trip, trip.ownerId() == actor ? form : form.privateNotes(before.notes()), order);
+            if (!before.equals(activity.form())) changed(actor, tripId, "activity-edit:" + id + ":" + form.version());
         }
     }
 
@@ -89,6 +97,7 @@ public class ActivityService {
         activity.requireVersion(version);
         links.detach(trip, id, BudgetLinks.Source.ACTIVITY);
         activities.delete(activity);
+        changed(actor, trip, "activity-remove:" + id);
         return activity.day();
     }
 
@@ -104,6 +113,7 @@ public class ActivityService {
             long original = activity.order();
             activity.reorder(neighbor.order());
             neighbor.reorder(original);
+            changed(actor, trip, "activity-order:" + id + ":" + version);
         }
         return activity.day();
     }
@@ -125,6 +135,7 @@ public class ActivityService {
         Trip trip = scope.write(actor, tripId);
         var choice = suggestionSource(actor, tripId, source);
         addSuggestion(trip, choice.form(), day, choice.start(), choice.end());
+        changed(actor, tripId, "activity-suggestion:" + UUID.randomUUID());
     }
 
     @Transactional
@@ -136,6 +147,7 @@ public class ActivityService {
             throw new org.springframework.dao.OptimisticLockingFailureException("The saved alternative has changed.");
         }
         addSuggestion(trip, choice.form(), date, start, end);
+        changed(actor, tripId, "activity-alternative:" + UUID.randomUUID());
     }
 
     private Activity suggestionSource(long actor, long trip, long source) {
@@ -195,10 +207,15 @@ public class ActivityService {
             entry.apply(trip, new ActivityForm(form.title(), edit.day(), edit.start(), edit.end(), form.category(),
                     form.location(), form.notes(), form.priority(), status, form.cost(), entry.getVersion()), order);
         }
+        if (!edits.isEmpty()) changed(actor, tripId, "activity-schedule:" + UUID.randomUUID());
     }
 
     public record ScheduleEdit(long id, long version, LocalDate day, java.time.LocalTime start, java.time.LocalTime end,
                                Long order, boolean skip) { }
+
+    private void changed(long actor, long trip, String key) {
+        events.publishEvent(new TravelEvent(TravelEvent.Kind.ITINERARY_CHANGED, key, trip, actor, null));
+    }
 
     private List<Activity> ordered(long trip, LocalDate day) {
         return activities.findByTripIdAndActivityDayOrderByDisplayOrderAscIdAsc(trip, day);

@@ -85,10 +85,11 @@ class GroupExpenseController {
                       @RequestParam MultiValueMap<String, String> fields, RedirectAttributes feedback) {
         scope.requireEditor(actor.accountId(), trip);
         try {
-            if (participants == null || participants.size() > CollaborationService.MAX_ACTIVE_MEMBERS) {
+            var selected = participants == null ? List.<Long>of() : participants;
+            if (selected.size() > CollaborationService.MAX_ACTIVE_MEMBERS || selected.isEmpty() && method != GroupMoney.Method.EQUAL) {
                 throw new IllegalArgumentException("Choose between 1 and 50 participants.");
             }
-            var portions = participants.stream().map(user -> new GroupMoney.Portion(user, switch (method) {
+            var portions = selected.stream().map(user -> new GroupMoney.Portion(user, switch (method) {
                 case EXACT -> decimal(fields.getFirst("share_" + user), 2);
                 case PERCENTAGE -> decimal(fields.getFirst("share_" + user), 4);
                 default -> null;

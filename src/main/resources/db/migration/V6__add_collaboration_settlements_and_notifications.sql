@@ -34,6 +34,7 @@ CREATE TABLE trip_invitation (
 ALTER TABLE expense
     ADD COLUMN payer_id BIGINT NULL,
     ADD COLUMN split_method VARCHAR(12) NULL,
+    ADD UNIQUE KEY uq_expense_parent_ref (id,trip_id),
     ADD CONSTRAINT fk_expense_payer FOREIGN KEY (payer_id) REFERENCES app_user(id),
     ADD CONSTRAINT ck_expense_split CHECK (
         (payer_id IS NULL AND split_method IS NULL) OR

@@ -14,19 +14,19 @@
       <input type="hidden" name="submission" th:value="${submission}">
       <div class="group-input-grid">
         <label>Expense title <input name="title" maxlength="120" required></label>
-        <label th:text="|Amount in ${trip.currency}|" for="group-amount"></label><input id="group-amount" name="amount" type="number" step=".01" min=".01" required>
+        <label><span th:text="|Amount in ${trip.currency}|"></span><input name="amount" type="number" step=".01" min=".01" required></label>
         <label>Date <input name="date" type="date" th:value="${today}" required></label>
         <label>Category <select name="category"><option th:each="category : ${categories}" th:value="${category}" th:text="${category.label}"></option></select></label>
         <label>Paid by <select name="payer"><option th:each="member : ${members}" th:if="${trip.isOwner() or member.id == actorId}"
           th:value="${member.id}" th:text="${member.name}" th:selected="${member.id == actorId}"></option></select></label>
-        <label>Split method <select name="method"><option value="EQUAL">Equal among selected members</option><option value="EXACT">Exact amounts</option>
+        <label>Split method <select name="method"><option value="EQUAL">Equal split</option><option value="EXACT">Exact amounts</option>
           <option value="PERCENTAGE">Percentages</option><option value="SELECTED">Equal split for a subset</option></select></label>
         <label>Link to a planning record <select name="source"><option value="">No link</option>
           <option th:each="source : ${sources}" th:value="${source.value}" th:text="${source.label}"></option></select></label>
       </div>
       <fieldset class="participant-fields">
         <legend>Participants</legend>
-        <p>Select who shares this cost. Fill in each selected member’s share for an exact or percentage split.</p>
+        <p>An equal split includes all active members if none are selected. Select members for other methods and enter each required amount or percentage.</p>
         <div th:each="member : ${members}" class="participant-line">
           <label><input type="checkbox" name="participants" th:value="${member.id}"> <span th:text="${member.name}"></span></label>
           <label>Share <input type="number" min="0" step=".0001" inputmode="decimal" th:name="|share_${member.id}|" th:attr="aria-label=|Share for ${member.name}|"></label>

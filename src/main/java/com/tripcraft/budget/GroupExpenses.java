@@ -84,7 +84,9 @@ class GroupExpenses {
         if (!members.contains(payer) || portions.stream().anyMatch(row -> !members.contains(row.user()))) {
             throw new IllegalArgumentException("Choose a payer and participants from the active trip membership.");
         }
-        var shares = GroupMoney.split(draft.amount(), draft.method(), portions);
+        var selected = portions.isEmpty() && draft.method() == GroupMoney.Method.EQUAL
+                ? members.stream().map(id -> new GroupMoney.Portion(id, null)).toList() : portions;
+        var shares = GroupMoney.split(draft.amount(), draft.method(), selected);
         var expense = new Expense(trip, new ExpenseForm(draft.title(), Expense.Kind.ACTUAL, draft.category(), draft.date(),
                 draft.amount(), "", draft.source(), draft.submission(), null), links.resolve(tripId, actor, draft.source()));
         expense.allocateTo(payer, draft.method());
