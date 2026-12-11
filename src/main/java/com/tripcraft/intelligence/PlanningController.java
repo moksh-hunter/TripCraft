@@ -7,6 +7,7 @@ import com.tripcraft.optimization.RouteIQ;
 import com.tripcraft.personalization.TravelDna;
 import com.tripcraft.replanning.PlanB;
 import com.tripcraft.trip.TripPersistence;
+import com.tripcraft.trip.EntryPages;
 import com.tripcraft.weather.PlanningWeather;
 import jakarta.servlet.http.HttpSession;
 import java.time.LocalDate;
@@ -84,14 +85,16 @@ class PlanningController {
                          @ModelAttribute("assumptions") SmartBudget.Assumptions assumptions, BindingResult errors,
                          HttpSession session, Model model) {
         long owner = actor.accountId();
+        var access = trips.detail(owner, id);
+        EntryPages.editable(access);
         var current = populate(owner, id, model);
         model.addAttribute("baseline", budget.baseline(current.ledger(), current.reserve()));
         if (!errors.hasErrors()) {
             try {
                 var result = budget.preview(current.ledger(), current.reserve(), assumptions);
                 model.addAttribute("simulation", result);
-                if (result.budget().compareTo(current.ledger().totals().budget()) != 0
-                        || result.reserve().compareTo(current.reserve()) != 0) {
+                if (access.isOwner() && (result.budget().compareTo(current.ledger().totals().budget()) != 0
+                        || result.reserve().compareTo(current.reserve()) != 0)) {
                     model.addAttribute("ticket", tickets.issue(session, owner, current,
                             List.of(new ProposalTickets.Budget(assumptions))).getFirst());
                 }
@@ -114,6 +117,7 @@ class PlanningController {
     String routePreview(@AuthenticationPrincipal AccountPrincipal actor, @PathVariable long id, Model model,
                         @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate day, HttpSession session) {
         long owner = actor.accountId();
+        EntryPages.editable(trips.detail(owner, id));
         var current = populate(owner, id, model);
         var preview = addRoute(model, current, day, true);
         if (preview != null && preview.improved()) {
@@ -156,6 +160,7 @@ class PlanningController {
     String planBPreview(@AuthenticationPrincipal AccountPrincipal actor, @PathVariable long id,
                         @ModelAttribute("report") PlanB.Report report, BindingResult errors, Model model, HttpSession session) {
         long owner = actor.accountId();
+        EntryPages.editable(trips.detail(owner, id));
         var current = populate(owner, id, model);
         addPlanB(model, current);
         if (!errors.hasErrors()) {

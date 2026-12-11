@@ -20,4 +20,9 @@ record JourneyForm(@NotNull Transportation.Mode mode, @NotBlank @Size(max = 150)
         return new JourneyForm(Transportation.Mode.TRAIN, "", "", null, zone, null, zone, "", "",
                 BigDecimal.ZERO, BookingState.PLANNED, "", null);
     }
+
+    JourneyForm privateDetails(String retainedReference, String retainedNotes) {
+        return new JourneyForm(mode, origin, destination, departure, departureZone, arrival, arrivalZone,
+                carrier, retainedReference, cost, state, retainedNotes, version);
+    }
 }

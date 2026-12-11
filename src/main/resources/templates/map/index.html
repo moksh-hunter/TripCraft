@@ -45,7 +45,7 @@
               <span th:text="|${pin.point.latitude}, ${pin.point.longitude}|"></span>
               <button type="button" class="quiet" hidden data-select-pin th:attr="data-lat=${pin.point.latitude},data-lng=${pin.point.longitude},aria-label=|Show ${pin.label} on map|">Show on map</button>
             </p>
-            <form th:unless="${trip.archived}" class="form-stack" method="post" th:action="@{/trips/{trip}/map/{kind}/{id}(trip=${trip.id},kind=${pin.kind},id=${pin.id})}">
+            <form th:if="${trip.canEdit()}" class="form-stack" method="post" th:action="@{/trips/{trip}/map/{kind}/{id}(trip=${trip.id},kind=${pin.kind},id=${pin.id})}">
               <input type="hidden" name="version" th:value="${pin.version}">
               <input type="hidden" name="day" th:value="${planner.day}">
               <label>Latitude <input inputmode="decimal" type="number" step="0.000001" min="-90" max="90" name="latitude" th:value="${pin.point?.latitude}"></label>
@@ -76,14 +76,14 @@
         <p th:if="${results.value == null}" th:text="|${#strings.replace(results.state.name(), '_', ' ')} — check provider configuration or retry later.|"></p>
         <p th:if="${results.value != null and results.value.isEmpty()}">No places found.</p>
         <p th:if="${results.state.name() == 'STALE'}" th:text="|Cached results fetched ${results.fetchedAt}|"></p>
-        <label th:unless="${trip.archived}" id="place-target-label" hidden>Save a result to
+        <label th:if="${trip.canEdit()}" id="place-target-label" hidden>Save a result to
           <select id="place-target"><option value="">Choose a trip location</option><option th:each="pin : ${planner.pins}" th:value="${pin.key()}" th:text="|${pin.kind.label} · ${pin.label}|"></option></select>
         </label>
         <ul th:if="${results.value != null}">
           <li th:each="place : ${results.value}">
             <span th:text="|${place.label} · ${place.point.latitude}, ${place.point.longitude}|"></span>
             <button type="button" class="quiet" data-select-pin hidden th:attr="data-lat=${place.point.latitude},data-lng=${place.point.longitude}">Preview on map</button>
-            <button th:unless="${trip.archived}" type="button" class="quiet" data-use-place hidden th:attr="data-lat=${place.point.latitude},data-lng=${place.point.longitude}">Use coordinates</button>
+            <button th:if="${trip.canEdit()}" type="button" class="quiet" data-use-place hidden th:attr="data-lat=${place.point.latitude},data-lng=${place.point.longitude}">Use coordinates</button>
           </li>
         </ul>
         <p th:if="${results.value != null}"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>. Review coordinates in the location form before saving.</p>

@@ -9,7 +9,7 @@ import org.springframework.data.domain.Pageable;
 interface ActivityRepository extends OwnedEntries<Activity> {
     @Query("""
             select a from Activity a, Trip target
-            where target.id=:trip and target.owner.id=:owner
+            where target.id=:trip
               and a.trip.owner.id=:owner and a.trip.id<>:trip
               and lower(a.trip.destinationLabel)=lower(target.destinationLabel)
               and a.trip.destinationCountryCode=target.destinationCountryCode
@@ -19,10 +19,9 @@ interface ActivityRepository extends OwnedEntries<Activity> {
     List<Activity> suggestionSources(long owner, long trip, Activity.State excluded, Pageable limit);
 
     @Query("""
-            select count(a) from Activity a where a.trip.id=:trip and a.trip.owner.id=:owner
+            select count(a) from Activity a where a.trip.id=:trip
               and lower(a.title)=lower(:title) and a.category=:category and lower(a.location)=lower(:location)
             """)
-    long duplicateSuggestions(long owner, long trip, String title, Activity.Category category, String location);
-    List<Activity> findByTripIdAndTripOwnerIdAndActivityDayOrderByDisplayOrderAscIdAsc(
-            long trip, long actor, LocalDate day);
+    long duplicateSuggestions(long trip, String title, Activity.Category category, String location);
+    List<Activity> findByTripIdAndActivityDayOrderByDisplayOrderAscIdAsc(long trip, LocalDate day);
 }

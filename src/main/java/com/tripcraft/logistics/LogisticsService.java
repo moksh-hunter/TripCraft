@@ -26,56 +26,65 @@ class LogisticsService {
 
     @Transactional(readOnly = true)
     List<Stay> stays(long actor, long trip) {
-        scope.read(actor, trip);
-        return stays.findByTripIdAndTripOwnerId(trip, actor, Sort.by("checkIn", "id")).stream()
-                .map(row -> new Stay(row.getId(), row.form(), row.nights(), row.estimatedTotal())).toList();
+        boolean owner = scope.role(actor, trip).canManage();
+        return stays.findByTripId(trip, Sort.by("checkIn", "id")).stream()
+                .map(row -> new Stay(row.getId(), owner ? row.form() : row.form().privateDetails("", ""),
+                        row.nights(), row.estimatedTotal())).toList();
     }
 
     @Transactional(readOnly = true)
     List<Journey> journeys(long actor, long trip) {
-        scope.read(actor, trip);
-        return journeys.findByTripIdAndTripOwnerId(trip, actor, Sort.by("departureUtc", "id")).stream()
-                .map(row -> new Journey(row.getId(), row.form())).toList();
+        boolean owner = scope.role(actor, trip).canManage();
+        return journeys.findByTripId(trip, Sort.by("departureUtc", "id")).stream()
+                .map(row -> new Journey(row.getId(), owner ? row.form() : row.form().privateDetails("", ""))).toList();
     }
 
     @Transactional(readOnly = true)
     StayForm stay(long actor, long trip, long id) {
-        return stays.requireOwned(actor, trip, id).form();
+        scope.requireEditor(actor, trip);
+        var form = stays.requireTrip(trip, id).form();
+        return scope.role(actor, trip).canManage() ? form : form.privateDetails("", "");
     }
 
     @Transactional(readOnly = true)
     JourneyForm journey(long actor, long trip, long id) {
-        return journeys.requireOwned(actor, trip, id).form();
+        scope.requireEditor(actor, trip);
+        var form = journeys.requireTrip(trip, id).form();
+        return scope.role(actor, trip).canManage() ? form : form.privateDetails("", "");
     }
 
     @Transactional
     void saveStay(long actor, long tripId, Long id, StayForm form) {
         var trip = scope.write(actor, tripId);
+        boolean owner = trip.ownerId() == actor;
         if (id == null) {
-            stays.save(new Accommodation(trip, form));
+            stays.save(new Accommodation(trip, owner ? form : form.privateDetails("", "")));
         } else {
-            var row = stays.requireOwned(actor, tripId, id);
+            var row = stays.requireTrip(tripId, id);
             row.requireVersion(form.version());
-            row.apply(trip, form);
+            var current = row.form();
+            row.apply(trip, owner ? form : form.privateDetails(current.reference(), current.notes()));
         }
     }
 
     @Transactional
     void saveJourney(long actor, long tripId, Long id, JourneyForm form) {
         var trip = scope.write(actor, tripId);
+        boolean owner = trip.ownerId() == actor;
         if (id == null) {
-            journeys.save(new Transportation(trip, form));
+            journeys.save(new Transportation(trip, owner ? form : form.privateDetails("", "")));
         } else {
-            var row = journeys.requireOwned(actor, tripId, id);
+            var row = journeys.requireTrip(tripId, id);
             row.requireVersion(form.version());
-            row.apply(trip, form);
+            var current = row.form();
+            row.apply(trip, owner ? form : form.privateDetails(current.reference(), current.notes()));
         }
     }
 
     @Transactional
     void removeStay(long actor, long trip, long id, long version) {
-        scope.write(actor, trip);
-        var row = stays.requireOwned(actor, trip, id);
+        scope.manage(actor, trip);
+        var row = stays.requireTrip(trip, id);
         row.requireVersion(version);
         links.detach(trip, id, BudgetLinks.Source.ACCOMMODATION);
         stays.delete(row);
@@ -83,8 +92,8 @@ class LogisticsService {
 
     @Transactional
     void removeJourney(long actor, long trip, long id, long version) {
-        scope.write(actor, trip);
-        var row = journeys.requireOwned(actor, trip, id);
+        scope.manage(actor, trip);
+        var row = journeys.requireTrip(trip, id);
         row.requireVersion(version);
         links.detach(trip, id, BudgetLinks.Source.TRANSPORTATION);
         journeys.delete(row);

@@ -105,9 +105,7 @@ class TripController {
     @GetMapping("/{id}/edit")
     String edit(@AuthenticationPrincipal AccountPrincipal actor, @PathVariable long id, Model model) {
         var trip = trips.detail(actor.accountId(), id);
-        if (trip.archived()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT);
-        }
+        EntryPages.ownerEditable(trip);
         model.addAttribute("tripForm", new TripForm(trip.name(), trip.destination(), trip.country(), trip.zone(),
                 trip.start(), trip.end(), trip.budget().setScale(2), trip.notes(), trip.status(), trip.version(), false));
         return form(model, trip);
@@ -117,6 +115,7 @@ class TripController {
     String update(@AuthenticationPrincipal AccountPrincipal actor, @PathVariable long id,
                   @Valid @ModelAttribute TripForm tripForm, BindingResult issues, Model model, RedirectAttributes feedback) {
         var trip = trips.detail(actor.accountId(), id);
+        EntryPages.ownerEditable(trip);
         Trip.Details details = validate(tripForm, issues);
         if (!issues.hasErrors()) {
             try {

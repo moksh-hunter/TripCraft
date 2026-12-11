@@ -9,13 +9,13 @@
     <nav th:replace="~{fragments/workspace :: tripTabs(${trip}, 'budget')}"></nav>
     <div class="workspace-title">
       <div><h1>Budget and expenses</h1><p class="secondary-copy">Compare your trip plan with recorded payments.</p></div>
-      <a class="button" th:unless="${trip.archived}" th:href="@{/trips/{tripId}/budget/new(tripId=${trip.id})}">Add expense</a>
+      <a class="button" th:if="${trip.isOwner() and !trip.archived}" th:href="@{/trips/{tripId}/budget/new(tripId=${trip.id})}">Add expense</a>
     </div>
     <p th:replace="~{fragments/workspace :: notice}"></p>
     <p class="feedback" th:if="${trip.archived}">Archived trip. Restore it to make changes.</p>
     <section class="budget-summary" aria-label="Budget totals" th:with="totals=${budget.totals}">
       <div class="panel budget-card"><h2>Total budget</h2><strong th:text="${trip.currency.format(totals.budget)}"></strong>
-        <a th:unless="${trip.archived}" th:href="@{/trips/{id}/edit(id=${trip.id})}">Edit trip budget</a></div>
+        <a th:if="${trip.isOwner() and !trip.archived}" th:href="@{/trips/{id}/edit(id=${trip.id})}">Edit trip budget</a></div>
       <div class="panel budget-card"><h2>Estimated expenses</h2><strong th:text="${trip.currency.format(totals.estimated)}"></strong>
         <span th:text="${totals.estimatedUtilization() == null ? '—' : totals.estimatedUtilization() + '% planned'}"></span>
         <meter th:if="${totals.estimatedUtilization() != null}" min="0" max="100" th:value="${totals.estimatedUtilization() > 100 ? 100 : totals.estimatedUtilization()}" aria-label="Estimated utilization"></meter></div>
@@ -52,7 +52,7 @@
             <p class="card-meta" th:text="${row.form.category.label}"></p>
             <p th:unless="${#strings.isEmpty(row.sourceLabel)}" th:text="${row.sourceLabel}"></p>
             <p class="trip-notes" th:unless="${#strings.isEmpty(row.form.notes)}" th:text="${row.form.notes}"></p>
-            <div class="actions" th:unless="${trip.archived}">
+            <div class="actions" th:if="${trip.isOwner() and !trip.archived and !row.shared}">
           <a class="button subtle" th:href="@{/trips/{tripId}/budget/{id}/edit(tripId=${trip.id},id=${row.id})}">Edit</a>
           <a th:href="@{/trips/{tripId}/budget/{id}/remove(tripId=${trip.id},id=${row.id})}">Remove</a>
         </div>

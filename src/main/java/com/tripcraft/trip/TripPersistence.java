@@ -48,7 +48,7 @@ public class TripPersistence {
 
     @Transactional(readOnly = true)
     public View detail(long actor, long id) {
-        return View.from(owned(actor, id));
+        return View.from(scope.read(actor, id), scope.role(actor, id));
     }
 
     @Transactional
@@ -90,10 +90,6 @@ public class TripPersistence {
         return trip;
     }
 
-    private Trip owned(long actor, long id) {
-        return trips.findByIdAndOwnerId(id, actor).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-    }
-
     public enum Order {
         START(Sort.by("startDate", "id")), RECENT(Sort.by(Sort.Direction.DESC, "createdAt", "id")),
         TITLE(Sort.by("name", "id"));
@@ -107,13 +103,19 @@ public class TripPersistence {
 
     public record View(long id, String name, String destination, String country, String zone, LocalDate start,
                        LocalDate end, BigDecimal budget, TripCurrency currency, Trip.Status status, String notes,
-                       long version, boolean archived) {
+                       long version, boolean archived, TripScope.Role role) {
         static View from(Trip trip) {
-            return new View(trip.getId(), trip.getName(), trip.destination(), trip.getDestinationCountryCode(),
-                    trip.zone(), trip.getStartDate(), trip.getEndDate(), trip.getBudget(), trip.getCurrencyCode(),
-                    trip.status(), trip.notes(), trip.version(), trip.archived());
+            return from(trip, TripScope.Role.OWNER);
         }
 
+        static View from(Trip trip, TripScope.Role role) {
+            return new View(trip.getId(), trip.getName(), trip.destination(), trip.getDestinationCountryCode(),
+                    trip.zone(), trip.getStartDate(), trip.getEndDate(), trip.getBudget(), trip.getCurrencyCode(),
+                    trip.status(), role.canManage() ? trip.notes() : "", trip.version(), trip.archived(), role);
+        }
+
+        public boolean canEdit() { return !archived && role.canWrite(); }
+        public boolean isOwner() { return role.canManage(); }
         public String formattedBudget() { return currency.format(budget); }
         public long days() { return ChronoUnit.DAYS.between(start, end) + 1; }
     }

@@ -96,7 +96,8 @@ class AccountSecurity {
         return http.authenticationManager(manager)
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        .requestMatchers("/trips", "/trips/**", "/account", "/account/**").authenticated()
+                        .requestMatchers("/trips", "/trips/**", "/account", "/account/**",
+                                "/group-invitations", "/group-invitations/**", "/notifications", "/notifications/**").authenticated()
                         .requestMatchers("/", "/sample-itinerary", "/login", "/register", "/error",
                                 "/actuator/**", "/css/**", "/js/**", "/images/**", "/fonts/**", "/licenses/**").permitAll()
                         .anyRequest().denyAll())

@@ -56,7 +56,7 @@ class BudgetController {
     @GetMapping("/new")
     String newExpense(@AuthenticationPrincipal AccountPrincipal actor, @ModelAttribute("trip") TripPersistence.View trip,
                       Model model) {
-        EntryPages.editable(trip);
+        EntryPages.ownerEditable(trip);
         model.addAttribute("expenseForm", ExpenseForm.blank(LocalDate.now(ZoneId.of(trip.zone()))));
         return form(model, actor.accountId(), trip.id(), null);
     }
@@ -64,7 +64,7 @@ class BudgetController {
     @GetMapping("/{id}/edit")
     String edit(@AuthenticationPrincipal AccountPrincipal actor, @ModelAttribute("trip") TripPersistence.View trip,
                 @PathVariable long id, Model model) {
-        EntryPages.editable(trip);
+        EntryPages.ownerEditable(trip);
         model.addAttribute("expenseForm", budget.form(actor.accountId(), trip.id(), id));
         return form(model, actor.accountId(), trip.id(), id);
     }
@@ -73,7 +73,7 @@ class BudgetController {
     String save(@AuthenticationPrincipal AccountPrincipal actor, @ModelAttribute("trip") TripPersistence.View trip,
                 @PathVariable(required = false) Long id, @Valid @ModelAttribute ExpenseForm expenseForm,
                 BindingResult issues, Model model, RedirectAttributes feedback) {
-        EntryPages.editable(trip);
+        EntryPages.ownerEditable(trip);
         if (id != null) {
             budget.form(actor.accountId(), trip.id(), id);
         }

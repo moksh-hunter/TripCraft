@@ -20,4 +20,8 @@ record ActivityForm(@NotBlank @Size(max = 120) String title,
         return new ActivityForm("", day, null, null, Activity.Category.SIGHTSEEING, "", "",
                 Activity.Priority.NORMAL, Activity.State.PLANNED, BigDecimal.ZERO, null);
     }
+
+    ActivityForm privateNotes(String retained) {
+        return new ActivityForm(title, day, start, end, category, location, retained, priority, state, cost, version);
+    }
 }

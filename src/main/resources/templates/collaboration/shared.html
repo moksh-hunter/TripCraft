@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head('Shared trips', 'Plan and travel together in TripCraft.', '/css/collaboration.css')}"></head>
+<body>
+<header th:replace="~{fragments/workspace :: header}"></header>
+<div class="wrap workspace-layout">
+  <aside th:replace="~{fragments/workspace :: rail('active')}"></aside>
+  <main id="main" class="workspace-content collaboration">
+
+    <p th:replace="~{fragments/workspace :: notice}"></p>
+    <div class="group-heading"><h1>Shared trips</h1><a class="button subtle" th:href="@{/group-invitations}">Trip invitations</a></div>
+    <section class="panel">
+      <p th:if="${trips.isEmpty()}">Shared trips appear here after you accept an invitation.</p>
+      <ul class="group-list"><li th:each="trip : ${trips}">
+        <div><a th:href="@{/trips/{id}(id=${trip.id})}" th:text="${trip.name}"></a>
+          <p th:text="|${trip.destination} · ${trip.start} · ${#strings.capitalize(#strings.toLowerCase(trip.role.name()))}${trip.archived ? ' · Archived' : ''}|"></p></div>
+      </li></ul>
+      <div class="actions"><a th:if="${page > 0}" th:href="@{/trips/shared(page=${page - 1})}">Previous</a>
+        <a th:if="${trips.size() == 20 and page < 1000}" th:href="@{/trips/shared(page=${page + 1})}">Next</a></div>
+    </section>
+  </main>
+</div>
+
+</body>
+</html>

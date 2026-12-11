@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head('Group settlements', 'Plan and travel together in TripCraft.', '/css/collaboration.css')}"></head>
+<body>
+<header th:replace="~{fragments/workspace :: header}"></header>
+<div class="wrap workspace-layout">
+  <aside th:replace="~{fragments/workspace :: rail('active')}"></aside>
+  <main id="main" class="workspace-content collaboration">
+    <nav th:replace="~{fragments/workspace :: tripTabs(${trip}, 'settlements')}"></nav>
+    <p th:replace="~{fragments/workspace :: notice}"></p>
+    <div class="group-heading"><div><h1>Group settlements</h1><p th:text="${trip.name}"></p></div>
+      <a th:if="${trip.canEdit()}" class="button" th:href="@{/trips/{id}/settlements/expense(id=${trip.id})}">Add shared expense</a>
+    </div>
+    <section class="panel">
+      <h2>Group contributions</h2>
+      <p class="group-total" th:text="${trip.currency.format(ledger.groupTotal)}"></p>
+      <p>Shared expenses are included in trip spending. Reimbursements only change what members owe.</p>
+      <div class="table-wrap"><table class="analysis-table">
+        <thead><tr><th scope="col">Member</th><th scope="col">Paid</th><th scope="col">Share</th><th scope="col">Balance</th></tr></thead>
+        <tbody><tr th:each="row : ${ledger.balances}">
+          <th scope="row" th:text="${row.name}"></th><td th:text="${trip.currency.format(row.paid)}"></td><td th:text="${trip.currency.format(row.share)}"></td>
+          <td><strong th:text="${trip.currency.format(row.net())}"></strong>
+              <span th:text="${row.net().signum() > 0 ? ' · Receives' : row.net().signum() < 0 ? ' · Owes' : ' · Settled'}"></span></td>
+        </tr></tbody>
+      </table></div>
+    </section>
+    <div class="group-columns spaced">
+      <section class="panel">
+        <h2>Suggested repayments</h2>
+        <p th:if="${ledger.suggestions.isEmpty()}">There are no outstanding group repayments.</p>
+        <ul class="group-list">
+          <li th:each="suggestion : ${ledger.suggestions}">
+            <div><strong th:text="|${memberNames[suggestion.payer]} pays ${memberNames[suggestion.recipient]}|"></strong>
+              <p th:text="${trip.currency.format(suggestion.amount)}"></p></div>
+            <form class="form-stack repayment" th:if="${trip.canEdit() and (trip.isOwner() or suggestion.payer == actorId)}"
+                  th:action="@{/trips/{id}/settlements(id=${trip.id})}" method="post">
+              <input type="hidden" name="payer" th:value="${suggestion.payer}">
+              <input type="hidden" name="recipient" th:value="${suggestion.recipient}">
+              <input type="hidden" name="submission" th:value="${submission}">
+              <label>Amount paid <input name="amount" type="number" step=".01" min=".01"
+                     th:value="${suggestion.amount}" th:max="${suggestion.amount}" required></label>
+              <button class="button subtle" type="submit">Record reimbursement</button>
+            </form>
+          </li>
+        </ul>
+        <p class="field-hint" th:if="${trip.canEdit() and !ledger.suggestions.isEmpty()}">Record a reimbursement after it has been paid outside TripCraft.</p>
+      </section>
+      <section class="panel">
+        <h2>Reimbursement history</h2>
+        <p th:if="${ledger.history.isEmpty()}">No reimbursements have been recorded.</p>
+        <ul class="group-list">
+          <li th:each="row : ${ledger.history}">
+            <div><strong th:text="|${row.payerName} → ${row.recipientName}|"></strong>
+              <p th:text="|${trip.currency.format(row.amount)} · ${row.reversed ? 'Reversed' : 'Self-reported'}|"></p>
+              <small th:text="|${#temporals.format(row.time,'dd MMM yyyy HH:mm')} UTC|"></small></div>
+            <form th:if="${trip.canEdit() and !row.reversed and (trip.isOwner() or row.recorder == actorId)}"
+                  th:action="@{/trips/{trip}/settlements/{payment}/reverse(trip=${trip.id},payment=${row.id})}" method="post">
+              <button class="quiet" type="submit">Reverse</button>
+            </form>
+          </li>
+        </ul>
+        <div class="actions"><a th:if="${page > 0}" th:href="@{/trips/{id}/settlements(id=${trip.id},page=${page - 1})}">Previous</a>
+          <a th:if="${ledger.history.size() == 20 and page < 1000}" th:href="@{/trips/{id}/settlements(id=${trip.id},page=${page + 1})}">Next</a></div>
+      </section>
+    </div>
+    <section class="panel spaced">
+      <h2>Shared expense breakdown</h2>
+      <p th:if="${expenses.isEmpty()}">No shared expenses yet.</p>
+      <ul class="group-list">
+        <li th:each="entry : ${expenses}">
+          <details><summary><strong th:text="${entry.title}"></strong> <span th:text="|${trip.currency.format(entry.amount)}${entry.voided ? ' · Voided' : ''}|"></span></summary>
+            <p th:text="|Paid by ${entry.payer} · ${entry.method} split · ${entry.date}|"></p>
+            <p th:unless="${#strings.isEmpty(entry.source)}" th:text="${entry.source}"></p>
+            <ul><li th:each="share : ${entry.participants}" th:text="|${share.name} · ${trip.currency.format(share.amount)}|"></li></ul>
+            <form th:if="${trip.canEdit() and !entry.voided and (trip.isOwner() or entry.payerId == actorId)}"
+                  th:action="@{/trips/{trip}/settlements/expense/{entry}/void(trip=${trip.id},entry=${entry.id})}" method="post">
+              <input type="hidden" name="version" th:value="${entry.version}">
+              <button class="button subtle" type="submit">Void shared expense</button>
+            </form>
+          </details>
+        </li>
+      </ul>
+    </section>
+  </main>
+</div>
+
+</body>
+</html>

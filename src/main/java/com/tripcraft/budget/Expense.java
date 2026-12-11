@@ -52,6 +52,8 @@ class Expense extends TripEntry {
     private Long transportationId;
     private String sourceLabel;
     private Instant voidedAt;
+    private Long payerId;
+    private String splitMethod;
 
     protected Expense() {
     }
@@ -97,7 +99,8 @@ class Expense extends TripEntry {
                 && incurredOn.equals(other.incurredOn) && amount.compareTo(other.amount) == 0
                 && notes.equals(other.notes) && Objects.equals(activityId, other.activityId)
                 && Objects.equals(accommodationId, other.accommodationId)
-                && Objects.equals(transportationId, other.transportationId);
+                && Objects.equals(transportationId, other.transportationId)
+                && Objects.equals(payerId, other.payerId) && Objects.equals(splitMethod, other.splitMethod);
     }
 
     ExpenseForm form() {
@@ -106,6 +109,18 @@ class Expense extends TripEntry {
     }
 
     String sourceLabel() { return sourceLabel; }
+    Long payerId() { return payerId; }
+    boolean shared() { return payerId != null; }
+
+    void allocateTo(long payer, com.tripcraft.settlement.GroupMoney.Method method) {
+        if (kind != Kind.ACTUAL) throw new IllegalArgumentException("Only an actual expense can be shared.");
+        payerId = payer;
+        splitMethod = method.name();
+    }
+
+    void requireIndividual() {
+        if (shared()) throw new ResponseStatusException(HttpStatus.CONFLICT, "Manage shared expenses in Settlements.");
+    }
 
     void requireVisible() {
         if (voidedAt != null) {

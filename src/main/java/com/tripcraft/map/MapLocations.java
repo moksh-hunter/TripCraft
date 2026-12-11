@@ -50,7 +50,7 @@ public class MapLocations {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
         List<Pin> pins = new ArrayList<>();
-        pins.addAll(read(Kind.DESTINATION, "destination_label", "id=? AND owner_id=?", tripId, owner));
+        pins.addAll(read(Kind.DESTINATION, "destination_label", "id=?", tripId));
         pins.addAll(read(Kind.ACTIVITY, "title", """
                 trip_id=? AND activity_day=? ORDER BY display_order,id
                 """, tripId, day));
@@ -73,10 +73,10 @@ public class MapLocations {
     public void update(long owner, long trip, Kind kind, long id, long version, Coordinates point) {
         scope.write(owner, trip);
         boolean destination = kind == Kind.DESTINATION;
-        String parent = destination ? "owner_id=?" : "trip_id=?";
+        String parent = destination ? "id=?" : "trip_id=?";
         if (destination && id != trip || !Boolean.TRUE.equals(sql.queryForObject(
                 "SELECT EXISTS(SELECT 1 FROM " + kind.table + " WHERE id=? AND " + parent + ")",
-                Boolean.class, id, destination ? owner : trip))) {
+                Boolean.class, id, trip))) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         int changed = sql.update("UPDATE " + kind.table + " SET " + kind.prefix + "latitude=?, "
@@ -84,7 +84,7 @@ public class MapLocations {
                 + " WHERE id=? AND " + parent + " AND version=?",
                 point == null ? null : BigDecimal.valueOf(point.latitude()),
                 point == null ? null : BigDecimal.valueOf(point.longitude()),
-                id, destination ? owner : trip, version);
+                id, trip, version);
         if (changed != 1) {
             throw new OptimisticLockingFailureException("The location changed");
         }

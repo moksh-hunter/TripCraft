@@ -9,7 +9,7 @@
     <nav th:replace="~{fragments/workspace :: tripTabs(${trip}, 'accommodation')}"></nav>
     <div class="workspace-title">
       <div><h1>Accommodation</h1><p class="secondary-copy">Plan occupied nights and estimated lodging costs.</p></div>
-      <a class="button" th:unless="${trip.archived}" th:href="@{/trips/{tripId}/accommodation/new(tripId=${trip.id})}">Add stay</a>
+      <a class="button" th:if="${trip.canEdit()}" th:href="@{/trips/{tripId}/accommodation/new(tripId=${trip.id})}">Add stay</a>
     </div>
     <p th:replace="~{fragments/workspace :: notice}"></p>
     <p class="feedback" th:if="${trip.archived}">Archived trip. Restore it to make changes.</p>
@@ -27,9 +27,9 @@
             <div th:unless="${#strings.isEmpty(row.form.reference)}"><dt>Booking reference</dt><dd th:text="${row.form.reference}"></dd></div>
           </dl>
           <p class="trip-notes" th:unless="${#strings.isEmpty(row.form.notes)}" th:text="${row.form.notes}"></p>
-          <div class="actions" th:unless="${trip.archived}">
+          <div class="actions" th:if="${trip.canEdit()}">
           <a class="button subtle" th:href="@{/trips/{tripId}/accommodation/{id}/edit(tripId=${trip.id},id=${row.id})}">Edit</a>
-          <a th:href="@{/trips/{tripId}/accommodation/{id}/remove(tripId=${trip.id},id=${row.id})}">Remove</a>
+          <a th:if="${trip.isOwner()}" th:href="@{/trips/{tripId}/accommodation/{id}/remove(tripId=${trip.id},id=${row.id})}">Remove</a>
         </div>
         </div>
         <div class="trip-amount"><strong th:text="${trip.currency.format(row.estimate)}"></strong><p class="pill" th:text="${row.form.state.label}"></p></div>

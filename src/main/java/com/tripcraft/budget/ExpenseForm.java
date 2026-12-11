@@ -17,4 +17,8 @@ record ExpenseForm(@NotBlank @Size(max = 120) String title, @NotNull Expense.Kin
         return new ExpenseForm("", Expense.Kind.ACTUAL, Expense.Category.MISCELLANEOUS, date, null, "", "",
                 UUID.randomUUID(), null);
     }
+
+    ExpenseForm withoutNotes() {
+        return new ExpenseForm(title, kind, category, date, amount, "", source, submission, version);
+    }
 }

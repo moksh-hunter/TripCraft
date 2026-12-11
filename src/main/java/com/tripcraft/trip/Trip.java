@@ -190,6 +190,8 @@ public class Trip {
 
     public Long getId() { return id; }
 
+    public long ownerId() { return owner.getId(); }
+
     public String getName() { return name; }
 
     public String getDestinationCountryCode() { return destinationCountryCode; }

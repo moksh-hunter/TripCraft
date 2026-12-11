@@ -34,7 +34,7 @@ class PlanningChanges {
 
     @Transactional
     public String apply(long owner, long id, ProposalTickets.Selection selection) {
-        var trip = trips.write(owner, id);
+        var trip = selection.action() instanceof ProposalTickets.Budget ? trips.manage(owner, id) : trips.write(owner, id);
         var current = snapshots.snapshot(owner, trip);
         if (!current.equals(selection.snapshot())) {
             throw new OptimisticLockingFailureException("The trip has changed. Review a fresh preview.");

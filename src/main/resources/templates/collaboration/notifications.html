@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head('Notifications', 'Plan and travel together in TripCraft.', '/css/collaboration.css')}"></head>
+<body>
+<header th:replace="~{fragments/workspace :: header}"></header>
+<div class="wrap workspace-layout">
+  <aside th:replace="~{fragments/workspace :: rail('active')}"></aside>
+  <main id="main" class="workspace-content collaboration">
+
+    <p th:replace="~{fragments/workspace :: notice}"></p>
+    <div class="group-heading"><h1>Notifications</h1>
+      <form th:action="@{/notifications/read-all}" method="post" th:if="${unreadNotifications > 0}">
+         <button class="button subtle" type="submit">Mark all as read</button>
+      </form>
+    </div>
+    <section class="panel">
+      <nav class="actions" aria-label="Notification filter">
+        <a th:each="choice : ${filters}" th:href="@{/notifications(filter=${choice})}" th:attr="aria-current=${filter == choice ? 'page' : null}"
+           th:text="${#strings.capitalize(#strings.toLowerCase(choice.name()))}"></a>
+      </nav>
+      <p th:if="${notifications.isEmpty()}">No notifications match this view.</p>
+      <ul class="group-list notifications">
+        <li th:each="entry : ${notifications}" th:attr="data-unread=${!entry.read}">
+          <span class="notification-icon" aria-hidden="true" th:text="${entry.kind.name() == 'TRIP_START' ? '◷' : entry.kind.name() == 'INVITATION' ? '✉' : '◉'}"></span>
+          <div><a th:href="@{${entry.link()}}" th:text="${entry.kind.title}"></a>
+            <p th:text="${entry.kind.message}"></p>
+            <small th:text="|${entry.tripName != null ? entry.tripName + ' · ' : ''}${#temporals.format(entry.createdAt,'dd MMM yyyy HH:mm')} UTC${entry.read ? '' : ' · Unread'}|"></small>
+          </div>
+          <form th:action="@{/notifications/{id}/read(id=${entry.id})}" method="post">
+            <input type="hidden" name="read" th:value="${!entry.read}">
+            <button class="quiet" type="submit" th:text="${entry.read ? 'Mark unread' : 'Mark read'}"></button>
+          </form>
+        </li>
+      </ul>
+      <div class="actions"><a th:if="${page > 0}" th:href="@{/notifications(page=${page - 1},filter=${filter})}">Previous</a>
+        <a th:if="${notifications.size() == 20 and page < 1000}" th:href="@{/notifications(page=${page + 1},filter=${filter})}">Next</a></div>
+    </section>
+  </main>
+</div>
+
+</body>
+</html>

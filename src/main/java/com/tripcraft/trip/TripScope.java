@@ -12,6 +12,12 @@ import org.springframework.web.server.ResponseStatusException;
 @Component
 @Profile({"mysql", "mysql-test"})
 public class TripScope {
+    public enum Role {
+        OWNER, EDITOR, VIEWER;
+
+        public boolean canWrite() { return this != VIEWER; }
+        public boolean canManage() { return this == OWNER; }
+    }
     private static final LocalDate FIRST_STORED_DATE = LocalDate.of(1000, 1, 1);
     private static final LocalDate LAST_STORED_DATE = LocalDate.of(9999, 12, 31);
     private final TripRepository trips;
@@ -23,19 +29,57 @@ public class TripScope {
     }
 
     public Trip read(long actor, long id) {
-        return trips.findByIdAndOwnerId(id, actor).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        role(actor, id);
+        return trips.findById(id).orElseThrow(TripScope::missing);
+    }
+
+    public Role role(long actor, long id) {
+        return sql.query("""
+                SELECT CASE WHEN owner_id=? THEN 'OWNER' ELSE m.role END AS member_role
+                FROM trip t LEFT JOIN trip_member m ON m.trip_id=t.id AND m.user_id=? AND m.active
+                WHERE t.id=? AND (t.owner_id=? OR m.user_id IS NOT NULL)
+                """, (row, index) -> Role.valueOf(row.getString(1)), actor, actor, id, actor)
+                .stream().findFirst().orElseThrow(TripScope::missing);
+    }
+
+    public void requireOwner(long actor, long id) {
+        if (!role(actor, id).canManage()) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+    }
+
+    public void requireEditor(long actor, long id) {
+        if (!role(actor, id).canWrite()) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
     }
 
     public Trip lock(long actor, long id) {
-        return trips.lockOwned(id, actor).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        return trips.lockOwned(id, actor).orElseThrow(() -> {
+            role(actor, id);
+            return new ResponseStatusException(HttpStatus.FORBIDDEN);
+        });
+    }
+
+    public Trip manage(long actor, long id) {
+        return active(lock(actor, id));
     }
 
     public Trip write(long actor, long id) {
-        Trip trip = lock(actor, id);
+        Trip trip = trips.lockTrip(id).orElseThrow(TripScope::missing);
+        if (trip.ownerId() != actor) {
+            Role fresh = sql.query("SELECT role FROM trip_member WHERE trip_id=? AND user_id=? AND active FOR UPDATE",
+                    (row, index) -> Role.valueOf(row.getString(1)), id, actor).stream().findFirst().orElseThrow(TripScope::missing);
+            if (!fresh.canWrite()) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        return active(trip);
+    }
+
+    private static Trip active(Trip trip) {
         if (trip.isArchived()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT);
         }
         return trip;
+    }
+
+    private static ResponseStatusException missing() {
+        return new ResponseStatusException(HttpStatus.NOT_FOUND);
     }
 
     void validateEdit(Trip trip, Trip.Details proposed) {

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head('Add shared expense', 'Plan and travel together in TripCraft.', '/css/collaboration.css')}"></head>
+<body>
+<header th:replace="~{fragments/workspace :: header}"></header>
+<div class="wrap workspace-layout">
+  <aside th:replace="~{fragments/workspace :: rail('active')}"></aside>
+  <main id="main" class="workspace-content collaboration">
+    <nav th:replace="~{fragments/workspace :: tripTabs(${trip}, 'settlements')}"></nav>
+    <p th:replace="~{fragments/workspace :: notice}"></p>
+    <h1>Add shared expense</h1>
+    <p th:text="|${trip.name} · ${trip.currency}|"></p>
+    <form class="panel form-stack group-expense-form" th:action="@{/trips/{id}/settlements/expense(id=${trip.id})}" method="post">
+      <input type="hidden" name="submission" th:value="${submission}">
+      <div class="group-input-grid">
+        <label>Expense title <input name="title" maxlength="120" required></label>
+        <label th:text="|Amount in ${trip.currency}|" for="group-amount"></label><input id="group-amount" name="amount" type="number" step=".01" min=".01" required>
+        <label>Date <input name="date" type="date" th:value="${today}" required></label>
+        <label>Category <select name="category"><option th:each="category : ${categories}" th:value="${category}" th:text="${category.label}"></option></select></label>
+        <label>Paid by <select name="payer"><option th:each="member : ${members}" th:if="${trip.isOwner() or member.id == actorId}"
+          th:value="${member.id}" th:text="${member.name}" th:selected="${member.id == actorId}"></option></select></label>
+        <label>Split method <select name="method"><option value="EQUAL">Equal among selected members</option><option value="EXACT">Exact amounts</option>
+          <option value="PERCENTAGE">Percentages</option><option value="SELECTED">Equal split for a subset</option></select></label>
+        <label>Link to a planning record <select name="source"><option value="">No link</option>
+          <option th:each="source : ${sources}" th:value="${source.value}" th:text="${source.label}"></option></select></label>
+      </div>
+      <fieldset class="participant-fields">
+        <legend>Participants</legend>
+        <p>Select who shares this cost. Fill in each selected member’s share for an exact or percentage split.</p>
+        <div th:each="member : ${members}" class="participant-line">
+          <label><input type="checkbox" name="participants" th:value="${member.id}"> <span th:text="${member.name}"></span></label>
+          <label>Share <input type="number" min="0" step=".0001" inputmode="decimal" th:name="|share_${member.id}|" th:attr="aria-label=|Share for ${member.name}|"></label>
+        </div>
+      </fieldset>
+      <div class="actions"><button type="submit" class="button">Save shared expense</button>
+        <a th:href="@{/trips/{id}/settlements(id=${trip.id})}">Cancel</a></div>
+    </form>
+  </main>
+</div>
+
+</body>
+</html>
