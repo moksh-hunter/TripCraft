@@ -609,7 +609,8 @@ class TripWorkspaceIT {
         assertThat(owner.post(ledger + "/expense", form).statusCode()).isEqualTo(302);
         var page = contributor.browser().get(ledger);
         assertThat(page.statusCode()).isEqualTo(200);
-        assertThat(page.body()).contains("Rail tickets", "50.00", "Record reimbursement");
+        var half = TripCurrency.INR.format(new BigDecimal("50.00"));
+        assertThat(page.body()).contains("Rail tickets", half, "Record reimbursement");
         assertThat(database.queryForObject("SELECT COUNT(*) FROM expense WHERE trip_id=?", Long.class, tripId)).isEqualTo(1);
         assertThat(database.queryForObject("SELECT SUM(amount) FROM expense_share WHERE trip_id=?", BigDecimal.class, tripId))
                 .isEqualByComparingTo("100");
@@ -634,11 +635,11 @@ class TripWorkspaceIT {
         assertThat(viewer.browser().get("/notifications").body()).contains("Shared expense", "Reimbursement recorded");
         long payment = database.queryForObject("SELECT id FROM settlement WHERE trip_id=?", Long.class, tripId);
         assertThat(owner.post(ledger + "/" + payment + "/reverse", csrf(owner.get(ledger).body(), Map.of())).statusCode()).isEqualTo(302);
-        assertThat(owner.get(ledger).body()).contains("Reversed", "50.00");
+        assertThat(owner.get(ledger).body()).contains("Reversed", half);
         assertThat(contributor.browser().post(trip + "/group/leave", csrf(contributor.browser().get(trip + "/group").body(),
                 Map.of("version", "0"))).statusCode()).isEqualTo(302);
         assertThat(contributor.browser().get(ledger).statusCode()).isEqualTo(404);
-        assertThat(owner.get(ledger).body()).contains("50.00", "Rail tickets");
+        assertThat(owner.get(ledger).body()).contains(half, "Rail tickets");
     }
 
     @Test
