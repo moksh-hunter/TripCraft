@@ -46,3 +46,7 @@ Phases 11–14 deliver offline-capable readiness, budget simulation, route optim
 ## Group travel review gate
 
 Phases 15–17 cover registered-account collaboration, local expense obligations and in-app notifications. Phase 18 analytics, Phase 19 offline access, and Phase 20 grounded assistance are separate milestones.
+
+## Advanced workspace milestone
+
+Phases 18–20 add analytics and PDFs, offline trip snapshots and individual expense sync, and a rule-based assistant with optional Spring AI routing. Phases 21–23 cover the separate production milestone.

@@ -36,3 +36,7 @@ Intelligence features require the existing persistence profile. Their local calc
 ## In-app reminders
 
 Set `TRIPCRAFT_NOTIFICATIONS_REMINDER_DELAY_MS` to change the default five-minute scheduler delay. Each sweep is bounded and uses a persistent deduplication key. A deployment that is down throughout a trip's reminder day can miss that reminder. Deliveries, invitations and repayments require no external service. [Notification architecture](NOTIFICATIONS_WALKTHROUGH.md)
+
+## Offline and optional local AI configuration
+
+Serve the offline shell from the same origin as the workspace over HTTPS. Keep the manifest, service worker and local static assets available at the root. The worker caches its allowlisted shell and uses manual expense synchronization. Apply Flyway V7 before accepting sync traffic. Keep Ollama disabled unless an operator has provisioned a local model and loopback server. The production deployment milestone is separate. [Offline configuration](OFFLINE_COMPANION_WALKTHROUGH.md) · [Local assistant](SPRING_AI_WALKTHROUGH.md)

@@ -40,6 +40,19 @@
     <p id="copy-policy" class="field-hint spaced">A duplicate copies the trip details and budget. Start a new itinerary and ledger for the copy.</p>
     <section class="panel spaced">
       <h2>Plan your trip</h2>
+      <div class="actions">
+        <button class="button subtle" type="button" data-offline-save hidden th:attr="data-trip=${trip.id}">Save for offline</button>
+        <p data-offline-feedback role="status"></p>
+      </div>
+      <details class="spaced">
+        <summary>Download a PDF report</summary>
+        <ul>
+          <li><a th:href="@{/trips/{id}/reports/itinerary(id=${trip.id})}">Itinerary</a></li>
+          <li><a th:href="@{/trips/{id}/reports/budget(id=${trip.id})}">Budget</a></li>
+          <li><a th:href="@{/trips/{id}/reports/settlements(id=${trip.id})}">Group settlements</a></li>
+          <li><a th:href="@{/trips/{id}/reports/summary(id=${trip.id})}">Complete travel summary</a></li>
+        </ul>
+      </details>
       <dl class="trip-facts">
         <div><dt><a th:href="@{/trips/{id}/map(id=${trip.id})}">Map Explorer</a></dt><dd th:text="|${savedLocations} mapped locations on your first-day view|"></dd></div>
         <div><dt><a th:href="@{/trips/{id}/weather(id=${trip.id})}">Weather</a></dt><dd th:text="${forecastLocation ? 'Forecast location set' : 'Coordinates needed for forecasts'}"></dd></div>

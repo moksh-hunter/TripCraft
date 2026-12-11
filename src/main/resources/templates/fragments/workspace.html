@@ -1,7 +1,9 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <body>
-<header class="workspace-header" th:fragment="header">
+<header class="workspace-header" th:fragment="header" th:attr="data-offline-account=${offlineAccount}">
+  <script defer th:src="@{/js/offline-store.js}"></script>
+  <script defer th:src="@{/js/offline-workspace.js}"></script>
   <a class="skip" href="#main">Skip to content</a>
   <svg th:replace="~{fragments/site :: symbols}"></svg>
   <div class="workspace-bar wrap">
@@ -21,6 +23,8 @@
 </header>
 <aside class="workspace-rail" th:fragment="rail(current)">
   <nav aria-label="Trip navigation">
+    <a th:attr="aria-current=${current == 'offline' ? 'page' : null}" th:href="@{/offline.html}"><svg th:replace="~{fragments/site :: icon('map')}"></svg> Offline companion</a>
+    <a th:href="@{/trips/analytics}" th:attr="aria-current=${current == 'analytics' ? 'page' : null}"><svg th:replace="~{fragments/site :: icon('compass')}"></svg> Analytics</a>
     <a th:href="@{/trips}" th:attr="aria-current=${current == 'active' ? 'page' : null}"><svg th:replace="~{fragments/site :: icon('compass')}"></svg> My trips</a>
     <a th:href="@{/trips(archived=true)}" th:attr="aria-current=${current == 'archived' ? 'page' : null}"><svg th:replace="~{fragments/site :: icon('calendar')}"></svg> Archived trips</a>
     <a th:href="@{/account}" th:attr="aria-current=${current == 'account' ? 'page' : null}"><svg th:replace="~{fragments/site :: icon('map')}"></svg> Account</a>
@@ -42,6 +46,7 @@
   <a th:href="@{/trips/{id}/weather(id=${trip.id})}" th:attr="aria-current=${current == 'weather' ? 'page' : null}">Weather</a>
   <a th:href="@{/trips/{id}/recommendations(id=${trip.id})}" th:attr="aria-current=${current == 'recommendations' ? 'page' : null}">Recommendations</a>
   <a th:href="@{/trips/{id}/intelligence(id=${trip.id})}" th:attr="aria-current=${current == 'intelligence' ? 'page' : null}">Intelligence</a>
+  <a th:href="@{/trips/{id}/assistant(id=${trip.id})}" th:attr="aria-current=${current == 'assistant' ? 'page' : null}">Assistant</a>
   <a th:href="@{/trips/{id}/group(id=${trip.id})}" th:attr="aria-current=${current == 'group' ? 'page' : null}">Group</a>
   <a th:href="@{/trips/{id}/settlements(id=${trip.id})}" th:attr="aria-current=${current == 'settlements' ? 'page' : null}">Settlements</a>
 </nav>

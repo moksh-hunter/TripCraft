@@ -158,3 +158,7 @@ PR #6 merged via the two-parent commit `29fecd28787e1adc7231f401a9a0eca2582b9167
 ## v2.0 Intelligence baseline and Phases 15–17
 
 PR #7 merged into main with the two-parent commit `d478dba2b173f1923f49f1627b6b75a849e3f006`. Both post-merge jobs passed. The group milestone adds collaboration, exact shared allocations and self-reported reimbursements, plus an in-app notification center and trip-start reminders. [PR #7](https://github.com/moksh-hunter/TripCraft/pull/7) · [Post-merge CI](https://github.com/moksh-hunter/TripCraft/actions/runs/48346260542)
+
+## Phases 18–20
+
+PR #8 merged into main as the two-parent commit `5aaf91cac87041a0089f460804678fc288a815d5`. Both post-merge jobs passed. The advanced branch introduces scoped analytics and reports, explicit offline snapshots and expense synchronization, and optional local Spring AI routing backed by deterministic trip evidence. [PR #8](https://github.com/moksh-hunter/TripCraft/pull/8) · [Post-merge CI](https://github.com/moksh-hunter/TripCraft/actions/runs/48743403639)

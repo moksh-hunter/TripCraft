@@ -99,12 +99,15 @@ class AccountSecurity {
                         .requestMatchers("/trips", "/trips/**", "/account", "/account/**",
                                 "/group-invitations", "/group-invitations/**", "/notifications", "/notifications/**").authenticated()
                         .requestMatchers("/", "/sample-itinerary", "/login", "/register", "/error",
+                                "/offline.html", "/manifest.webmanifest", "/tripcraft-sw.js",
                                 "/actuator/**", "/css/**", "/js/**", "/images/**", "/fonts/**", "/licenses/**").permitAll()
                         .anyRequest().denyAll())
                 .requestCache(AbstractHttpConfigurer::disable)
                 .formLogin(form -> form.loginPage("/login").usernameParameter("email")
                         .defaultSuccessUrl("/trips", true).failureUrl("/login?error"))
-                .logout(logout -> logout.logoutSuccessUrl("/login?logout").deleteCookies("JSESSIONID"))
+                .logout(logout -> logout.logoutSuccessUrl("/login?logout").deleteCookies("JSESSIONID")
+                        .addLogoutHandler((request, response, authentication) ->
+                                response.setHeader("Clear-Site-Data", "\"storage\"")))
                 .sessionManagement(session -> {
                     session.sessionFixation().changeSessionId();
                     session.maximumSessions(8).expiredUrl("/login?expired").sessionRegistry(sessions);

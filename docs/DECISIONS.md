@@ -70,3 +70,7 @@ The trip lock is the shared serialization boundary for planning writes. Forecast
 ## Keep one expense ledger and commit inbox entries atomically
 
 An actual travel expense has one authoritative row whether it is individual or allocated. Allocations conserve currency minor units and reimbursements are separate. Parent locks and optimistic versions coordinate collaborator mutations without distributed locking. Notifications join the triggering transaction. Persistent uniqueness makes reminder sweeps safe to repeat. [Settlements](EXPENSE_SETTLEMENT_WALKTHROUGH.md) · [Notifications](NOTIFICATIONS_WALKTHROUGH.md)
+
+## Bounded exports, offline writes and assistant tools
+
+Phases 18–20 keep financial aggregation in MySQL projections and existing ledger services, use PDFBox for bounded authenticated downloads, and limit offline writes to new owner-recorded actual expenses. Durable receipts remain separate from editable expense rows. The assistant uses Spring AI 2.1 with the existing Boot 4.2 parent. A local model can select a strictly validated tool, and the app presents deterministic evidence.

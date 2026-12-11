@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="color-scheme" content="light dark">
+  <title>Offline companion · TripCraft</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/images/tripcraft.svg">
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/css/tripcraft.css">
+  <link rel="stylesheet" href="/css/advanced.css">
+  <script defer src="/js/navigation.js"></script>
+  <script defer src="/js/offline-store.js"></script>
+  <script defer src="/js/offline-companion.js"></script>
+</head>
+<body>
+<header class="workspace-header">
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="workspace-bar wrap">
+    <a class="brand" href="/"><img src="/images/tripcraft.svg" alt="" width="36" height="36">TripCraft</a>
+    <nav class="workspace-nav" aria-label="Workspace"><a href="/trips">My trips</a><a href="/login">Sign in</a></nav>
+    <div class="theme-picker" hidden>
+      <label for="site-theme">Color theme</label>
+      <select id="site-theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap offline-shell">
+  <div class="trip-cover">
+    <h1>Offline companion</h1>
+    <p id="connection" role="status">Checking connection…</p>
+  </div>
+  <p id="offline-message" class="field-hint" role="status"></p>
+  <section class="panel spaced" aria-labelledby="snapshots-title">
+    <h2 id="snapshots-title">Saved trips</h2>
+    <p>Open a trip online and choose <strong>Save for offline</strong> to download a snapshot to this browser.</p>
+    <ul id="offline-trips" class="advanced-list"></ul>
+    <button id="offline-clear" class="button subtle" type="button" hidden>Remove all downloaded data</button>
+  </section>
+  <section id="offline-trip" class="panel spaced" hidden aria-labelledby="offline-trip-title">
+    <h2 id="offline-trip-title"></h2>
+    <p id="snapshot-meta"></p>
+    <div id="snapshot-facts"></div>
+    <details><summary>Itinerary</summary><ul id="snapshot-activities" class="advanced-list"></ul></details>
+    <details><summary>Accommodation</summary><ul id="snapshot-stays" class="advanced-list"></ul></details>
+    <details><summary>Transportation</summary><ul id="snapshot-journeys" class="advanced-list"></ul></details>
+    <div class="actions">
+      <button id="offline-refresh" type="button" class="button subtle">Refresh snapshot</button>
+      <button id="offline-remove" type="button" class="button subtle">Remove trip download</button>
+    </div>
+    <details id="draft-area" hidden>
+      <summary>Record an individual expense draft</summary>
+      <p>Drafts don’t change trip spending until synchronization succeeds.</p>
+      <form id="offline-draft" class="advanced-filter">
+        <label>Title <input name="title" required maxlength="120"></label>
+        <label>Date <input name="date" type="date" min="1000-01-01" max="9999-12-31" required></label>
+        <label id="draft-amount">Amount <input name="amount" type="text" inputmode="decimal" pattern="[0-9]{1,15}(\.[0-9]{1,2})?" maxlength="18" required></label>
+        <label>Category <select name="category">
+          <option value="MISCELLANEOUS">Miscellaneous</option><option value="FOOD">Food</option>
+          <option value="TRANSPORTATION">Transportation</option><option value="ACCOMMODATION">Accommodation</option>
+          <option value="ACTIVITIES">Activities</option><option value="SHOPPING">Shopping</option>
+          <option value="EMERGENCY">Emergency</option>
+        </select></label>
+        <button type="submit" class="button">Save draft</button>
+      </form>
+    </details>
+  </section>
+  <section class="panel spaced" aria-labelledby="queue-title">
+    <h2 id="queue-title">Pending expenses</h2>
+    <p id="offline-last-sync"></p>
+    <ul id="offline-queue" class="advanced-list"></ul>
+    <button class="button" id="offline-sync" type="button">Synchronize pending</button>
+  </section>
+  <details class="panel spaced">
+    <summary>Installation and privacy</summary>
+    <p>Use your browser’s install option when available. Downloads require HTTPS or localhost. Open this page while connected before traveling.</p>
+    <p>This browser profile holds the downloads. Anyone who can inspect its storage may be able to read them. Permission revocation can’t erase a disconnected copy. Remove downloads before sharing this device. Cached records aren’t live forecasts or directions.</p>
+  </details>
+</main>
+</body>
+</html>

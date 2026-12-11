@@ -140,3 +140,7 @@ Follow the dependency order from the immutable trip snapshot to the four calcula
 ## Collaboration and transactional data
 
 Study the role matrix, exact allocations and inbox write boundary in the source-linked walkthroughs. [Group collaboration](GROUP_COLLABORATION_WALKTHROUGH.md) · [Expense settlement](EXPENSE_SETTLEMENT_WALKTHROUGH.md) · [Notifications](NOTIFICATIONS_WALKTHROUGH.md)
+
+## Phases 18–20 walkthroughs
+
+[Analytics and reporting](ANALYTICS_AND_REPORTING_WALKTHROUGH.md) explains JDBC projections, exact aggregation, and PDF layout. [Offline companion](OFFLINE_COMPANION_WALKTHROUGH.md) covers Service Worker, IndexedDB, authoritative validation, and receipt replay. [Spring AI](SPRING_AI_WALKTHROUGH.md) covers the provider boundary, structured tool validation, deterministic grounding, and response time limits.

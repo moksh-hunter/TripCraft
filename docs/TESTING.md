@@ -119,3 +119,7 @@ The database-independent suite covers scoring and coverage, exact monetary proje
 ## Phases 15–17 verification
 
 The database-free suite tests split arithmetic and greedy settlement conservation. The MySQL profile verifies invitation state, recipient matching, session-based CSRF, role boundaries, stale approvals, concurrent reimbursements, historical obligations, recipient-only notification actions, rollback and idempotent local-time reminders. Test V6 clean and with populated V5 fixtures. Use the packaged app and disposable accounts for the four-width browser matrix.
+
+## Phases 18–20 verification
+
+The regression cases check INR and USD reports, PDF content, page breaks and private-field redaction, offline authorization, concurrent receipt replay, stale version, changed currency, and assistant fallback and tool syntax. The Java suite uses a deterministic chat-model stub. Chrome verification uses a disposable test JAR and an isolated profile to disconnect the tab, reopen a saved snapshot from the service-worker shell, queue an expense, reconnect, and verify the ledger. CI does not require Ollama or provider connectivity.

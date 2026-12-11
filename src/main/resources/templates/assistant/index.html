@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head('Trip assistant', 'Ask about your saved travel records.', '/css/advanced.css')}"></head>
+<body>
+<header th:replace="~{fragments/workspace :: header}"></header>
+<script defer th:src="@{/js/assistant.js}"></script>
+<div class="wrap workspace-layout">
+  <aside th:replace="~{fragments/workspace :: rail('active')}"></aside>
+  <main id="main" class="workspace-content">
+    <nav th:replace="~{fragments/workspace :: tripTabs(${trip}, 'assistant')}"></nav>
+    <div class="trip-cover"><h1>Trip assistant</h1><p th:text="${trip.name}"></p><span class="pill" th:text="${mode}"></span></div>
+    <section class="panel spaced" th:if="${answer != null}" aria-label="Latest question and answer">
+      <p class="field-hint">Your question</p>
+      <p th:text="${question}"></p>
+      <h2 th:text="${answer.heading}"></h2>
+      <ul class="advanced-list"><li th:each="fact : ${answer.facts}" th:text="${fact}"></li></ul>
+      <a th:href="@{/trips/{id}/{view}(id=${trip.id},view=${answer.link})}" th:text="${answer.linkText}"></a>
+    </section>
+    <section class="panel spaced">
+      <h2>Ask about this trip</h2>
+      <p>Answers use authorized TripCraft records. Verify time-sensitive details in the linked planner. Each question is handled independently.</p>
+      <p th:if="${problem}" class="feedback feedback-error" role="alert" th:text="${problem}"></p>
+      <form id="assistant-form" method="post" th:action="@{/trips/{id}/assistant(id=${trip.id})}" class="form-stack">
+        <label for="assistant-question">Question</label>
+        <textarea id="assistant-question" name="question" rows="3" maxlength="400" required></textarea>
+        <label for="assistant-day">Trip day for itinerary and route questions</label>
+        <input id="assistant-day" name="day" type="date" th:value="${day}" th:min="${trip.startDate}" th:max="${trip.endDate}">
+        <button class="button" type="submit">Ask</button>
+        <p id="assistant-loading" role="status" hidden>Checking trip records…</p>
+      </form>
+      <div class="advanced-actions spaced" aria-label="Suggested questions">
+        <button class="button subtle" type="button" hidden data-question="How much money remains in my budget?">Remaining budget</button>
+        <button class="button subtle" type="button" hidden data-question="Why is my trip readiness score low?">Trip readiness</button>
+        <button class="button subtle" type="button" hidden data-question="Which activities have timing conflicts?">Timing conflicts</button>
+        <button class="button subtle" type="button" hidden data-question="Who owes whom in my group trip?">Group balances</button>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

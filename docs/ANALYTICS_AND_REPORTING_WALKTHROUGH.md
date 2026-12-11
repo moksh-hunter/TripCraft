@@ -1,0 +1,17 @@
+# Travel analytics and PDF reporting
+
+## Analytics
+
+The dashboard at `/trips/analytics` uses read-only JDBC DTO projections. Its SQL common table expressions select trips owned by the signed-in account or with an active membership, then filter trips overlapping the selected dates. Choosing a trip also goes through `TripScope`. A page contains up to 12 trips, the destination list contains up to 12 rows, and the date range contains at most 366 days. The SQL produces bounded summaries without loading historical JPA entities.
+
+Trip budgets and planned activity, accommodation, transportation, and extra-expense amounts represent the full matched trip window. Accommodation estimates multiply occupied nights by the nightly rate. Skipped activities, cancelled logistics and voided expenses are excluded from the corresponding sums. Daily spending uses only actual expenses incurred during the filter period. Currency groups remain separate. Variance is estimated minus actual and remaining budget is budget minus actual. The actual ledger is authoritative, including each shared expense once. Reimbursements stay in the settlement ledger and never contribute to travel-spending metrics.
+
+The portfolio query uses the same ledger rules across trips. A single-trip report uses `BudgetLedger` and the settlement service for authoritative totals. Existing trip ownership, membership, expense date, logistics date, and trip/category indexes support the projections. Readiness and group figures appear when a particular trip is selected. Group totals reflect the whole trip. The utilization meter has an adjacent text percentage, and category and trend data use semantic tables.
+
+## PDF downloads
+
+An authenticated trip member can download an itinerary, budget, group settlement report, or complete summary. The read service authorizes the trip and applies owner-only selection to notes and booking references. A nonowner's financial PDF includes trip totals and shared ledger rows. Private individual expense rows remain available to the owner. Group reports include recorded balances and the latest 20 reimbursements.
+
+Apache PDFBox 3.0.8 (Apache-2.0) generates the document after the database read finishes. A fixed filename uses the numeric trip ID and an allowlisted report kind. The response is an attachment with `application/pdf` and `Cache-Control: no-store`. Two simultaneous render permits and 150 itinerary, logistics, or expense rows per section bound work, and the file states those limits. Contents use an embedded Noto Sans Regular face for INR and USD symbols. The reporting assets include its SIL Open Font License and the font from the upstream archive. Unsupported glyphs render as question marks. Dates and timestamps come from the authoritative records, with local endpoint times for journeys and UTC for generation and settlement history. Rendered page counters and repeated headings support navigation through longer reports. The PDF has selectable text and a declared language. Full PDF/UA tagging remains outside this milestone. [Noto Fonts archive](https://github.com/notofonts/noto-fonts/tree/ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSans)
+
+Application tests extract content and assert privacy, exact symbols and sums, pagination, and the last row of a long report. The renderer only uses packaged assets and performs no network requests. [Apache PDFBox](https://pdfbox.apache.org/3.0/getting-started.html)

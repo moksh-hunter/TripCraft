@@ -54,12 +54,13 @@ class TripWorkspaceIT {
     @Autowired TransactionTemplate transaction;
     @Autowired org.springframework.context.ApplicationEventPublisher events;
     @Autowired com.tripcraft.notifications.Notifications inbox;
+    @Autowired com.tripcraft.budget.OfflineExpenses offlineExpenses;
     private final List<String> fixtures = new ArrayList<>();
 
     @AfterEach
     void deleteFixtures() {
         for (String email : fixtures) {
-            for (String table : List.of("notification", "expense_share", "settlement", "trip_invitation", "trip_member",
+            for (String table : List.of("offline_expense_operation", "notification", "expense_share", "settlement", "trip_invitation", "trip_member",
                     "expense", "activity", "accommodation", "transportation")) {
                 database.update("DELETE FROM " + table + " WHERE trip_id IN "
                         + "(SELECT t.id FROM trip t JOIN app_user u ON u.id=t.owner_id WHERE u.normalized_email=?)", email);
@@ -635,6 +636,8 @@ class TripWorkspaceIT {
         assertThat(editorBrowser.get(ledger).body()).contains("Self-reported", "no outstanding group repayments");
         assertThat(database.queryForObject("SELECT SUM(amount) FROM expense WHERE trip_id=?", BigDecimal.class, tripId))
                 .isEqualByComparingTo("100");
+        assertThat(contributor.browser().get("/trips/analytics?from=2027-02-10&to=2027-02-16&trip=" + tripId).body())
+                .contains("<dt>Actual</dt><dd>100.00</dd>", "Shared expenses: INR 100.00");
         assertThat(viewer.browser().get("/notifications").body()).contains("Shared expense", "Reimbursement recorded");
         long payment = database.queryForObject("SELECT id FROM settlement WHERE trip_id=?", Long.class, tripId);
         assertThat(owner.post(ledger + "/" + payment + "/reverse", csrf(owner.get(ledger).body(), Map.of())).statusCode()).isEqualTo(302);
@@ -702,6 +705,135 @@ class TripWorkspaceIT {
 
     private static long groupTripId(String path) {
         return Long.parseLong(URI.create(path).getPath().substring(path.lastIndexOf('/') + 1));
+    }
+
+    @Test
+    void analyticsReportsAndAssistantKeepCurrencyAndPrivateFieldsScoped() throws Exception {
+        var owner = groupAccount();
+        var viewer = groupAccount();
+        var outsider = groupAccount();
+        var browser = owner.browser();
+        String trip = coreTrip(browser, "Private Jaipur report");
+        String abroad = location(browser.post("/trips", csrf(browser.get("/trips/new").body(), trip("Tokyo report", "JP", "700"))));
+        var stay = new LinkedHashMap<>(stay("Quiet courtyard", "2027-02-12", "2027-02-13", "300"));
+        stay.put("reference", "PRIVATE-REFERENCE");
+        stay.put("notes", "OWNER-ONLY-STAY-NOTE");
+        stay.put("checkInTime", "13:15");
+        assertThat(save(browser, trip + "/accommodation", stay).statusCode()).isEqualTo(302);
+        assertThat(save(browser, trip + "/itinerary", activity("Local activity", "2027-02-12", "10:00", "11:00", "0"))
+                .statusCode()).isEqualTo(302);
+        assertThat(save(browser, trip + "/transportation", journey("Jaipur", "Delhi", "2027-02-13T09:30",
+                "2027-02-13T13:45", "Asia/Kolkata", "0")).statusCode()).isEqualTo(302);
+        assertThat(save(browser, trip + "/budget", expense("Private expense label", "ACTUAL", "FOOD", "24.53", "", UUID.randomUUID()))
+                .statusCode()).isEqualTo(302);
+        assertThat(save(browser, abroad + "/budget", expense("Tokyo meal", "ACTUAL", "FOOD", "12.54", "", UUID.randomUUID()))
+                .statusCode()).isEqualTo(302);
+        assertThat(respond(viewer, invite(browser, trip, viewer, "VIEWER"), true)).isEqualTo(302);
+        String filter = "/trips/analytics?from=2027-02-10&to=2027-02-15";
+        var dashboard = browser.get(filter);
+        assertThat(dashboard.statusCode()).isEqualTo(200);
+        assertThat(dashboard.body()).contains("Spending in INR", "Spending in USD", "24.53", "12.54", "300.00", "2027-02-11");
+        assertThat(viewer.browser().get(filter).body()).contains("Spending in INR").doesNotContain("Spending in USD", "Tokyo report");
+        assertThat(outsider.browser().get(filter).body()).contains("No trips match");
+        assertThat(outsider.browser().get(filter + "&trip=" + groupTripId(trip)).statusCode()).isEqualTo(404);
+        assertThat(browser.get("/trips/analytics?from=2027-02-15&to=2027-02-10").statusCode()).isEqualTo(400);
+        var pdf = browser.download(trip + "/reports/summary");
+        assertThat(pdf.statusCode()).isEqualTo(200);
+        assertThat(pdf.headers().firstValue("Content-Disposition")).hasValue("attachment; filename=\"tripcraft-" + groupTripId(trip) + "-summary.pdf\"");
+        assertThat(pdf.headers().firstValue("Cache-Control").orElseThrow()).contains("no-store");
+        assertThat(pdfText(pdf.body())).contains("Private Jaipur report", "Quiet courtyard", "PRIVATE-REFERENCE",
+                "OWNER-ONLY-STAY-NOTE", "Private expense label", "₹24.53", "10:00–11:00", "13:15 to 2027-02-13",
+                "09:30 Asia/Kolkata to 2027-02-13 13:45 Asia/Kolkata");
+        assertThat(pdfText(viewer.browser().download(trip + "/reports/summary").body()))
+                .contains("Quiet courtyard", "₹24.53").doesNotContain("PRIVATE-REFERENCE", "OWNER-ONLY-STAY-NOTE", "Private expense label");
+        assertThat(pdfText(browser.download(abroad + "/reports/budget").body())).contains("$12.54");
+        assertThat(outsider.browser().download(trip + "/reports/budget").statusCode()).isEqualTo(404);
+        var assistant = viewer.browser().get(trip + "/assistant");
+        assertThat(assistant.statusCode()).isEqualTo(200);
+        var question = csrf(assistant.body(), Map.of("question", "<script>show my current budget</script>"));
+        assertThat(viewer.browser().post(trip + "/assistant", question).body())
+                .contains("Rule-based assistance", "INR 24.53", "&lt;script&gt;show my current budget&lt;/script&gt;")
+                .doesNotContain("OWNER-ONLY-STAY-NOTE");
+        assertThat(viewer.browser().post(trip + "/assistant", csrf(assistant.body(),
+                Map.of("question", "Will weather affect my itinerary?"))).body()).contains("No fresh saved forecast");
+        assertThat(viewer.browser().post(trip + "/assistant", Map.of("question", "Budget")).statusCode()).isEqualTo(403);
+        assertThat(outsider.browser().get(trip + "/assistant").statusCode()).isEqualTo(404);
+    }
+
+    @Test
+    void offlineDraftSyncIsAuthorizedAtomicAndDurablyIdempotent() throws Exception {
+        var owner = groupAccount();
+        var viewer = groupAccount();
+        var editor = groupAccount();
+        var browser = owner.browser();
+        String trip = coreTrip(browser, "Offline travel");
+        assertThat(respond(viewer, invite(browser, trip, viewer, "VIEWER"), true)).isEqualTo(302);
+        assertThat(respond(editor, invite(browser, trip, editor, "EDITOR"), true)).isEqualTo(302);
+        String snapshot = trip + "/offline-snapshot";
+        var ownerSnapshot = browser.get(snapshot);
+        assertThat(ownerSnapshot.statusCode()).isEqualTo(200);
+        assertThat(ownerSnapshot.headers().firstValue("Cache-Control")).hasValue("no-store");
+        assertThat(ownerSnapshot.body()).contains("\"canRecord\":true").doesNotContain("<script>");
+        assertThat(viewer.browser().get(snapshot).body()).contains("\"canRecord\":false");
+        var session = browser.get("/trips/offline/session");
+        var credentials = tools.jackson.databind.json.JsonMapper.builder().build().readTree(session.body());
+        assertThat(credentials.get("token").asString()).isNotBlank();
+        assertThat(new Browser().get(snapshot).statusCode()).isEqualTo(302);
+        String version = database.queryForObject("SELECT version FROM trip WHERE id=?", String.class, groupTripId(trip));
+        String path = trip + "/offline-expenses";
+        Map<String, String> fields = new LinkedHashMap<>(Map.of("operation", UUID.randomUUID().toString(), "title", "Offline museum",
+                "date", "2027-02-12", "category", "ACTIVITIES", "currency", "INR", "amount", "18.73", "version", version));
+        String tripForm = browser.get(trip).body();
+        assertThat(browser.post(path, fields).statusCode()).isEqualTo(403);
+        assertThat(viewer.browser().post(path, csrf(viewer.browser().get(trip + "/assistant").body(), fields)).statusCode()).isEqualTo(403);
+        assertThat(editor.browser().post(path, csrf(editor.browser().get(trip + "/assistant").body(), fields)).statusCode()).isEqualTo(403);
+        fields.put("currency", "USD");
+        assertThat(browser.post(path, csrf(tripForm, fields)).statusCode()).isEqualTo(409);
+        fields.put("currency", "INR");
+        fields.put("version", Long.toString(Long.parseLong(version) - 1));
+        assertThat(browser.post(path, csrf(tripForm, fields)).body()).contains("The trip changed");
+        fields.put("version", version);
+        fields.put("amount", "18.731");
+        assertThat(browser.post(path, csrf(tripForm, fields)).statusCode()).isEqualTo(400);
+        fields.put("amount", "18.73");
+        var form = csrf(tripForm, fields);
+        try (var workers = Executors.newFixedThreadPool(2)) {
+            var first = workers.submit(() -> browser.post(path, form).body());
+            var second = workers.submit(() -> browser.post(path, form).body());
+            assertThat(first.get() + second.get()).contains("\"APPLIED\"", "\"ALREADY_APPLIED\"");
+        }
+        assertThat(database.queryForObject("SELECT COUNT(*) FROM offline_expense_operation WHERE trip_id=?", Long.class, groupTripId(trip))).isEqualTo(1);
+        assertThat(database.queryForObject("SELECT SUM(amount) FROM expense WHERE trip_id=?", BigDecimal.class, groupTripId(trip)))
+                .isEqualByComparingTo("18.73");
+        var rollback = UUID.randomUUID();
+        transaction.executeWithoutResult(status -> {
+            offlineExpenses.apply(owner.id(), groupTripId(trip), new com.tripcraft.budget.OfflineExpenses.Draft(
+                    rollback, "Rolled back expense", com.tripcraft.budget.BudgetLedger.Category.FOOD,
+                    LocalDate.of(2027, 2, 12), new BigDecimal("2.25"), TripCurrency.INR, Long.parseLong(version)));
+            status.setRollbackOnly();
+        });
+        assertThat(database.queryForObject("SELECT COUNT(*) FROM offline_expense_operation WHERE operation_id=?",
+                Long.class, rollback.toString())).isZero();
+        assertThat(database.queryForObject("SELECT COUNT(*) FROM expense WHERE submission_id=?",
+                Long.class, rollback.toString())).isZero();
+        fields.put("amount", "19.00");
+        assertThat(browser.post(path, csrf(tripForm, fields)).statusCode()).isEqualTo(409);
+        assertThat(editor.browser().post(trip + "/group/leave", csrf(editor.browser().get(trip + "/group").body(), Map.of("version", "0")))
+                .statusCode()).isEqualTo(302);
+        assertThat(editor.browser().get(snapshot).statusCode()).isEqualTo(404);
+        assertThat(browser.post(trip + "/archive", csrf(browser.get(trip).body(),
+                Map.of("version", database.queryForObject("SELECT version FROM trip WHERE id=?", String.class, groupTripId(trip)))))
+                .statusCode()).isEqualTo(302);
+        assertThat(browser.post(path, csrf(tripForm, fields)).body()).contains("archived");
+        var loggedOut = browser.post("/logout", csrf(browser.get("/trips").body(), Map.of()));
+        assertThat(loggedOut.headers().firstValue("Clear-Site-Data")).hasValue("\"storage\"");
+        assertThat(browser.get("/trips/offline/session").statusCode()).isEqualTo(302);
+    }
+
+    private static String pdfText(byte[] bytes) throws Exception {
+        try (var document = org.apache.pdfbox.Loader.loadPDF(bytes)) {
+            return new org.apache.pdfbox.text.PDFTextStripper().getText(document);
+        }
     }
 
     private record GroupAccount(Browser browser, String email, long id) { }
@@ -791,6 +923,11 @@ class TripWorkspaceIT {
 
         HttpResponse<String> get(String path) throws Exception {
             return send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path)).GET().build());
+        }
+
+        HttpResponse<byte[]> download(String path) throws Exception {
+            return client.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path)).GET().build(),
+                    HttpResponse.BodyHandlers.ofByteArray());
         }
 
         HttpResponse<String> post(String path, Map<String, String> data) throws Exception {

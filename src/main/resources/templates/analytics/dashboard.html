@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head('Travel analytics', 'Review trip and spending trends.', '/css/advanced.css')}"></head>
+<body>
+<header th:replace="~{fragments/workspace :: header}"></header>
+<div class="wrap workspace-layout">
+  <aside th:replace="~{fragments/workspace :: rail('analytics')}"></aside>
+  <main id="main" class="workspace-content">
+    <div class="trip-cover"><h1>Travel analytics</h1><p>Review budgets and spending across the trips you can access.</p></div>
+    <form th:action="@{/trips/analytics}" method="get" class="panel advanced-filter">
+      <label>From <input type="date" name="from" th:value="${from}" required></label>
+      <label>Through <input type="date" name="to" th:value="${to}" required></label>
+      <input th:if="${selected != null}" type="hidden" name="trip" th:value="${selected}">
+      <button class="button" type="submit">Apply dates</button>
+      <a th:if="${selected != null}" th:href="@{/trips/analytics(from=${from},to=${to})}">All trips</a>
+    </form>
+    <p class="field-hint">Totals cover the full ledger for trips overlapping these dates. Daily spending uses only expenses recorded within the date range. Shared figures represent the whole trip.</p>
+    <section class="panel spaced" th:with="counts=${dashboard.counts}">
+      <h2>Trips in this period</h2>
+      <dl class="trip-facts">
+        <div><dt>Total</dt><dd th:text="${counts.total}"></dd></div>
+        <div><dt>Upcoming</dt><dd th:text="${counts.upcoming}"></dd></div>
+        <div><dt>Ongoing</dt><dd th:text="${counts.ongoing}"></dd></div>
+        <div><dt>Completed</dt><dd th:text="${counts.completed}"></dd></div>
+        <div><dt>Archived</dt><dd th:text="${counts.archived}"></dd></div>
+        <div><dt>Cancelled</dt><dd th:text="${counts.cancelled}"></dd></div>
+        <div><dt>Average duration</dt><dd th:text="|${#numbers.formatDecimal(counts.averageDays,1,1)} days|"></dd></div>
+      </dl>
+    </section>
+    <p class="panel spaced" th:if="${dashboard.counts.total == 0}">No trips match these dates.</p>
+    <section th:each="money : ${dashboard.money}" class="panel spaced" th:with="totals=${money.totals()}">
+      <h2 th:text="|Spending in ${money.currency}|"></h2>
+      <dl class="trip-facts">
+        <div><dt>Budget</dt><dd th:text="${#numbers.formatDecimal(money.budget,1,2)}"></dd></div>
+        <div><dt>Estimated</dt><dd th:text="${#numbers.formatDecimal(money.estimated,1,2)}"></dd></div>
+        <div><dt>Actual</dt><dd th:text="${#numbers.formatDecimal(money.actual,1,2)}"></dd></div>
+        <div><dt>Remaining budget</dt><dd th:text="${#numbers.formatDecimal(totals.remaining(),1,2)}"></dd></div>
+        <div><dt>Estimate less actual</dt><dd th:text="${#numbers.formatDecimal(money.variance(),1,2)}"></dd></div>
+      </dl>
+      <p th:if="${money.budget.signum() > 0}"><label th:for="|utilization-${money.currency}|" th:text="|Budget used ${#numbers.formatDecimal(totals.actualUtilization(),1,1)}%|"></label>
+        <meter th:id="|utilization-${money.currency}|" min="0" max="100" th:value="${money.utilizationMeter()}"></meter></p>
+      <div class="analytics-bars" th:if="${money.estimated.signum() > 0 || money.actual.signum() > 0}">
+        <span>Estimated</span><meter aria-label="Estimated spending on the comparison scale"
+              th:max="${money.comparisonMaximum()}" th:value="${money.estimated}"></meter>
+        <span>Actual</span><meter aria-label="Actual spending on the comparison scale"
+              th:max="${money.comparisonMaximum()}" th:value="${money.actual}"></meter>
+      </div>
+      <div class="advanced-columns">
+        <table><caption>Actual spending by category</caption><thead><tr><th scope="col">Category</th><th scope="col">Amount</th></tr></thead>
+          <tbody><tr th:each="row : ${dashboard.categories}" th:if="${row.currency == money.currency}"><th scope="row" th:text="${#strings.capitalize(#strings.toLowerCase(row.label))}"></th><td th:text="${#numbers.formatDecimal(row.amount,1,2)}"></td></tr></tbody>
+        </table>
+        <details><summary>Daily spending</summary>
+          <table><caption>Recorded actual expenses by date</caption><thead><tr><th scope="col">Date</th><th scope="col">Amount</th></tr></thead>
+            <tbody th:with="peak=${dashboard.dailyPeak(money.currency)}">
+              <tr th:each="row : ${dashboard.daily}" th:if="${row.currency == money.currency}">
+                <th scope="row" th:text="${row.label}"></th><td>
+                  <span th:text="${#numbers.formatDecimal(row.amount,1,2)}"></span>
+                  <meter th:attr="aria-label=|Daily spending ${row.label}|"
+                         th:max="${peak}" th:value="${row.amount}"></meter>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </details>
+      </div>
+    </section>
+    <section class="panel spaced" th:if="${dashboard.readiness != null}">
+      <h2>Selected trip</h2>
+      <p th:text="|${dashboard.readiness.coverage}% evidence coverage|"></p>
+      <p th:text="${dashboard.readiness.readiness == null ? 'Insufficient readiness evidence' : dashboard.readiness.readiness + '% ready'}"></p>
+      <p th:text="|Shared expenses: ${dashboard.selectedCurrency} ${#numbers.formatDecimal(dashboard.group.groupTotal,1,2)}|"></p>
+      <div class="advanced-columns" th:unless="${#lists.isEmpty(dashboard.group.balances)}">
+        <table><caption th:text="|Group contributions in ${dashboard.selectedCurrency}|"></caption>
+          <thead><tr><th scope="col">Member</th><th scope="col">Paid</th><th scope="col">Allocated</th><th scope="col">Net</th></tr></thead>
+          <tbody><tr th:each="balance : ${dashboard.group.balances}">
+            <th scope="row" th:text="${balance.name}"></th>
+            <td th:text="${#numbers.formatDecimal(balance.paid,1,2)}"></td>
+            <td th:text="${#numbers.formatDecimal(balance.share,1,2)}"></td>
+            <td th:text="${#numbers.formatDecimal(balance.net(),1,2)}"></td>
+          </tr></tbody>
+        </table>
+      </div>
+      <a th:href="@{/trips/{id}/settlements(id=${selected})}">See group contributions</a>
+    </section>
+    <section class="panel spaced" th:unless="${#lists.isEmpty(pageTrips)}">
+      <h2>Trips and destinations</h2>
+      <ul class="advanced-list"><li th:each="destination : ${dashboard.destinations}" th:text="|${destination.name} · ${destination.trips}|"></li></ul>
+      <ul class="advanced-list"><li th:each="trip : ${pageTrips}"><a th:href="@{/trips/analytics(from=${from},to=${to},trip=${trip.id})}" th:text="${trip.name}"></a>
+        <span th:text="|${trip.start} to ${trip.end}|"></span></li></ul>
+      <div class="actions">
+        <a th:if="${page > 0}" th:href="@{/trips/analytics(from=${from},to=${to},page=${page - 1},trip=${selected})}">Previous</a>
+        <a th:if="${dashboard.trips.size() > 12}" th:href="@{/trips/analytics(from=${from},to=${to},page=${page + 1},trip=${selected})}">Next</a>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>
