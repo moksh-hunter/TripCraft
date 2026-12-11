@@ -57,3 +57,7 @@ The showcase uses Java 21, Spring Boot 4.2, Spring MVC and Thymeleaf. Maven Wrap
 ## License
 
 TripCraft is distributed under the [MIT License](LICENSE).
+
+## Advanced travel workspace
+
+Currency-separated analytics, four trip PDF reports, explicitly saved offline snapshots with an owner expense queue, and an assistant that reads authorized trip records are available in the authenticated workspace. Core planning and rule-based assistance work with optional providers and Ollama disabled. [Analytics and reports](docs/ANALYTICS_AND_REPORTING_WALKTHROUGH.md) · [Offline companion](docs/OFFLINE_COMPANION_WALKTHROUGH.md) · [Grounded assistant](docs/SPRING_AI_WALKTHROUGH.md)

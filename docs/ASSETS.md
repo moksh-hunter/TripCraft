@@ -13,3 +13,7 @@ The recovered stylesheet is Bootstrap Grid 5.3.8. The local Inter and Plus Jakar
 ## Leaflet assets
 
 Leaflet 1.9.4 JavaScript and CSS are vendored for authenticated map rendering. The [BSD 2-Clause license](../src/main/resources/static/licenses/leaflet-BSD-2-Clause.txt) accompanies the files. Base map raster tiles are remote and opt-in under the [provider policy](API_STRATEGY.md#phase-810-provider-configuration).
+
+## Reporting and offline assets
+
+PDF reports embed Noto Sans Regular from the upstream [Noto Fonts archive](https://github.com/notofonts/noto-fonts/tree/ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSans) under the included SIL Open Font License. The two manifest PNG icons render the existing TripCraft compass mark on the theme background.

@@ -73,3 +73,7 @@ Use text-labeled evidence meters, tabular financial values, explicit confirmatio
 ## Collaboration components
 
 Member and notification lists use the shared panels and accessible form controls. Pair balance color or emphasis with the words Owes, Receives or Settled. Show former member status and reimbursement reversals in text. The same layout adapts to the existing system, light and dark themes.
+
+## Advanced workspace screens
+
+Analytics uses the workspace header, numeric summary panels, accessible spending tables, and a labeled utilization meter. The offline companion marks cached data and expense drafts visibly. The assistant presents one question and answer with mode and evidence links. All three use semantic form controls, shared focus treatment, and existing theme tokens.

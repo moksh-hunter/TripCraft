@@ -106,3 +106,7 @@ Owner-scoped JDBC projections and the existing budget aggregate produce an immut
 ## Group workspace authorization and finance
 
 TripScope resolves the immutable trip owner or active membership. Mutations serialize on the parent trip and recheck current role. Nested services use the authorized trip ID for child lookups. Read projections omit private notes and references for other members. Membership versions and trip version increments invalidate stale forms and planning snapshots. The budget package attaches group shares to the existing expense row. The settlement package computes balances independently of travel spending. Spring application events project into durable inbox rows in the same transaction. [Group collaboration](GROUP_COLLABORATION_WALKTHROUGH.md) · [Events](NOTIFICATIONS_WALKTHROUGH.md)
+
+## Analytics, offline data and grounded assistance
+
+Analytics uses bounded, authorized JDBC projections over the existing schema. PDF rendering reads one authorized snapshot and starts after the read-only transaction closes. The offline service worker serves a public shell, while explicitly selected DTOs and drafts live in account-keyed IndexedDB stores. A transactional server receipt makes additive expense sync safe to retry. The assistant can use a single bounded Spring AI request to select a tool. Authorized Java services handle the read and render the evidence.

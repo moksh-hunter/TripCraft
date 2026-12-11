@@ -1,0 +1,15 @@
+# Offline companion
+
+Open a trip while connected and use **Save for offline**. The workspace asks before storing any trip data. The companion runs in secure contexts, including localhost or HTTPS. Browsers that support installation can use their install control. The service worker precaches a versioned allowlist of public shell assets. Its fetch handler leaves authenticated HTML, snapshots, the synchronization API, and third-party resources on the network. It removes its own obsolete caches when activating a new version.
+
+The offline endpoint uses `TripScope` and returns explicit bounded DTOs. Data includes the trip overview, activity times and saved locations, stays, journeys, and exact budget totals represented as decimal strings. Booking references, notes, preferences, tokens, and cached forecasts are omitted. IndexedDB uses composite account and trip or operation keys. The active account comes from the authenticated workspace and is verified on reconnect. The companion shows the snapshot timestamp and labels downloads over 24 hours old. It can store up to 12 snapshots and 50 expense drafts for an account. Offline journey times are labeled UTC.
+
+## Expense synchronization
+
+An owner can queue a new individual actual expense with a UUID, category, date, decimal amount, trip version, currency, creation time, and local status. Editors and viewers can download permitted snapshots. Owner-only individual expense rules continue to apply to synchronization. The queue processes one operation at a time. It confirms the session and gets a fresh CSRF token in memory before POST. The database service locks the trip and checks archive state, currency, version, and exact financial inputs. It commits the actual expense with a V7 receipt in the same transaction. The receipt is keyed by trip and operation UUID and stores the authorized actor and a SHA-256 digest of the canonical payload. Retries of the same operation return the previous outcome. A conflicting reuse receives HTTP 409. The receipt survives later expense edits or voids.
+
+Rejected operations stay visible for review. After inspecting a stale or rejected draft, refresh the trip and enter a corrected expense explicitly. A network break leaves unresolved operations queued and previously committed records are safe to resend. Use **Synchronize pending** or a draft's sync action after reconnecting. The service worker performs no background writes. Snapshots refresh separately so the displayed amount has a clear timestamp.
+
+## Device privacy
+
+The download is readable by anyone with sufficient access to the local browser profile. Use **Remove trip download** or **Remove all downloaded data**. Workspace logout clears the current account's IndexedDB records and sends a browser storage clear header where supported. Browser-wide storage clearing can also reset saved appearance preferences. Session expiration pauses uploads until the same account signs back in. An online account sees only its own snapshots in the application. A revoked membership cannot erase an already-disconnected copy. Never download a trip to a shared browser profile that collaborators cannot trust.

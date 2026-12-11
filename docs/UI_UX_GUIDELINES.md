@@ -77,3 +77,7 @@ Readiness and evidence coverage use separate labels. Unknowns appear with explan
 ## Shared travel workspace
 
 Show the current role and hide actions outside its capabilities. Keep invitation states distinct from membership. The group ledger distinguishes contribution, share, outstanding repayment and recorded reimbursement. Pair the notification badge with a text label, support keyboard access to status and read controls, and keep financial overflow inside the table container.
+
+## Analytics, offline, and assistant journeys
+
+Use trip links to move between insights and source records. Show each currency separately, date the offline information, and distinguish expense drafts from ledger entries. Display the assistant's current mode and link each answer to its source workspace. Keep the offline controls keyboard accessible and show conflicts beside the affected draft.

@@ -40,3 +40,7 @@ Phases 11–14 use local decision algorithms. Readiness can read a fresh snapsho
 ## Group travel provider policy
 
 Group collaboration uses manually shareable account-targeted invitation links. Notifications stay in the app, and reimbursement records describe payments made outside the application. No payment gateway, email delivery, SMS or push provider is required. Existing optional map and weather policy governs unrelated explicit provider requests.
+
+## Phase 20 local assistant
+
+Spring AI can route a single read-only tool over loopback to a preinstalled Ollama model. The application does not pull model weights or use a hosted model provider. Rule-based assistance remains available with zero external API costs. Public map or weather usage still requires an operator-approved, compliant configuration. The offline service worker does not cache raster tiles, provider responses or routes. [Spring AI walkthrough](SPRING_AI_WALKTHROUGH.md)

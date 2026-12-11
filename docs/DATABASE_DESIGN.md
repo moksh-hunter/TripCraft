@@ -167,3 +167,7 @@ erDiagram
     APP_USER ||--o{ NOTIFICATION : receives
     TRIP o|--o{ NOTIFICATION : concerns
 ```
+
+## V7 offline expense receipts
+
+Flyway V7 adds `offline_expense_operation`, keyed by `(trip_id, operation_id)`, with actor, canonical payload digest and application time. It records a receipt in the same transaction as an individual actual expense. A changed payload cannot reuse a consumed ID. The receipt remains after later edits and voiding. Flyway V1–V6 stay intact. Analytics uses existing trip, membership, expense-date and category indexes. Assistant history is not persisted.

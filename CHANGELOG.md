@@ -91,3 +91,10 @@ Core baseline `a501ca73afbc72e71551f9cec35db3cca79b25b9` passed both post-merge 
 - Defined the core travel-planning workflow, product boundaries and acceptance criteria through release 1.0.
 - Documented the modular monolith, conceptual MySQL model, ownership boundaries, scheduling rules and budget calculations.
 - Added contributor guidance, learning notes, verification strategy and deployment plan. Extended Git exclusions for developer settings, build outputs and sensitive configuration.
+
+## Phases 18–20
+
+- Added currency-separated travel analytics with configurable dates and per-trip insights.
+- Added four authorized PDF exports with selectable text, embedded currency symbols, and owner-only notes and booking details.
+- Added opt-in offline snapshots, account-keyed storage, and idempotent synchronization of individual actual expenses.
+- Added rule-based assistance and optional Spring AI 2.1 routing for a fixed list of read-only trip tools.

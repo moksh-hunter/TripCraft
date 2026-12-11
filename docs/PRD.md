@@ -49,3 +49,7 @@ A traveler can inspect weighted readiness and its evidence coverage, compare a b
 ## Group travel delivery
 
 An owner can invite editors and viewers. Accepted members find shared trips through their own dashboard and see permitted planning information. Editors can make planning changes and record eligible shared payments. The group ledger computes exact shares and outstanding repayments. The notification center shows committed group events and upcoming trip reminders. Shared workspaces function with all external providers disabled. [Permissions](GROUP_COLLABORATION_WALKTHROUGH.md)
+
+## Advanced workspace behavior
+
+Analytics separates INR and USD and labels full-trip totals and windowed daily spending. PDFs honor existing private-field scopes. Offline users explicitly choose snapshots and may queue individual actual expenses on owned active trips. The assistant displays exact rule-based evidence when local model routing is disabled or unavailable.
