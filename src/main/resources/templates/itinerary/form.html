@@ -27,7 +27,7 @@
         <div class="entry-field"><label for="cost">Estimated cost</label><input id="cost" type="number" th:field="*{cost}" min="0" max="999999999999999.99" step="0.01" inputmode="decimal" required></div>
       </div>
       <div class="entry-field"><label for="location">Location</label><input id="location" type="text" th:field="*{location}" maxlength="200"></div>
-      <div class="entry-field"><label for="notes">Notes</label><textarea id="notes" th:field="*{notes}" maxlength="2000" rows="4"></textarea></div>
+      <div class="entry-field" th:if="${trip.isOwner()}"><label for="notes">Notes</label><textarea id="notes" th:field="*{notes}" maxlength="2000" rows="4"></textarea></div>
       <div class="actions"><button class="button" type="submit" th:text="${entryId == null ? 'Add activity' : 'Save changes'}"></button>
         <a class="button subtle" th:href="@{/trips/{tripId}/itinerary(tripId=${trip.id})}">Cancel</a></div>
     </form>

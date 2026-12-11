@@ -624,6 +624,10 @@ class TripWorkspaceIT {
             assertThat(List.of(a.get(), b.get())).containsOnly(302);
         }
         assertThat(database.queryForObject("SELECT COUNT(*) FROM settlement WHERE trip_id=?", Long.class, tripId)).isEqualTo(1);
+        String savedSubmission = database.queryForObject("SELECT submission_id FROM settlement WHERE trip_id=?", String.class, tripId);
+        var replay = savedSubmission.equals(first.get("submission")) ? first : second;
+        assertThat(editorBrowser.post(ledger, replay).statusCode()).isEqualTo(302);
+        assertThat(database.queryForObject("SELECT COUNT(*) FROM settlement WHERE trip_id=?", Long.class, tripId)).isEqualTo(1);
         assertThat(editorBrowser.get(ledger).body()).contains("Self-reported", "no outstanding group repayments");
         assertThat(database.queryForObject("SELECT SUM(amount) FROM expense WHERE trip_id=?", BigDecimal.class, tripId))
                 .isEqualByComparingTo("100");

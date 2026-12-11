@@ -29,9 +29,9 @@
       <p class="field-hint">Enter at least one night. Optional times use the trip time zone.</p>
       <div class="field-grid">
         <div class="entry-field"><label for="rate">Nightly rate</label><input id="rate" type="number" th:field="*{rate}" min="0" max="999999999999999.99" step="0.01" inputmode="decimal" required></div>
-        <div class="entry-field"><label for="reference">Booking reference (optional)</label><input id="reference" type="text" th:field="*{reference}" maxlength="100"></div>
+        <div class="entry-field" th:if="${trip.isOwner()}"><label for="reference">Booking reference (optional)</label><input id="reference" type="text" th:field="*{reference}" maxlength="100"></div>
       </div>
-      <div class="entry-field"><label for="notes">Notes</label><textarea id="notes" th:field="*{notes}" maxlength="2000" rows="4"></textarea></div>
+      <div class="entry-field" th:if="${trip.isOwner()}"><label for="notes">Notes</label><textarea id="notes" th:field="*{notes}" maxlength="2000" rows="4"></textarea></div>
       <div class="actions"><button class="button" type="submit" th:text="${entryId == null ? 'Add stay' : 'Save changes'}"></button>
         <a class="button subtle" th:href="@{/trips/{tripId}/accommodation(tripId=${trip.id})}">Cancel</a></div>
     </form>

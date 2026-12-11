@@ -16,7 +16,7 @@ CREATE TABLE trip_member (
 CREATE TABLE trip_invitation (
     id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     trip_id BIGINT NOT NULL,
-    recipient VARCHAR(254) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+    recipient VARCHAR(254) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin NOT NULL,
     token_digest CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     role VARCHAR(10) NOT NULL,
     state VARCHAR(12) NOT NULL DEFAULT 'PENDING',
