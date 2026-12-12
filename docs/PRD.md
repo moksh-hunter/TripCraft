@@ -53,3 +53,7 @@ An owner can invite editors and viewers. Accepted members find shared trips thro
 ## Advanced workspace behavior
 
 Analytics separates INR and USD and labels full-trip totals and windowed daily spending. PDFs honor existing private-field scopes. Offline users explicitly choose snapshots and may queue individual actual expenses on owned active trips. The assistant displays exact rule-based evidence when local model routing is disabled or unavailable.
+
+## Production release gates
+
+The release candidate preserves private, group, offline and provider-disabled workflows. Review container behavior, release acceptance evidence and secure configuration before granting hosted deployment access. Public availability awaits separate approval. [Acceptance matrix](PRODUCTION_READINESS.md)

@@ -50,3 +50,7 @@ Phases 15–17 cover registered-account collaboration, local expense obligations
 ## Advanced workspace milestone
 
 Phases 18–20 add analytics and PDFs, offline trip snapshots and individual expense sync, and a rule-based assistant with optional Spring AI routing. Phases 21–23 cover the separate production milestone.
+
+## Production release review
+
+Phases 21–23 prepare the release candidate, container and portfolio. The final production pull request, hosted staging, and public release approval are separate gates. [Acceptance matrix](PRODUCTION_READINESS.md)

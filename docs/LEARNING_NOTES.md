@@ -144,3 +144,7 @@ Study the role matrix, exact allocations and inbox write boundary in the source-
 ## Phases 18–20 walkthroughs
 
 [Analytics and reporting](ANALYTICS_AND_REPORTING_WALKTHROUGH.md) explains JDBC projections, exact aggregation, and PDF layout. [Offline companion](OFFLINE_COMPANION_WALKTHROUGH.md) covers Service Worker, IndexedDB, authoritative validation, and receipt replay. [Spring AI](SPRING_AI_WALKTHROUGH.md) covers the provider boundary, structured tool validation, deterministic grounding, and response time limits.
+
+## Release walkthroughs
+
+Use the [system design](RELEASE_SYSTEM_DESIGN.md), [operations runbook](OPERATIONS_RUNBOOK.md), [portfolio guide](PORTFOLIO_GUIDE.md), and [interview scenarios](INTERVIEW_PREPARATION.md) after reviewing the feature walkthroughs.

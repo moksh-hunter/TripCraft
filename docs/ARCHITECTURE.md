@@ -110,3 +110,7 @@ TripScope resolves the immutable trip owner or active membership. Mutations seri
 ## Analytics, offline data and grounded assistance
 
 Analytics uses bounded, authorized JDBC projections over the existing schema. PDF rendering reads one authorized snapshot and starts after the read-only transaction closes. The offline service worker serves a public shell, while explicitly selected DTOs and drafts live in account-keyed IndexedDB stores. A transactional server receipt makes additive expense sync safe to retry. The assistant can use a single bounded Spring AI request to select a tool. Authorized Java services handle the read and render the evidence.
+
+## Production layout
+
+The production profile adds a trusted HTTPS edge boundary, a minimal database-aware readiness check and graceful application shutdown. The application remains a modular monolith. [Request sequence and ER diagram](RELEASE_SYSTEM_DESIGN.md)

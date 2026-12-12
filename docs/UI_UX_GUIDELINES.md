@@ -81,3 +81,7 @@ Show the current role and hide actions outside its capabilities. Keep invitation
 ## Analytics, offline, and assistant journeys
 
 Use trip links to move between insights and source records. Show each currency separately, date the offline information, and distinguish expense drafts from ledger entries. Display the assistant's current mode and link each answer to its source workspace. Keep the offline controls keyboard accessible and show conflicts beside the affected draft.
+
+## Release review
+
+Use the established mobile, tablet and desktop widths in light and dark. Review form labels, keyboard-reachable actions, selected themes, horizontal overflow and permissions. Portfolio samples use fixture data. [Acceptance evidence](PRODUCTION_READINESS.md)
