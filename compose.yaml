@@ -2,6 +2,8 @@ services:
   app:
     build:
       context: .
+      args:
+        PACKAGE_STAGE: ${TRIPCRAFT_PACKAGE_STAGE:-build}
     environment:
       SPRING_PROFILES_ACTIVE: ${TRIPCRAFT_PROFILE:-mysql}
       PORT: "8080"

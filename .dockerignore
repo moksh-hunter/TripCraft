@@ -5,3 +5,6 @@
 !pom.xml
 !src
 !src/**
+!target
+target/*
+!target/tripcraft-0.1.0-SNAPSHOT.jar

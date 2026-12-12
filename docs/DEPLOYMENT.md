@@ -20,7 +20,7 @@ Deployment status is **pending authorization and hosted staging verification**. 
 
 Production requires Secure cookies and enables HSTS on HTTPS requests. Strip forwarded headers from clients at the edge and inject verified protocol information. Keep the application port and the database inaccessible from untrusted networks. Readiness includes MySQL. The application drains on SIGTERM. A single instance preserves process-local login throttles, sessions, and scheduler assumptions.
 
-The pinned Temurin multi-stage Dockerfile builds with the Maven Wrapper, executes as UID 10001, verifies package health, and contains no database credentials. Local Compose starts isolated MySQL 8.4 and a loopback-only application port. Supply a generated `TRIPCRAFT_COMPOSE_DB_PASSWORD` and run `docker compose up --build --wait`. `docker compose down` preserves the database volume. Before deploying, verify the database CA, grants and migration identity against staging. Review migrations and take a consistent backup.
+The pinned Temurin multi-stage Dockerfile builds from source with the Maven Wrapper by default and executes as UID 10001. GitHub Actions verifies the runtime image using the executable JAR from the same run's Linux test job, with artifact digest enforcement. This avoids a second distribution download and tests the artifact that passed the build. Local Compose starts isolated MySQL 8.4 and a loopback-only application port. Supply a generated `TRIPCRAFT_COMPOSE_DB_PASSWORD` and run `docker compose up --build --wait`. `docker compose down` preserves the database volume. Before deploying, verify the database CA, grants and migration identity against staging. Review migrations and take a consistent backup.
 
 ## Free hosting feasibility
 
