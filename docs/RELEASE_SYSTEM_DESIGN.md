@@ -33,7 +33,7 @@ erDiagram
     APP_USER ||--o| TRAVEL_PREFERENCE : sets
 ```
 
-Package boundaries keep authentication, trip authorization, itinerary, logistics and budget distinct. Analytics uses JDBC aggregates. Reports authorize first, read a bounded projection in a transaction, then render after the transaction. Notifications insert durable inbox entries with the original mutation. A scheduled idempotent scan handles trip-start reminders. Offline payout is intentionally limited to owner-created individual expenses with a durable digest and operation UUID. Assistant routing selects a read-only tool and uses scoped Java services after model inference.
+Package boundaries keep authentication, trip authorization, itinerary, logistics and budget distinct. Analytics uses JDBC aggregates. Reports authorize first, read a bounded projection in a transaction, then render after the transaction. Notifications insert durable inbox entries with the original mutation. A scheduled idempotent scan handles trip-start reminders. Offline recording is limited to owner-created individual expenses with a durable digest and operation UUID. Assistant routing selects a read-only tool and uses scoped Java services after model inference.
 
 Authorization follows the [collaboration matrix](GROUP_COLLABORATION_WALKTHROUGH.md). RouteIQ uses saved coordinates and constrained nearest-neighbor and 2-opt. SmartBudget discounts already-linked actuals from future estimates. The settlement algorithm tallies paid, allocated, sent, and received amounts by member, then matches sorted debt and credit. [RouteIQ](ROUTE_OPTIMIZATION_WALKTHROUGH.md) · [SmartBudget](SMART_BUDGET_WALKTHROUGH.md) · [Settlements](EXPENSE_SETTLEMENT_WALKTHROUGH.md)
 
