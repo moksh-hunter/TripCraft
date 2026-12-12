@@ -1,42 +1,39 @@
-# Deployment plan
+# Deployment guide
 
-Phase 22 owns public deployment. CI retains the executable JAR for seven days. The default runtime serves the read-only showcase. To run the extracted CI JAR locally with Java 21, use `java -jar tripcraft-0.1.0-SNAPSHOT.jar`. [Local startup](../README.md#run-locally)
+Deployment status is **pending authorization and hosted staging verification**. The container and production profile target a single application process behind an HTTPS endpoint with persistent MySQL 8.4.
 
-## Configuration by environment
+## Runtime configuration
 
-Apply V3 through Flyway before serving core-planner requests. Use the established migration identity, preserve backups, and verify schema validation and existing ledger rows after upgrade. No provider keys are required for itinerary, logistics, or budget functions.
-
-The default profile serves the public sample. `mysql` enables accounts and trips with environment-backed datasource properties. `mysql-test` accepts dedicated test database credentials. For a future HTTPS deployment set `TRIPCRAFT_SECURE_COOKIE=true`, limit trusted proxy addresses, use a shared policy for rate limits and session revocation if scaling beyond one app process, and provision account recovery separately. [Security walkthrough](SECURITY_WALKTHROUGH.md)
-
-| Environment | Planned configuration |
+| Variable | Production use |
 | --- | --- |
-| Development | For persistence, activate `mysql` with MySQL 8.4, schema `tripcraft_db` and dedicated `tripcraft_user`. Supply credentials privately in the process environment. The default showcase needs no database. |
-| Test | Require a disposable MySQL schema, test-only credentials and explicit target validation before migrations. See [database isolation](TESTING.md). |
-| Production | Build a versioned container image. Use an external MySQL service, a runtime account with required data privileges only and a separately scoped identity for migrations. Inject secrets from the host. Enforce HTTPS and secure cookies. |
+| `SPRING_PROFILES_ACTIVE=production` | Enable the MySQL-backed production profile |
+| `PORT` | Application port, defaults to 8080 |
+| `TRIPCRAFT_PUBLIC_URL` | Required canonical HTTPS origin with no path prefix |
+| `TRIPCRAFT_TRUSTED_PROXY_PATTERN` | Explicit Tomcat peer IP regex. The default trusts loopback only |
+| `TRIPCRAFT_DB_URL` | MySQL JDBC URL without username or password. Use `sslMode=VERIFY_IDENTITY` with the provider CA for hosted database traffic |
+| `TRIPCRAFT_DB_USERNAME`, `TRIPCRAFT_DB_PASSWORD` | Required database login values from a secret store |
+| `TRIPCRAFT_MIGRATION_USERNAME`, `TRIPCRAFT_MIGRATION_PASSWORD` | Optional dedicated Flyway identity. Set both, or use the datasource identity |
+| `TRIPCRAFT_DB_POOL_SIZE`, `TRIPCRAFT_DB_ACQUIRE_TIMEOUT_MS` | Defaults 5 connections and 5000 ms |
+| `TRIPCRAFT_LOG_LEVEL` | Default INFO. Preserve request-detail masking |
+| `TRIPCRAFT_NOTIFICATIONS_REMINDER_DELAY_MS` | Defaults to 300000 ms |
+| Provider and model settings | See provider and Ollama walkthroughs. Core features run with both disabled |
 
-The `mysql` profile reads `TRIPCRAFT_DB_URL`, `TRIPCRAFT_DB_USERNAME` and `TRIPCRAFT_DB_PASSWORD`. The `mysql-test` profile reads separate variables. Hikari allows at most five connections, zero minimum idle and a five-second acquisition timeout. Future deployment must tune the pool per instance, use verified TLS, and separate Flyway DDL privileges from runtime DML. Keep values out of command history, logs and source control. [Database verification](TESTING.md)
+Production requires Secure cookies and enables HSTS on HTTPS requests. Strip forwarded headers from clients at the edge and inject verified protocol information. Keep the application port and the database inaccessible from untrusted networks. Readiness includes MySQL. The application drains on SIGTERM. A single instance preserves process-local login throttles, sessions, and scheduler assumptions.
 
-## Release procedure to implement
+The pinned Temurin multi-stage Dockerfile builds from source with the Maven Wrapper by default and executes as UID 10001. GitHub Actions verifies the runtime image using the executable JAR from the same run's Linux test job, with artifact digest enforcement. This avoids a second distribution download and tests the artifact that passed the build. Local Compose starts isolated MySQL 8.4 and a loopback-only application port. Supply a generated `TRIPCRAFT_COMPOSE_DB_PASSWORD` and run `docker compose up --build --wait`. `docker compose down` preserves the database volume. Before deploying, verify the database CA, grants and migration identity against staging. Review migrations and take a consistent backup.
 
-1. At deployment time compare actual free quotas for Java memory, MySQL storage, backups, egress, sleeping instances, domains, TLS and payment requirements. Record the chosen option and its limits. Obtain approval before creating paid resources or publishing the service.
-2. Have GitHub Actions verify the Maven build and migrations on isolated MySQL. Build the image once from the reviewed commit and identify it by digest. Exercise the same image locally with Docker Compose when Docker is authorized.
-3. Back up the database, restore it to an isolated target and verify row counts and representative itinerary and budget reads. Protect backups with encryption, restricted access and a documented retention window.
-4. Apply reviewed migrations, start the application with production credentials and verify readiness before routing traffic. Expose minimal Actuator health status, restrict detailed management endpoints and trust forwarded headers only from the configured proxy.
-5. Smoke-test login, ownership isolation, CSRF, secure cookies, itinerary reads and budget totals with synthetic data. Record image digest, migration version, health result and deployment URL after verification.
-6. On failure stop rollout. Reuse the previous image if it supports the migrated schema. Otherwise apply a reviewed forward fix or restore the verified backup under a recovery plan that accounts for writes since backup. Re-run health and data checks before resuming traffic.
+## Free hosting feasibility
 
-## Optional geographic configuration
+Official offerings reviewed 2026-12-12. Verify the plan and region again before granting access or provisioning resources.
 
-The authenticated workspace runs with every external service off. Review attribution, permitted retention, charging and privacy before enabling an optional service. Configure trusted private HTTPS origins and optional secrets through server environment settings and leave the hosted weather adapter disabled unless eligibility is confirmed. Plan quotas across all processes before increasing replica count. [Provider settings and limits](API_STRATEGY.md#phase-810-provider-configuration)
+| Option | Application and database | Cost caveats and fit |
+| --- | --- | --- |
+| Render Free + Aiven for MySQL Free | Render can build the Java 21 Dockerfile from an authorized private GitHub repository, offers HTTPS and a provider subdomain, and accepts environment variables. Aiven provides persistent single-node MySQL, 1 GB disk, 1 GB RAM, 76 connections and backups. | Candidate for a small portfolio demo, subject to verifying the actual MySQL server version, privileges, TLS, 512 MB app limits, and reliable egress. Render has 750 free instance hours per workspace, spins down after 15 minutes, and limits bandwidth/build minutes. Aiven can pause inactive services. Keep both on free plans without payment methods. [Render limits](https://render.com/docs/free) · [Render Git access](https://render.com/docs/git-provider) · [Aiven Free MySQL](https://aiven.io/docs/products/mysql/concepts/mysql-free-tier) |
+| OCI Always Free | ARM VM capacity and home-region Always Free HeatWave where available. A VM can also host the app and a private MySQL container on persistent storage. | Capacity and region restrictions apply. OCI requests a payment card for verification, so provisioning is outside this milestone. A public hostname and TLS still need setup. [OCI Free Tier](https://www.oracle.com/cloud/free/) · [HeatWave Always Free](https://docs.oracle.com/en-us/iaas/mysql-database/doc/creating-always-free-db-system.html) |
+| Already-owned server + HTTPS reverse proxy | Java 21 app and private MySQL on persistent local storage. An approved tunnel can give external HTTPS reachability without opening MySQL. | No new infrastructure bill if the host and domain already exist. Operator owns uptime, backups, DNS and patching. Cloudflare requires an account and domain for a stable published application. [Cloudflare Tunnel requirements](https://developers.cloudflare.com/tunnel/get-started/) |
 
-## Decision-support operation
+Prefer an existing secured host for control of storage and reminder uptime. If one is unavailable, try Render plus Aiven only as an approved demo after measuring its app memory and TLS-connected database behavior. Neither option has been provisioned or verified as a public deployment. Sleep-based plans may miss reminder windows. Keep Ollama off on constrained hosting.
 
-Intelligence features require the existing persistence profile. Their local calculations need neither API credentials nor a provider. Proposal tokens follow the existing single-instance authenticated session requirement. A restart or expired session requires a fresh preview. Validate the V5 migration against a backed-up staging copy in future launch reviews.
+## Authorized deployment sequence
 
-## In-app reminders
-
-Set `TRIPCRAFT_NOTIFICATIONS_REMINDER_DELAY_MS` to change the default five-minute scheduler delay. Each sweep is bounded and uses a persistent deduplication key. A deployment that is down throughout a trip's reminder day can miss that reminder. Deliveries, invitations and repayments require no external service. [Notification architecture](NOTIFICATIONS_WALKTHROUGH.md)
-
-## Offline and optional local AI configuration
-
-Serve the offline shell from the same origin as the workspace over HTTPS. Keep the manifest, service worker and local static assets available at the root. The worker caches its allowlisted shell and uses manual expense synchronization. Apply Flyway V7 before accepting sync traffic. Keep Ollama disabled unless an operator has provisioned a local model and loopback server. The production deployment milestone is separate. [Offline configuration](OFFLINE_COMPANION_WALKTHROUGH.md) · [Local assistant](SPRING_AI_WALKTHROUGH.md)
+After approval, create or select the database on the chosen free plan, verify MySQL compatibility, and configure secrets in the provider dashboard. Link only this private repository if the selected host requires GitHub access. Disable automatic deployment and paid upgrades. Deploy a reviewed image or commit manually. Verify HTTPS redirects, Secure cookies, readiness, database persistence after restart, and one full staging journey before recording a live URL. [Operations runbook](OPERATIONS_RUNBOOK.md)

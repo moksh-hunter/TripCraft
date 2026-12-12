@@ -1,0 +1,39 @@
+services:
+  app:
+    build:
+      context: .
+      args:
+        PACKAGE_STAGE: ${TRIPCRAFT_PACKAGE_STAGE:-build}
+    environment:
+      SPRING_PROFILES_ACTIVE: ${TRIPCRAFT_PROFILE:-mysql}
+      PORT: "8080"
+      TRIPCRAFT_PUBLIC_URL: ${TRIPCRAFT_PUBLIC_URL:-}
+      TRIPCRAFT_DB_URL: jdbc:mysql://db:3306/tripcraft
+      TRIPCRAFT_DB_USERNAME: tripcraft
+      TRIPCRAFT_DB_PASSWORD: ${TRIPCRAFT_COMPOSE_DB_PASSWORD:?Set TRIPCRAFT_COMPOSE_DB_PASSWORD in your shell}
+    ports:
+      - "127.0.0.1:${TRIPCRAFT_LOCAL_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    stop_grace_period: 40s
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+  db:
+    image: mysql:8.4.13@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: tripcraft
+      MYSQL_USER: tripcraft
+      MYSQL_PASSWORD: ${TRIPCRAFT_COMPOSE_DB_PASSWORD:?Set TRIPCRAFT_COMPOSE_DB_PASSWORD in your shell}
+    volumes:
+      - tripcraft-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "--protocol=TCP", "-h127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+
+volumes:
+  tripcraft-db:

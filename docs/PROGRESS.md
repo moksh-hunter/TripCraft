@@ -162,3 +162,7 @@ PR #7 merged into main with the two-parent commit `d478dba2b173f1923f49f1627b6b7
 ## Phases 18–20
 
 PR #8 merged into main as the two-parent commit `5aaf91cac87041a0089f460804678fc288a815d5`. Both post-merge jobs passed. The advanced branch introduces scoped analytics and reports, explicit offline snapshots and expense synchronization, and optional local Spring AI routing backed by deterministic trip evidence. [PR #8](https://github.com/moksh-hunter/TripCraft/pull/8) · [Post-merge CI](https://github.com/moksh-hunter/TripCraft/actions/runs/48743403639)
+
+## v3.0 Advanced Platform and production-readiness candidate
+
+The advanced milestone merged in PR #9 at `ee49da94da6e8330e1834fac244545826771d705`. Post-merge workflows passed. Production preparation is tracked separately from hosted deployment and formal publication. [Acceptance matrix](PRODUCTION_READINESS.md) · [Post-merge CI](https://github.com/moksh-hunter/TripCraft/actions/runs/48751786826)

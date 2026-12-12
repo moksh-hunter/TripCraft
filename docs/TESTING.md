@@ -123,3 +123,7 @@ The database-free suite tests split arithmetic and greedy settlement conservatio
 ## Phases 18–20 verification
 
 The regression cases check INR and USD reports, PDF content, page breaks and private-field redaction, offline authorization, concurrent receipt replay, stale version, changed currency, and assistant fallback and tool syntax. The Java suite uses a deterministic chat-model stub. Chrome verification uses a disposable test JAR and an isolated profile to disconnect the tab, reopen a saved snapshot from the service-worker shell, queue an expense, reconnect, and verify the ledger. CI does not require Ollama or provider connectivity.
+
+## Production verification
+
+The release test matrix includes the public service, scoped MySQL workflows, browser protections, startup settings and container health. See [release acceptance](PRODUCTION_READINESS.md) for coverage and [controlled performance measurements](PERFORMANCE_REPORT.md) for results and limitations.

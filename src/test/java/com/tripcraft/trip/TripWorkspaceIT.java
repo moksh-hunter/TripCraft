@@ -158,7 +158,7 @@ class TripWorkspaceIT {
         assertThat(owner.get(path + "/edit").statusCode()).isEqualTo(409);
         assertThat(location(owner.post(path + "/restore", csrf(overview, Map.of("version", "2"))))).endsWith(path);
         assertThat(owner.get("/trips?archived=true").body()).doesNotContain("Japan journal");
-        assertThat(owner.get("/actuator/env").statusCode()).isEqualTo(404);
+        assertThat(owner.get("/actuator/env").statusCode()).isEqualTo(403);
         assertThat(owner.get("/actuator/health").body()).isEqualTo("{\"status\":\"UP\"}");
     }
 

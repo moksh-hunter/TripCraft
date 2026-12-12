@@ -1,63 +1,67 @@
 # TripCraft
 
-[![CI](https://github.com/moksh-hunter/TripCraft/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/moksh-hunter/TripCraft/actions/workflows/ci.yml)
+**Plan the itinerary, reconcile the expenses, and carry the trip offline.**
 
-**Intelligent Travel Planning, Budget Optimization & Adaptive Itinerary Management System**
+TripCraft gives solo travelers and groups one workspace for planned activities, bookings, budgets, and shared payments. The public sample works without a database. The private workspace adds authenticated trips, collaboration, reports, offline downloads, and a grounded assistant.
 
-TripCraft is designed for a traveler who wants to answer two questions in one place. What is planned for each day, and how much of the trip budget is left? Its core workflow connects a private itinerary, accommodation and transportation estimates, and a record of actual payments.
+![Sample analytics dashboard showing trips and spending](docs/images/analytics.jpg)
 
-**Project status — TripCraft v1.0 Core and the v2.0 Intelligence milestone.** The public Jaipur showcase runs without MySQL by default. The authenticated workspace supports private itineraries, accommodation, transportation, expenses, Map Explorer, optional forecasts and Travel DNA. The intelligent workspace adds readiness, scenario forecasting, route optimization and adaptive alternatives. Authenticated groups can share trips, allocate expenses, track reimbursements and receive in-app notifications. Both modes preserve INR for India, USD for other destinations, and system, light and dark themes. [Core milestone](https://github.com/moksh-hunter/TripCraft/pull/5)
+![Grounded budget assistant in dark theme](docs/images/assistant.jpg)
+
+## What you can do
+
+- Organize timed activities, stays, transport, and destination coordinates. Compare readiness, budget assumptions, route order, and disruption alternatives before applying a change.
+- Invite editors and viewers, split expenses exactly in INR or USD, record reimbursements, and receive trip notices.
+- Review spending with currency-separated analytics. Download itinerary, budget, settlement, or complete summary PDFs.
+- Save an authorized trip on your device and queue a new individual expense while offline. Sync safely when connected.
+- Ask the assistant about saved costs, readiness and plans. It uses verified Java calculations, with optional Spring AI routing through local Ollama.
+
+## Stack and architecture
+
+Java 21 · Spring Boot 4.2 · Spring MVC and Thymeleaf · Spring Security · JPA/Hibernate and JDBC · MySQL 8.4 and Flyway · PDFBox · Leaflet · Spring AI · Service Worker and IndexedDB · Maven Wrapper · GitHub Actions.
+
+```mermaid
+flowchart LR
+    Browser[Browser and offline shell] --> Edge[HTTPS reverse proxy]
+    Edge --> Web[Spring Security and Spring MVC]
+    Web --> Services[Scoped trip and account services]
+    Services --> Database[(MySQL and Flyway)]
+    Services --> Optional[Optional maps, weather and loopback Ollama]
+```
+
+Spring Security resolves the account and checks request protections. Feature services resolve trip membership, validate changes and own transaction boundaries. Flyway V1–V7 evolves the schema from the account and trip records to activities, lodging, transportation, expenses, memberships, settlements, notifications and offline receipts. [System design and request flows](docs/ARCHITECTURE.md) · [Database relationship diagram](docs/DATABASE_DESIGN.md)
 
 ## Run locally
 
-Use Java 21. Windows developers should activate the local environment in the same PowerShell session as the wrapper. See the [toolchain preflight](docs/TESTING.md).
+Use Java 21 and the checked-in Maven Wrapper. On Windows, use `mvnw.cmd` with the same arguments.
 
-```powershell
-.\mvnw.cmd -B -ntp clean verify
+```shell
+./mvnw -B -ntp clean verify
 java -jar target/tripcraft-0.1.0-SNAPSHOT.jar
 ```
 
-On Linux and macOS, run `./mvnw -B -ntp clean verify` and the same JAR command. Maven Wrapper selects Maven 3.9.11. Add `-o` after the required artifacts have been cached. Open `http://localhost:8080/` and follow **View sample itinerary**. The health endpoint at `http://localhost:8080/actuator/health` returns `{"status":"UP"}`. Stop the local server with Ctrl+C.
+Open `http://localhost:8080` for the public sample. For the full workspace, create a dedicated MySQL 8.4 database and a schema-scoped user, then set the following in your local environment or secret store before starting the JAR.
 
-## Continuous integration
-
-GitHub Actions runs the database-independent suite and packages the JAR with Temurin Java 21 on Ubuntu. A separate job verifies migrations and authenticated workflows against disposable MySQL 8.4. Check `surefire-reports`, `tripcraft-jar` and `mysql-failsafe-reports` for seven days. The badge tracks `main`. [CI workflow](.github/workflows/ci.yml)
-
-To run against a development database, activate the `mysql` Spring profile and supply the scoped connection settings privately. To exercise the isolated database suite, use the Maven profile `mysql-it`. [Profile setup](docs/TESTING.md#phase-2-mysql-integration)
-
-## A trip through the planned application
-
-1. Register, create a trip, choose dates and set a budget in one currency.
-2. Arrange daily activities, see scheduling conflicts, and record stays and journeys.
-3. Compare estimated costs with actual spending by category. A hotel estimate contributes to the plan once, and each payment contributes to spending once.
-4. Map saved locations, review local distances, check optional weather forecasts and use Travel DNA to bring back relevant activities.
-
-## Engineering guide
-
-| Start here | What you will find |
+| Variable | Purpose |
 | --- | --- |
-| [Product requirements](docs/PRD.md) | MVP, user journeys, acceptance examples and scope |
-| [UI and UX guidelines](docs/UI_UX_GUIDELINES.md) · [Design system](docs/DESIGN_SYSTEM.md) · [Screen inventory](docs/SCREEN_INVENTORY.md) | Navigation, accessible color and type, responsive components and acceptance examples |
-| [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) | Module responsibilities, request flow and trade-offs |
-| [Database design](docs/DATABASE_DESIGN.md) | ER diagram, money calculations and scheduling invariants |
-| [Roadmap](docs/ROADMAP.md) · [Progress](docs/PROGRESS.md) | Phase gates, verification evidence and next task |
-| [Competitive analysis](docs/COMPETITIVE_ANALYSIS.md) · [API strategy](docs/API_STRATEGY.md) | Research and the zero-paid-API policy |
-| [Map Explorer](docs/MAP_EXPLORER_WALKTHROUGH.md) · [Weather](docs/WEATHER_INTEGRATION_WALKTHROUGH.md) · [Travel DNA](docs/PERSONALIZATION_WALKTHROUGH.md) | Location management, provider configuration and explainable recommendations |
-| [Testing](docs/TESTING.md) · [Deployment](docs/DEPLOYMENT.md) | Local toolchain, isolated tests and eventual release process |
-| [Learning notes](docs/LEARNING_NOTES.md) | Spring concepts, worked examples and interview prompts |
-| [Spring Boot walkthrough](docs/SPRING_BOOT_WALKTHROUGH.md) · [Persistence walkthrough](docs/PERSISTENCE_WALKTHROUGH.md) | Source-linked runtime and database internals |
-| [Security walkthrough](docs/SECURITY_WALKTHROUGH.md) · [Trip management walkthrough](docs/TRIP_MANAGEMENT_WALKTHROUGH.md) | Filter chain, session security and private trip workflow |
-| [Itinerary](docs/ITINERARY_WALKTHROUGH.md) · [Travel logistics](docs/TRAVEL_LOGISTICS_WALKTHROUGH.md) · [Budget](docs/BUDGET_ENGINE_WALKTHROUGH.md) | Day order and conflicts, booking estimates, payments and exact totals |
-| [Contributor instructions](AGENTS.md) · [Changelog](CHANGELOG.md) | Working agreements and delivered changes |
+| `SPRING_PROFILES_ACTIVE=mysql` | Enable accounts, trips and Flyway |
+| `TRIPCRAFT_DB_URL` | MySQL JDBC URL for the app schema |
+| `TRIPCRAFT_DB_USERNAME` | Schema-scoped user |
+| `TRIPCRAFT_DB_PASSWORD` | Secret from your local environment |
+| `PORT` | Application listener port, default 8080 |
 
-## Technology plan
+Use a disposable database and the separate `TRIPCRAFT_DB_TEST_*` variables for MySQL verification.
 
-The showcase uses Java 21, Spring Boot 4.2, Spring MVC and Thymeleaf. Maven Wrapper and JUnit run verification. Flyway owns MySQL 8.4 migrations and Hibernate validates the schema before Spring Data JPA repositories run. Spring Security provides cookie-based sessions in database-enabled profiles.
+```shell
+./mvnw -B -ntp -Pmysql-it -Dtest=TripCraftApplicationTests clean verify
+```
 
-## License
+To start a local MySQL workspace with Compose, set `TRIPCRAFT_COMPOSE_DB_PASSWORD` to a fresh local secret and run `docker compose up --build --wait`. MySQL has a named volume and no host port. [Verification setup](docs/TESTING.md) · [Production profile and hosting](docs/DEPLOYMENT.md)
 
-TripCraft is distributed under the [MIT License](LICENSE).
+## Optional providers and release status
 
-## Advanced travel workspace
+The workspace operates with providers disabled. Tile and weather adapters require opt-in. Geocoding, discovery and road routing require approved endpoints. Local Ollama is optional and rule-based assistance is available by default. External API expenditure is capped at ₹0 by policy. [Provider settings and terms](docs/API_STRATEGY.md) · [Local assistant](docs/SPRING_AI_WALKTHROUGH.md)
 
-Currency-separated analytics, four trip PDF reports, explicitly saved offline snapshots with an owner expense queue, and an assistant that reads authorized trip records are available in the authenticated workspace. Core planning and rule-based assistance work with optional providers and Ollama disabled. [Analytics and reports](docs/ANALYTICS_AND_REPORTING_WALKTHROUGH.md) · [Offline companion](docs/OFFLINE_COMPANION_WALKTHROUGH.md) · [Grounded assistant](docs/SPRING_AI_WALKTHROUGH.md)
+Deployment is pending. Offline downloads remain readable to a person with access to the browser profile. Road-free route estimates use straight-line distances. The application uses a single-node session and scheduler design, and PDF reports have bounded detail sections. [Acceptance matrix](docs/PRODUCTION_READINESS.md) · [Security review](docs/SECURITY_AUDIT.md) · [Operations runbook](docs/OPERATIONS_RUNBOOK.md) · [Portfolio guide](docs/PORTFOLIO_GUIDE.md)
+
+[MIT license](LICENSE)

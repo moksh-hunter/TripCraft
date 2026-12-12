@@ -98,3 +98,10 @@ Core baseline `a501ca73afbc72e71551f9cec35db3cca79b25b9` passed both post-merge 
 - Added four authorized PDF exports with selectable text, embedded currency symbols, and owner-only notes and booking details.
 - Added opt-in offline snapshots, account-keyed storage, and idempotent synchronization of individual actual expenses.
 - Added rule-based assistance and optional Spring AI 2.1 routing for a fixed list of read-only trip tools.
+
+## Production-readiness candidate
+
+- Added the production Spring profile with required environment settings, Secure cookies, proxy handling, minimal health probes, and graceful shutdown.
+- Added CSP, frame and referrer protections and offline storage cleanup after password changes.
+- Added pinned multi-stage Docker packaging, persistent local Compose, and a verification-only GitHub Actions job.
+- Prepared operational, security, performance, and portfolio material for release review.
