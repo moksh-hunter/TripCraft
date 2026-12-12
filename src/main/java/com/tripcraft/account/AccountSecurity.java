@@ -6,6 +6,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplicat
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -94,13 +95,16 @@ class AccountSecurity {
     SecurityFilterChain accountChain(HttpSecurity http, AuthenticationManager manager, SessionRegistry sessions)
             throws Exception {
         return http.authenticationManager(manager)
+                .headers(BrowserHeaders::configure)
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/trips", "/trips/**", "/account", "/account/**",
                                 "/group-invitations", "/group-invitations/**", "/notifications", "/notifications/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/liveness",
+                                "/actuator/health/readiness").permitAll()
                         .requestMatchers("/", "/sample-itinerary", "/login", "/register", "/error",
                                 "/offline.html", "/manifest.webmanifest", "/tripcraft-sw.js",
-                                "/actuator/**", "/css/**", "/js/**", "/images/**", "/fonts/**", "/licenses/**").permitAll()
+                                "/css/**", "/js/**", "/images/**", "/fonts/**", "/licenses/**").permitAll()
                         .anyRequest().denyAll())
                 .requestCache(AbstractHttpConfigurer::disable)
                 .formLogin(form -> form.loginPage("/login").usernameParameter("email")
