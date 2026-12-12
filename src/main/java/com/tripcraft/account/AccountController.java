@@ -105,6 +105,7 @@ class AccountController {
         }
         sessions.getAllSessions(actor, false).forEach(SessionInformation::expireNow);
         new SecurityContextLogoutHandler().logout(request, response, null);
+        response.setHeader("Clear-Site-Data", "\"storage\"");
         return "redirect:/login?passwordChanged";
     }
 

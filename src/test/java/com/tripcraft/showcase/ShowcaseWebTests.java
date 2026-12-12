@@ -29,6 +29,7 @@ import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
@@ -49,6 +50,18 @@ class ShowcaseWebTests {
 
     @Autowired
     private WebApplicationContext webContext;
+
+    @Test
+    void browserPolicyAllowsLocalAssetsAndBlocksEmbedding() throws Exception {
+        mvc.perform(get("/").secure(true))
+                .andExpect(header().string("Content-Security-Policy", containsString("script-src 'self'")))
+                .andExpect(header().string("Content-Security-Policy", containsString("worker-src 'self'")))
+                .andExpect(header().string("Content-Security-Policy", containsString("https://tile.openstreetmap.org")))
+                .andExpect(header().string("X-Frame-Options", "DENY"))
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+                .andExpect(header().string("Referrer-Policy", "strict-origin-when-cross-origin"))
+                .andExpect(header().string("Strict-Transport-Security", containsString("max-age=")));
+    }
 
     @Test
     void homeRendersTheTripPreviewAndLinksToTheFullSample() throws Exception {
